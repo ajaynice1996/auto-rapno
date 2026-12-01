@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 
-from brain_tumor_reporting.config.dataset_config import (
+from nnUNet.brain_tumor_reporting.dataset_config import (
     IMAGES_DIR,
     LABELS_DIR,
     OUTPUT_DIR,

@@ -4,7 +4,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 # PROJECT_ROOT = nnUNet/brain_tumor_reporting
 # REPOSITORY_ROOT = nnUNet
-REPOSITORY_ROOT = PROJECT_ROOT.parent
+REPOSITORY_ROOT = PROJECT_ROOT
 
 DATASET_ROOT = REPOSITORY_ROOT / "nnUNet_raw" / "Dataset202_BraTS"
 

@@ -33,7 +33,7 @@ from datetime import datetime
 # PROJECT CONFIGURATION
 # ---------------------------------------------------------
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 INPUT_DIR = (
     PROJECT_ROOT
@@ -64,6 +64,7 @@ LOG_DIR = OUTPUT_DIR / "logs"
 # ARGUMENTS
 # ---------------------------------------------------------
 
+
 def parse_arguments():
 
     parser = argparse.ArgumentParser(
@@ -75,7 +76,14 @@ def parse_arguments():
     selection.add_argument(
         "--subject",
         type=str,
-        help="Subject ID, e.g. BraTSPED_00003"
+        help="Process one subject, e.g. BraTSPED_00005."
+    )
+
+    selection.add_argument(
+        "--subjects",
+        nargs="+",
+        type=str,
+        help="Process multiple specific subjects."
     )
 
     selection.add_argument(
@@ -109,6 +117,7 @@ def parse_arguments():
     )
 
     return parser.parse_args()
+
 
 
 # ---------------------------------------------------------
@@ -265,15 +274,15 @@ def main():
     print("Project:", PROJECT_ROOT)
     print("Available subjects:", len(available_subjects))
 
+    
     # Select subjects.
     if args.subject:
 
-        if args.subject not in available_subjects:
-            raise ValueError(
-                f"Subject not found: {args.subject}"
-            )
-
         selected_subjects = [args.subject]
+
+    elif args.subjects:
+
+        selected_subjects = args.subjects
 
     elif args.limit is not None:
 
@@ -291,10 +300,19 @@ def main():
         # Safe default: one subject only.
         selected_subjects = ["BraTSPED_00003"]
 
-        if selected_subjects[0] not in available_subjects:
-            raise ValueError(
-                "Default subject BraTSPED_00003 not found."
-            )
+    # Remove duplicate subjects while preserving order.
+    selected_subjects = list(dict.fromkeys(selected_subjects))
+
+    # Validate all selected subjects.
+    missing_subjects = [
+        subject for subject in selected_subjects
+        if subject not in available_subjects
+    ]
+
+    if missing_subjects:
+        raise ValueError(
+            f"Subjects not found: {missing_subjects}"
+        )
 
     print("Selected subjects:", len(selected_subjects))
     print("Force reprocessing:", args.force)

@@ -42,12 +42,11 @@ import nibabel as nib
 import numpy as np
 from nibabel.processing import resample_from_to
 
-
 # ============================================================
 # 1. PROJECT PATHS
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 T1_DIR = (
     PROJECT_ROOT
@@ -107,11 +106,9 @@ TUMOR_COMPONENTS = {
     "WT": (1, 2, 3, 4),
 }
 
-
 # ============================================================
 # 3. READ LOOKUP TABLES
 # ============================================================
-
 
 
 # ============================================================

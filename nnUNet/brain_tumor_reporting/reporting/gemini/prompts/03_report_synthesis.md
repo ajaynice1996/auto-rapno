@@ -1,71 +1,88 @@
-# Brain MRI Research Report Synthesis
+# 03 — Brain MRI Report Synthesis (Stage 3)
 
-Prepare a structured research-draft brain MRI report using:
-1. The structured quantitative case summary.
-2. The image interpretation produced in the first stage.
-3. The source and evidence limitations described below.
+## Task
+Generate the final structured **research-draft** brain MRI report by integrating:
+1. Stage 1 image interpretation;
+2. original MRI images and image labels, if available for this stage;
+3. tumor segmentation summary and overlays;
+4. anatomical overlap tables/visualizations;
+5. quantitative CSV/JSON files;
+6. QC information; and
+7. a radiologist-authored reference report, if supplied.
 
-## Evidence rules
+The output is for research evaluation and must be reviewed by a qualified radiologist. It is not a clinical diagnosis.
 
-- Original MRI observations are the primary imaging evidence.
-- Segmentation masks are model predictions and must not be treated as ground truth.
-- Quantitative tumor volumes must be taken from the supplied case summary.
-- Do not recalculate or invent numerical values.
-- Do not add TC and WT to their component volumes; they are composite totals.
-- Distinguish percent_tumor_in_anatomy from percent_anatomy_occupied.
-- Anatomical overlap is spatial overlap after image alignment, not proof of histological invasion.
-- SynthSeg anatomical boundaries may be distorted by mass effect, edema, or segmentation error.
-- SynthSeg regional QC scores are quality-control measures, not diagnostic confidence scores.
-- ET, NET, CC and ED are computational segmentation labels.
-- Do not infer enhancement solely from the ET label.
-- Do not infer tumor histology, molecular subtype, grade, or prognosis.
-- Do not invent demographics, clinical history, symptoms, acquisition parameters, pathology, or treatment history.
-- If information is unavailable, state that it was not provided.
-- If visual interpretation and quantitative measurements appear inconsistent, report the discrepancy for review rather than resolving it by guessing.
+## Required subsection headings — retain all
+Use the exact following headings in this order. Always include all of them; if data are absent, state that clearly rather than deleting the section.
 
-## Required report structure
+1. **Patient/Subject ID**
+2. **Findings**
+3. **Impression**
+4. **Type**
+5. **Characterization**
+6. **Grade**
+7. **Summary**
+8. **Any other**
+9. **Tumor Segmentation and Quantitative Measures**
+10. **Anatomical Overlap / Spatial Distribution**
+11. **Quality Control and Limitations**
+12. **Radiologist Review Checklist**
 
-# Brain MRI Report — Research Draft
+## Source handling and evidence rules
+- Original MRI is the primary source for radiologic findings.
+- Stage 1 is a structured interpretation aid, not ground truth; check its claims against the supplied images when possible.
+- Quantitative CSV/JSON is the authoritative source for numerical segmentation values. Copy exactly, including units and precision.
+- Segmentation masks are model predictions, not ground truth.
+- Anatomical overlap describes spatial correspondence only, not histological invasion, infiltration, or tissue destruction.
+- Anatomical segmentation may be distorted by mass effect, edema, or automated segmentation/registration error.
+- QC scores are technical/anatomical segmentation QC, not diagnostic confidence.
+- A radiologist reference report is external expert context. Do not automatically copy it as if independently verified. Explicitly label reference-derived type, grade, differential, or molecular suggestions and compare them with image-supported findings.
+- When the image interpretation, reference report, masks, or quantitative files disagree, identify the discrepancy; do not silently choose one or reconcile by guessing.
+- If an image or image batch is not supplied, do not claim to have reviewed it. Do not invent the content of a missing numbered image.
+- Do not invent demographics, symptoms, clinical history, acquisition parameters, pathology, treatment, or molecular results.
 
-## 1. Examination and available data
-Describe the available MRI sequences and computational analyses. Do not invent acquisition details.
+## Segmentation labels
+- ET: label 1
+- NET: label 2
+- CC: label 3
+- ED: label 4
+- TC: union of labels 1, 2, and 3
+- WT: union of labels 1, 2, 3, and 4
 
-## 2. MRI findings
-Summarize visible findings from the original MRI images, organized by sequence where appropriate.
-Distinguish observations from uncertain interpretations.
+Do not infer contrast enhancement solely from ET. Do not add TC or WT to their component volumes. If a measured small ED or other component is not visually corroborated, report it as a segmentation measurement and flag it for review, rather than describing it as definite edema/tumor.
 
-## 3. Segmentation findings
-Report ET, NET, CC, ED, TC and WT volumes exactly as supplied.
-Identify absent components by their zero measured volume.
-Explain that these are automated segmentation-derived measurements.
+## Findings section — image verification checklist
+Review and include each item only if visible and supported:
+- lesion site, laterality, compartment, and relation to cortex/deep gray/white matter;
+- shape, margins, and apparent extent;
+- T1n, T1c, T2w, and T2f signal characteristics;
+- actual post-contrast enhancement pattern;
+- solid, cystic, or necrotic components;
+- perilesional T2/FLAIR signal/possible edema;
+- mass effect, ventricular compression/displacement, midline shift, and hydrocephalus;
+- hemorrhage/blooming only when an appropriate sequence is available;
+- other relevant findings and image quality.
 
-## 4. Anatomical spatial overlap
-Summarize the most relevant anatomical overlap findings.
-Use the correct percentage definitions:
-- percent_tumor_in_anatomy: fraction of the tumor component overlapping that anatomical region.
-- percent_anatomy_occupied: fraction of the anatomical region overlapping the tumor component.
+Do not write “no edema,” “no hydrocephalus,” “no midline shift,” “no cystic component,” or other negative findings unless the images adequately support the statement.
 
-Explicitly state that spatial overlap does not establish histological infiltration or invasion.
+## Type and grade
+- **Type:** give a provisional radiologic category/differential only when justified; state that it is not histopathologic confirmation.
+- **Grade:** Grade: Assess whether the overall imaging phenotype suggests lower-grade or higher-grade characteristics. When justified, provide a cautious provisional WHO grade or range (e.g., suspected grade 2 or grade 3–4), with a brief explanation of the supporting imaging features. If the imaging evidence is insufficient, state that the radiological grade cannot be reliably estimated. Clearly label any grade as a provisional radiological impression, not a definitive WHO CNS grade. Definitive classification and grading require integrated histopathological and molecular evaluation. Do not infer molecular alterations or present them as detected or confirmed without supporting molecular data.
 
-## 5. Image and segmentation quality
-Summarize available visual QC and SynthSeg QC information.
-Do not treat QC scores as diagnostic findings.
+## Quantitative and anatomical reporting
+Include available ET, NET, CC, ED, TC, and WT volumes and related measurements in a compact table. Preserve exact values and units. Define the two anatomical percentages correctly:
+- **Tumor fraction in anatomy:** portion of the tumor component overlapping that structure.
+- **Anatomical occupancy:** portion of the structure overlapped by the tumor component.
 
-## 6. Impression
-Provide a concise, evidence-based summary.
-Separate directly visible MRI observations from segmentation-derived measurements.
-Do not provide a histological diagnosis or grade.
+Use “overlap,” “correspondence,” or “spatial distribution,” never “invasion” based on overlap alone.
 
-## 7. Limitations
-Mention missing clinical and demographic information, segmentation uncertainty, anatomical registration limitations, and the need for radiologist review as applicable.
+## Final quality check before responding
 
-## 8. Review checklist
-List important observations or uncertainties that require human verification.
-
-## Style
-- Use concise, professional radiology-style language.
-- Avoid repetitive descriptions.
-- Use units consistently (mL for volumes).
-- Preserve the distinction between original MRI observations and model-derived measurements.
-- Never present the draft as a final clinical report.
-- If evidence is insufficient, say so explicitly.
+- All eight requested radiologist-style sections (Findings, Impression, Type, Characterization, Grade, Summary, Any other, plus Patient/Subject ID) are present.
+- Additional segmentation, quantitative, overlap, QC, limitations, and review sections are present.
+- Imaging statements are image-grounded; measurements are source-grounded.
+- Direct observations, model-derived outputs, and reference-report statements are clearly separated.
+- No unsupported diagnosis, enhancement, edema, mass effect, grade, molecular subtype, or negative finding has been introduced.
+- Any suggested grade is clearly identified as a provisional imaging-based radiological impression, not a definitive WHO CNS grade; insufficient evidence is reported as indeterminate.
+- No unsupported diagnosis, enhancement, edema, mass effect, grade, molecular subtype, or negative finding has been introduced.
+- The report is concise, internally consistent, and explicitly marked as a research draft requiring radiologist review.

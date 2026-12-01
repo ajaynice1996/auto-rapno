@@ -79,7 +79,7 @@ def get_three_slices(volume, axis, center):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--subject", default="BraTSPED_00002")
+    parser.add_argument("--subject", default="BraTSPED_00005")
     args = parser.parse_args()
 
     subject = args.subject

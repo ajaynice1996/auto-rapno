@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy import ndimage
 
-from brain_tumor_reporting.config.dataset_config import (
+from nnUNet.brain_tumor_reporting.dataset_config import (
     LABELS_DIR,
     OUTPUT_DIR,
     LABELS,

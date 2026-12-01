@@ -6,7 +6,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 GEMINI_ROOT = SCRIPT_DIR.parent
 
-SUBJECT = "BraTSPED_00002"
+SUBJECT = "BraTSPED_00005"
 CASE_DIR = GEMINI_ROOT / SUBJECT
 INPUT_DIR = CASE_DIR / "llm_inputs"
 PREPARED_DIR = CASE_DIR / "prepared"

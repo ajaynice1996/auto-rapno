@@ -17,7 +17,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parents[4]
 NNUNET_DIR = PROJECT_ROOT / "nnUNet"
 
-SUBJECT = "BraTSPED_00002"
+SUBJECT = "BraTSPED_00005"
 
 IMAGE_DIR = (
     NNUNET_DIR
