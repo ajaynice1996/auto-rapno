@@ -16,6 +16,8 @@ from nibabel.processing import resample_from_to
 # 1. CONFIGURATION
 # ============================================================
 
+print("\n\n\n\nPreparing MRI and segmentation overlay inputs...-----------------------\n\n\n\n")
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parents[1]
 NNUNET_ROOT = PROJECT_ROOT / "nnUNet"
@@ -23,8 +25,8 @@ NNUNET_ROOT = PROJECT_ROOT / "nnUNet"
 SUBJECT = "BraTSPED_00005"
 
 DATASET_DIR = NNUNET_ROOT / "nnUNet_raw" / "Dataset202_BraTS"
-IMAGE_DIR = DATASET_DIR / "imagesTr_all"
-MASK_DIR = DATASET_DIR / "labelsTr_all"
+IMAGE_DIR = DATASET_DIR / "imagesTr"
+MASK_DIR = DATASET_DIR / "labelsTr"
 MASK_PATH = MASK_DIR / f"{SUBJECT}.nii.gz"
 
 BASE_DIR = (

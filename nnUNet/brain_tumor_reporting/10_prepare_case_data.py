@@ -33,7 +33,7 @@ import shutil
 import sys
 from pathlib import Path
 
-
+print("\n\n\n\nPreparing structured case data for Gemini...-----------------------\n\n\n\n")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -53,7 +53,7 @@ MRI_DIR = (
     NNUNET_ROOT
     / "nnUNet_raw"
     / "Dataset202_BraTS"
-    / "imagesTr_all"
+    / "imagesTr"
 )
 
 OVERLAP_ROOT = (

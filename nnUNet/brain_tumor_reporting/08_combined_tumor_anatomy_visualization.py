@@ -10,11 +10,12 @@ from nibabel.processing import resample_from_to
 from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
 
+print("\n\n\n\nInitializing Tumor–Anatomy Visualization...-----------------------\n\n\n\n")
 
 ROOT = Path(__file__).resolve().parents[1]
 
-IMAGE_DIR = ROOT / "nnUNet_raw/Dataset202_BraTS/imagesTr_all"
-LABEL_DIR = ROOT / "nnUNet_raw/Dataset202_BraTS/labelsTr_all"
+IMAGE_DIR = ROOT / "nnUNet_raw/Dataset202_BraTS/imagesTr"
+LABEL_DIR = ROOT / "nnUNet_raw/Dataset202_BraTS/labelsTr"
 SYNTHSEG_DIR = ROOT / "brain_tumor_reporting/outputs/synthseg"
 
 OVERLAP_DIR = ROOT / "brain_tumor_reporting/outputs/tumor_anatomical_overlap"

@@ -52,14 +52,14 @@ T1_DIR = (
     PROJECT_ROOT
     / "nnUNet_raw"
     / "Dataset202_BraTS"
-    / "imagesTr_all"
+    / "imagesTr"
 )
 
 TUMOR_DIR = (
     PROJECT_ROOT
     / "nnUNet_raw"
     / "Dataset202_BraTS"
-    / "labelsTr_all"
+    / "labelsTr"
 )
 
 SYNTHSEG_DIR = (

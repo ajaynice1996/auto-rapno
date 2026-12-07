@@ -17,17 +17,19 @@ from nibabel.processing import resample_from_to
 # =========================================================
 # PROJECT PATHS
 # =========================================================
+print("\n\n\n\n Validating SynthSeg pipeline...-----------------------\n\n\n\n")
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 IMAGES_DIR = (
     PROJECT_ROOT
-    / "nnUNet_raw/Dataset202_BraTS/imagesTr_all"
+    / "nnUNet_raw/Dataset202_BraTS/imagesTr"
 )
 
 LABELS_DIR = (
     PROJECT_ROOT
-    / "nnUNet_raw/Dataset202_BraTS/labelsTr_all"
+    / "nnUNet_raw/Dataset202_BraTS/labelsTr"
 )
 
 SYNTHSEG_DIR = (

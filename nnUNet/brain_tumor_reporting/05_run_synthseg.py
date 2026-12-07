@@ -37,7 +37,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 INPUT_DIR = (
     PROJECT_ROOT
-    / "nnUNet_raw/Dataset202_BraTS/imagesTr_all"
+    / "nnUNet_raw/Dataset202_BraTS/imagesTr"
 )
 
 SYNTHSEG_DIR = PROJECT_ROOT / "external/SynthSeg"

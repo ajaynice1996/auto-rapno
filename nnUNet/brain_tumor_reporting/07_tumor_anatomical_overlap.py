@@ -48,6 +48,8 @@ from nibabel.processing import resample_from_to
 # 1. PROJECT PATHS
 # ============================================================
 
+print("\n\n\n\nInitializing Tumor–Anatomy Overlap Analysis...-----------------------\n\n\n\n")
+
 SCRIPT_PATH = Path(__file__).resolve()
 
 # Find the nnUNet repository root regardless of whether this script is
@@ -64,14 +66,14 @@ T1_DIR = (
     PROJECT_ROOT
     / "nnUNet_raw"
     / "Dataset202_BraTS"
-    / "imagesTr_all"
+    / "imagesTr"
 )
 
 TUMOR_DIR = (
     PROJECT_ROOT
     / "nnUNet_raw"
     / "Dataset202_BraTS"
-    / "labelsTr_all"
+    / "labelsTr"
 )
 
 SYNTHSEG_DIR = (

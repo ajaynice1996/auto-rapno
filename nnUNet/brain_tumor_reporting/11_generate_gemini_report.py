@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-
+print("\n\n\n\nInitializing Gemini brain MRI report generation...-----------------------\n\n\n\n")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
