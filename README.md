@@ -1,5 +1,7 @@
 # auto-rapno
 
+![BraTSPED 00002 combined tumor anatomy](asserts/BraTSPED_00002_combined_tumor_anatomy.png)
+
 Agentic AI implementation of the RAPNO-directed image analysis
 
 ## Organized Pipeline Entry
