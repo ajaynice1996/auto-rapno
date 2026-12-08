@@ -99,5 +99,28 @@ MODELS = [
     },
 ]
 
+# T1c-only ET models. These take one input channel: CASE_0001.nii.gz.
+# Their predictions are binary: 0 = background, 1 = ET.
+ET_MODELS = [
+    {
+        "key": "et_resencunet_l_500",
+        "display_name": "ET-only ResEncUNet-L (500 epochs, T1c)",
+        "framework": "nnunetv2",
+        "modality": "t1c",
+        "channel_suffix": "_0001",
+        "output_classes": {0: "background", 1: "ET"},
+        "model_dir": (
+            REPO_ROOT
+            / "nnUNet_results_ET"
+            / "Dataset202_BraTS"
+            / "nnUNetTrainer_500epochs__nnUNetResEncUNetLPlans__3d_fullres"
+        ),
+        "folds": (2,),
+        "checkpoint": "checkpoint_best.pth",
+        "enabled": True,
+    },
+]
+
+
 # Reserved for a later ensemble workflow. This script runs independent models only.
 ENSEMBLES = {}
