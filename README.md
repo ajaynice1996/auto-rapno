@@ -87,7 +87,7 @@ files required by the trained model. The first four models use all sequences;
 
 The ET-only model uses T1c; labels _00001. Update `model_dir`, `folds`, `checkpoint`, and `enabled` in `MODELS` or `ET_MODELS` if your setup differs. Select individual enabled models using `--model <key>`.
 
-## 4. Set up SynthSeg
+## 4. Brain parcellation
 
 The SynthSeg source is in
 [`nnUNet/external/SynthSeg/`](nnUNet/external/SynthSeg/). The wrapper expects
