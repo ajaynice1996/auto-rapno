@@ -58,19 +58,14 @@ nnUNet/nnUNet_raw/Dataset202_BraTS/
     BraTSPED_00005_0001.nii.gz       # T1c
     BraTSPED_00005_0002.nii.gz       # T2f / FLAIR
     BraTSPED_00005_0003.nii.gz       # T2w
-  imagesTr/                          # SynthSeg and reporting inputs
-    BraTSPED_00005_0000.nii.gz
-    BraTSPED_00005_0001.nii.gz
-    BraTSPED_00005_0002.nii.gz
-    BraTSPED_00005_0003.nii.gz
+
   labelsTr/                          # optional reference masks
     BraTSPED_00005.nii.gz
 ```
 
-Use the **same images** for each case in both image directories. Alternatively,
-keep them in `imagesTr/` and add
-`--input nnUNet_raw/Dataset202_BraTS/imagesTr` to **each** of scripts 01, 02,
-and 03. This override does not change the reporting scripts' input path.
+Use the **same images** for each case,
+keep them in `imagesTs/` and add
+`--input nnUNet_raw/Dataset202_BraTS/imagesTs` to **each** of scripts.
 
 Predictions must use 0 for background, 1 for ET, 2 for NET, 3 for CC, and 4
 for ED. The commands below pass the ensemble output to reporting with
