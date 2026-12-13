@@ -222,6 +222,7 @@ ENV/
 *.png
 *.jpg
 *.jpeg
+!asserts/BraTSPED_00005_combined_tumor_anatomy.png
 
 *.model
 

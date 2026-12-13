@@ -1,6 +1,6 @@
 # auto-rapno
 
-![BraTSPED 00002 combined tumor anatomy](asserts/BraTSPED_00002_combined_tumor_anatomy.png)
+![BraTSPED 00005 tumor segmentation and anatomical overlap](asserts/BraTSPED_00005_combined_tumor_anatomy.png)
 
 Agentic AI implementation of RAPNO-directed image analysis: tumor segmentation,
 SynthSeg brain parcellation, anatomical overlap, and Gemini-assisted reporting.
@@ -11,13 +11,18 @@ SynthSeg brain parcellation, anatomical overlap, and Gemini-assisted reporting.
 ## Overview
 
 Run the numbered scripts in order for the same subject. This guide uses
-`BraTSPED_00003`; replace it throughout with your case ID. The case preparation
+`BraTSPED_00005`; replace it throughout with your case ID. The case preparation
 script discovers IDs in the `BraTSPED_<digits>` format. Commands after setup
 are run from the `nnUNet/` directory.
 
 You need co-registered NIfTI MRI images, compatible trained tumor models,
 SynthSeg weights, and separate Python environments for nnU-Net and SynthSeg.
 Gemini requires an API key and network access only when making live calls.
+
+The image above illustrates the case 00005 visualization, with tumor overlays
+and an anatomical overlap table. The workflow below generates predictions and
+uses them for analysis and reporting. Results depend on the input case and
+prediction source and may differ from this illustration.
 
 ## 1. Set up the environment
 
@@ -49,17 +54,17 @@ Use four co-registered sequences with these filenames:
 ```text
 nnUNet/nnUNet_raw/Dataset202_BraTS/
   imagesTs/                          # prediction inputs
-    BraTSPED_00003_0000.nii.gz       # T1n
-    BraTSPED_00003_0001.nii.gz       # T1c
-    BraTSPED_00003_0002.nii.gz       # T2f / FLAIR
-    BraTSPED_00003_0003.nii.gz       # T2w
+    BraTSPED_00005_0000.nii.gz       # T1n
+    BraTSPED_00005_0001.nii.gz       # T1c
+    BraTSPED_00005_0002.nii.gz       # T2f / FLAIR
+    BraTSPED_00005_0003.nii.gz       # T2w
   imagesTr/                          # SynthSeg and reporting inputs
-    BraTSPED_00003_0000.nii.gz
-    BraTSPED_00003_0001.nii.gz
-    BraTSPED_00003_0002.nii.gz
-    BraTSPED_00003_0003.nii.gz
+    BraTSPED_00005_0000.nii.gz
+    BraTSPED_00005_0001.nii.gz
+    BraTSPED_00005_0002.nii.gz
+    BraTSPED_00005_0003.nii.gz
   labelsTr/                          # optional reference masks
-    BraTSPED_00003.nii.gz
+    BraTSPED_00005.nii.gz
 ```
 
 Use the **same images** for each case in both image directories. Alternatively,
@@ -67,10 +72,9 @@ keep them in `imagesTr/` and add
 `--input nnUNet_raw/Dataset202_BraTS/imagesTr` to **each** of scripts 01, 02,
 and 03. This override does not change the reporting scripts' input path.
 
-Tumor masks must use 0 for background, 1 for ET, 2 for NET, 3 for CC, and 4
-for ED. Reporting defaults to `labelsTr/`, not the ensemble. The commands
-below explicitly select the ensemble with `--seg-dir`, leaving any reference
-masks untouched.
+Predictions must use 0 for background, 1 for ET, 2 for NET, 3 for CC, and 4
+for ED. The commands below pass the ensemble output to reporting with
+`--seg-dir`; without that option, the reporting scripts use `labelsTr/`.
 
 ## 3. Place the tumor models
 
@@ -167,12 +171,12 @@ Use the same subject ID throughout.
 ### 6.1 Multimodel tumor prediction
 
 ```bash
-python 01_predict_multimodels.py --subject BraTSPED_00003 --dry-run
-python 01_predict_multimodels.py --subject BraTSPED_00003 --device cuda
+python 01_predict_multimodels.py --subject BraTSPED_00005 --dry-run
+python 01_predict_multimodels.py --subject BraTSPED_00005 --device cuda
 ```
 
 **Input:** four images in `imagesTs/` and enabled `MODELS` in `config.py`.
-**Output:** each model's `fold_2/predictions/BraTSPED_00003.nii.gz` and
+**Output:** each model's `fold_2/predictions/BraTSPED_00005.nii.gz` and
 `fold_2/qc_overlays/`. The batch summary is
 `nnUNet_results/Dataset202_BraTS/batch_multimodel_prediction_summary.json`.
 Inspect the model statuses before continuing; a failure does not necessarily
@@ -181,8 +185,8 @@ stop the script. Rerunning replaces selected predictions.
 ### 6.2 ET-only prediction
 
 ```bash
-python 02_predict_et_model.py --subject BraTSPED_00003 --dry-run
-python 02_predict_et_model.py --subject BraTSPED_00003 --device cuda
+python 02_predict_et_model.py --subject BraTSPED_00005 --dry-run
+python 02_predict_et_model.py --subject BraTSPED_00005 --device cuda
 ```
 
 **Input:** the same complete four-channel case; the model uses T1c (`_0001`).
@@ -194,8 +198,8 @@ Rerunning replaces selected predictions.
 ### 6.3 Combine predictions
 
 ```bash
-python 03_compute_ensemble.py --subject BraTSPED_00003 --dry-run
-python 03_compute_ensemble.py --subject BraTSPED_00003
+python 03_compute_ensemble.py --subject BraTSPED_00005 --dry-run
+python 03_compute_ensemble.py --subject BraTSPED_00005
 ```
 
 **Input:** saved predictions from the previous two scripts. The default rule
@@ -206,30 +210,30 @@ and ED use all enabled multimodal models. Use repeatable `--et-model`,
 dry-run warnings for missing predictions.
 
 **Output:** `nnUNet_results/Dataset202_BraTS/class_ensembles/` contains
-`BraTSPED_00003.nii.gz`, per-class masks in `details/BraTSPED_00003/`,
+`BraTSPED_00005.nii.gz`, per-class masks in `details/BraTSPED_00005/`,
 `qc_overlays/`, and JSON/CSV summaries. This script combines saved masks and
 does not accept `--device`.
 
 ### 6.4 Run SynthSeg
 
 ```bash
-python brain_tumor_reporting/05_run_synthseg.py --subject BraTSPED_00003
+python brain_tumor_reporting/05_run_synthseg.py --subject BraTSPED_00005
 ```
 
-**Input:** `imagesTr/BraTSPED_00003_0000.nii.gz` and SynthSeg weights.
+**Input:** `imagesTr/BraTSPED_00005_0000.nii.gz` and SynthSeg weights.
 **Output:** `brain_tumor_reporting/outputs/synthseg/` contains the
-`BraTSPED_00003_synthseg.nii.gz` segmentation, `_volumes.csv`, `_qc.csv`,
-`logs/BraTSPED_00003.log`, and `batch_run_summary.txt`. Complete outputs are
+`BraTSPED_00005_synthseg.nii.gz` segmentation, `_volumes.csv`, `_qc.csv`,
+`logs/BraTSPED_00005.log`, and `batch_run_summary.txt`. Complete outputs are
 skipped unless `--force` is supplied. Check the log and summary for failures.
 
 ### 6.5 Validate alignment
 
 ```bash
-python brain_tumor_reporting/05_validate_synthseg.py --subject BraTSPED_00003 \
+python brain_tumor_reporting/05_validate_synthseg.py --subject BraTSPED_00005 \
   --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
-**Input:** T1n, ensemble mask, and SynthSeg output. **Output:**
+**Input:** T1n, ensemble prediction, and SynthSeg output. **Output:**
 `brain_tumor_reporting/outputs/synthseg/validation/`, including a validation
 PNG, label counts CSV, and text report. Inspect alignment visually; this is
 not proof of segmentation accuracy.
@@ -237,13 +241,13 @@ not proof of segmentation accuracy.
 ### 6.6 Compute tumor-anatomy overlap
 
 ```bash
-python brain_tumor_reporting/07_tumor_anatomical_overlap.py --subject BraTSPED_00003 \
+python brain_tumor_reporting/07_tumor_anatomical_overlap.py --subject BraTSPED_00005 \
   --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
-**Input:** T1n, ensemble mask, SynthSeg segmentation, and SynthSeg lookup
+**Input:** T1n, ensemble prediction, SynthSeg segmentation, and SynthSeg lookup
 tables. **Output:**
-`brain_tumor_reporting/outputs/tumor_anatomical_overlap/BraTSPED_00003/`
+`brain_tumor_reporting/outputs/tumor_anatomical_overlap/BraTSPED_00005/`
 contains overlap and top-affected-region CSV/JSON files. The batch summary is
 in the parent directory. Spatial overlap does not establish invasion.
 
@@ -251,21 +255,21 @@ in the parent directory. Spatial overlap does not establish invasion.
 
 ```bash
 python brain_tumor_reporting/08_combined_tumor_anatomy_visualization.py \
-  --subject BraTSPED_00003 --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
+  --subject BraTSPED_00005 --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
-**Input:** T1n, ensemble mask, SynthSeg output, and overlap CSV. **Output:**
-`brain_tumor_reporting/outputs/visualization/BraTSPED_00003_combined_tumor_anatomy.png`.
+**Input:** T1n, ensemble prediction, SynthSeg output, and overlap CSV. **Output:**
+`brain_tumor_reporting/outputs/visualization/BraTSPED_00005_combined_tumor_anatomy.png`.
 
 ### 6.8 Prepare images for Gemini
 
 ```bash
 python brain_tumor_reporting/09_prepare_mri_and_segmentation_inputs.py \
-  --subject BraTSPED_00003 --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
+  --subject BraTSPED_00005 --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
-**Input:** four `imagesTr/` MRI sequences and the ensemble mask. **Output:**
-`brain_tumor_reporting/reporting/gemini/BraTSPED_00003/llm_inputs/`,
+**Input:** four `imagesTr/` MRI sequences and the ensemble prediction. **Output:**
+`brain_tumor_reporting/reporting/gemini/BraTSPED_00005/llm_inputs/`,
 including `01_original_mri/` and `02_tumor_segmentation/` with PNGs and
 alignment metadata. Check the console for failures and inspect the images
 before sending them to Gemini.
@@ -273,12 +277,12 @@ before sending them to Gemini.
 ### 6.9 Prepare structured case data
 
 ```bash
-python brain_tumor_reporting/10_prepare_case_data.py --subject BraTSPED_00003
+python brain_tumor_reporting/10_prepare_case_data.py --subject BraTSPED_00005
 ```
 
 **Input:** prepared images and overlap results; the combined visualization,
 SynthSeg QC, and validation report are staged when available. **Output:** under
-`brain_tumor_reporting/reporting/gemini/BraTSPED_00003/`:
+`brain_tumor_reporting/reporting/gemini/BraTSPED_00005/`:
 
 - `llm_inputs/03_anatomical_visualizations/` and `04_quantitative_data/`.
 - `prepared/case_summary.json`, `image_manifest.json`, and
@@ -293,33 +297,90 @@ LLM call.
 
 ```bash
 # Check prepared inputs without an API call.
-python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00003 --dry-run
+python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --dry-run
 
 # Upload selected images, interpret them, then generate the report.
-python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00003 --stage all
+python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage all
 ```
 
 **Input:** the `prepared/` files and selected images. **Output:** in
-`brain_tumor_reporting/reporting/gemini/BraTSPED_00003/generated/`:
+`brain_tumor_reporting/reporting/gemini/BraTSPED_00005/generated/`:
 `01_image_interpretation.md`, `02_brain_mri_research_report.md`, and the
 Google upload manifest. Logs are in `reporting/gemini/logs/`.
 
-Use `--stage images` for image interpretation only, followed by
-`--stage report` for the report. The latter requires an existing
+Use these commands to run the two stages separately:
+
+```bash
+python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage images
+python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage report
+```
+
+The report stage requires an existing
 `01_image_interpretation.md`. To customize report sections, edit
 [`01_brain_tumor_mri_report.md`](nnUNet/brain_tumor_reporting/reporting/gemini/prompts/01_brain_tumor_mri_report.md).
 The image interpretation prompt is `IMAGE_PROMPT` in
 [`11_generate_gemini_report.py`](nnUNet/brain_tumor_reporting/11_generate_gemini_report.py).
-This script supports Gemini only and reuses local image-upload references on
-later runs.
+This script supports Gemini only. It reuses image-upload references by local
+path on later runs, even if an image's contents change; review the saved
+`google_uploaded_image_manifest.json` before reusing updated images.
 
-## Reference masks and changing paths
+## 7. Understanding the generated report
 
-To analyze a reference mask instead of the ensemble, place
-`<subject>.nii.gz` in `labelsTr/` and omit `--seg-dir` from steps 6.5-6.8.
-To use another prediction folder, pass it consistently to all four steps; it
-must contain `<subject>.nii.gz`. The scripts' actual default is `labelsTr/`,
-even where `--help` mentions `labelsTr_all`.
+The existing [case 00005 research draft](nnUNet/brain_tumor_reporting/reporting/gemini/BraTSPED_00005/generated/02_brain_mri_research_report.md)
+is an example of the output, not a validated diagnosis. Generated case files
+may be local outputs rather than distributed with the repository. The report
+contains the following major parts:
+
+1. **Examination and available data:** Lists the MRI sequences, computational
+   inputs, and any supplied clinical or acquisition information.
+2. **Findings:** Describes image-based observations, such as location,
+   appearance across sequences, surrounding tissue, and mass effect, when
+   assessable from the supplied images.
+3. **Impression:** Summarizes the principal image-supported findings.
+4. **Type:** Gives a provisional radiological category when supported; it is
+   not a histopathological diagnosis.
+5. **Characterization:** Summarizes available descriptors such as location,
+   margins, composition, signal, and visible enhancement.
+6. **Grade:** States whether an imaging-based grade impression is supportable
+   or cannot be reliably estimated. A definitive grade requires appropriate
+   pathological and molecular assessment.
+7. **Summary:** Briefly integrates the principal findings and limitations.
+8. **Any other:** Includes relevant additional context, such as possible
+   differentials, reference-report comparison, or requested correlation,
+   when available.
+9. **Tumor segmentation and quantitative measurements:** Presents ET, NET,
+   CC, ED, TC, and WT voxel counts and volumes from the supplied segmentation.
+   TC and WT are composite totals; do not add them to their components.
+10. **Anatomical distribution / spatial overlap:** Describes measured overlap
+    with anatomical regions. `percent_tumor_in_anatomy` is the percentage of
+    the tumor component in a region; `percent_anatomy_occupied` is the
+    percentage of that anatomical region overlapped. Neither establishes
+    invasion.
+11. **Image, segmentation, and anatomical QC:** Summarizes available image
+    quality, alignment, mask, and SynthSeg QC observations. QC is not
+    diagnostic confidence.
+12. **Limitations and data discrepancies:** Identifies missing information,
+    image or segmentation uncertainty, and disagreements between sources.
+13. **Review checklist:** Lists specific findings and measurements for a
+    qualified reviewer to verify against the original images and source data.
+
+Report content depends on the available inputs and the LLM response. Review
+each section and verify measurements against the source files; an absent
+segmentation label does not prove that a finding is absent.
+
+## Using other predictions and changing paths
+
+The workflow is not limited to case 00005 or the ensemble: replace the case
+ID in each command, or use a compatible four-class model's
+`fold_2/predictions/` directory as `--seg-dir` in steps 6.5-6.8. The directory
+must contain `<subject>.nii.gz` with the labels described above. Rerun the
+overlap analysis before visualization and case preparation whenever the
+prediction source changes, so measurements and images use the same source.
+The ET-only model's binary output does not provide all four tumor classes.
+
+The reporting scripts also support reference data in `labelsTr/` when
+`--seg-dir` is omitted; this is their actual default even where `--help`
+mentions `labelsTr_all`.
 
 There is no single global path setting for all stages. If you change a path,
 update downstream readers as well:

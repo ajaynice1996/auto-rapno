@@ -8,7 +8,6 @@ import matplotlib.pyplot as plt
 
 from nibabel.processing import resample_from_to
 from matplotlib.patches import Patch
-from matplotlib.lines import Line2D
 
 print("\n\n\n\nInitializing Tumor–Anatomy Visualization...-----------------------\n\n\n\n")
 
@@ -89,18 +88,6 @@ TUMOR_LABELS = {
     3: ("CC", (0.0, 0.5, 1.0)),
     4: ("ED", (1.0, 0.8, 0.0)),
 }
-
-
-ANATOMY_COLOR_PALETTE = [
-    "cyan",
-    "magenta",
-    "yellow",
-    "white",
-    "orange",
-    "lime",
-    "deepskyblue",
-    "gold",
-]
 
 
 def load_on_t1_grid(path, reference, is_label=True):
@@ -276,13 +263,10 @@ def select_top_wt_regions(wt_rows, top_k=5):
 
     regions = []
 
-    for index, row in enumerate(selected):
+    for row in selected:
         regions.append({
             "label_id": int(row["anatomy_label_id"]),
             "label_name": row["anatomy_label_name"],
-            "color": ANATOMY_COLOR_PALETTE[
-                index % len(ANATOMY_COLOR_PALETTE)
-            ],
             "row": row,
         })
 
@@ -481,7 +465,7 @@ def main(subject, label_dir):
         for i in range(3)
     ]
 
-    # Row 2: T1n with tumor and anatomical overlap
+    # Row 2: T1n with tumor segmentation
     axes_overlay = [
         fig.add_subplot(gs[1, i])
         for i in range(3)
@@ -490,7 +474,7 @@ def main(subject, label_dir):
     # Draw axial, coronal, sagittal views
     # ============================================================
     # ROW 1: ORIGINAL T1 MRI WITHOUT TUMOR OR ANATOMY OVERLAY
-    # ROW 2: SAME T1 MRI WITH TUMOR + ANATOMICAL OVERLAP
+    # ROW 2: SAME T1 MRI WITH TUMOR SEGMENTATION
     # ============================================================
 
     for ax_original, ax_overlay, (orientation, index) in zip(
@@ -508,12 +492,6 @@ def main(subject, label_dir):
 
         tumor_plane = extract_plane(
             tumor,
-            orientation,
-            index,
-        )
-
-        anatomy_plane = extract_plane(
-            synthseg,
             orientation,
             index,
         )
@@ -539,7 +517,7 @@ def main(subject, label_dir):
         ax_original.axis("off")
 
         # --------------------------------------------------------
-        # ROW 2: Tumor segmentation + anatomical boundaries
+        # ROW 2: Tumor segmentation
         # --------------------------------------------------------
 
         ax_overlay.imshow(
@@ -556,30 +534,15 @@ def main(subject, label_dir):
             origin="lower",
         )
 
-        # SynthSeg anatomical boundaries
-        for region in selected_regions:
-
-            mask = anatomy_plane == region["label_id"]
-
-            if np.any(mask):
-
-                ax_overlay.contour(
-                    mask.astype(float),
-                    levels=[0.5],
-                    colors=[region["color"]],
-                    linewidths=1.1,
-                    origin="lower",
-                )
-
         ax_overlay.set_title(
-            f"Tumor + anatomical overlap — {orientation} slice {index}",
+            f"Tumor segmentation — {orientation} slice {index}",
             fontsize=12,
             fontweight="bold",
         )
 
         ax_overlay.axis("off")
 
-    # Tumor and anatomy legends
+    # Tumor legend
     tumor_handles = [
         Patch(
             facecolor=color,
@@ -589,25 +552,11 @@ def main(subject, label_dir):
         for name, color in TUMOR_LABELS.values()
     ]
 
-    anatomy_handles = [
-        Line2D(
-            [0],
-            [0],
-            color=color,
-            linewidth=2,
-            label=name,
-        )
-        for region in selected_regions
-        for name, color in [
-            (region["label_name"], region["color"])
-        ]
-    ]
-
     fig.legend(
-        handles=tumor_handles + anatomy_handles,
+        handles=tumor_handles,
         loc="upper center",
         bbox_to_anchor=(0.5, 0.845),
-        ncol=9,
+        ncol=4,
         fontsize=9,
         frameon=True,
     )
@@ -680,7 +629,7 @@ def main(subject, label_dir):
 
     print("\nWT anatomical regions included in visualization:", len(selected_regions))
 
-    print("Top WT overlap regions (for contour overlays):")
+    print("Top WT overlap regions:")
     for region in selected_regions:
         row = region["row"]
         print(
