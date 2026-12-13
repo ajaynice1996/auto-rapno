@@ -32,9 +32,6 @@ source .venv/bin/activate
 python -m pip install -e .
 python -m pip install google-genai python-dotenv
 
-export nnUNet_raw="$PWD/nnUNet_raw"
-export nnUNet_preprocessed="$PWD/nnUNet_preprocessed"
-export nnUNet_results="$PWD/nnUNet_results"
 ```
 
 Use Python 3.10 or newer. Reactivate the environment and set the variables in
