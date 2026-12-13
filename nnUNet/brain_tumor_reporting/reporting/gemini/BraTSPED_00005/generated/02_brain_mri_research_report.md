@@ -8,15 +8,12 @@
 ## 1. Examination and available data
 
 - **MRI Sequences Available:** 
-  - T1-weighted native (T1n): Axial, Coronal, Sagittal, and Multiplanar 3×3 collages.
-  - T1-weighted post-contrast (T1c): Axial, Coronal, Sagittal, and Multiplanar 3×3 collages.
-  - T2-weighted (T2w): Axial, Coronal, Sagittal, and Multiplanar 3×3 collages.
-  - T2-weighted FLAIR (T2f): Axial, Coronal, Sagittal, and Multiplanar 3×3 collages.
+  - T1-weighted native (T1n), T1-weighted post-contrast (T1c), T2-weighted (T2w), T2-weighted FLAIR (T2f).
   - Matched cross-sequence axial comparison panel (`v3`).
 - **Computational Outputs:**
-  - Automated tumor segmentation masks and overlays (ET, NET, CC, WT).
+  - Automated tumor segmentation (ET, NET, CC, WT).
   - Quantitative component volume and anatomical overlap CSV/JSON files.
-  - SynthSeg anatomical segmentation output and spatial validation report.
+  - SynthSeg anatomical segmentation output and report.
 - **Demographics / Acquisition Details:** 
   - Patient age: Not provided.
   - Patient sex: Not provided.
@@ -168,3 +165,5 @@ Midline solid-cystic mass centered within the third ventricle and pineal-tectal 
 - [ ] Confirm spatial boundaries of the ET (12.095 mL), CC (3.817 mL), and NET (1.327 mL) segmentation labels relative to T1c and T2/FLAIR images.
 - [ ] Validate distinction between periventricular transependymal CSF edema and potential parenchymal edema.
 - [ ] Correlate radiological findings with clinical history and urgent neurosurgical consultation.
+
+- You can select the sections required for the final report generation.

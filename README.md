@@ -1,28 +1,23 @@
 # auto-rapno
 
-![BraTSPED 00005 tumor segmentation and anatomical overlap](asserts/BraTSPED_00005_combined_tumor_anatomy.png)
+![BraTSPED_00005 tumor segmentation and anatomical overlap](asserts/BraTSPED_00005_combined_tumor_anatomy.png)
 
-Agentic AI implementation of RAPNO-directed image analysis: tumor segmentation,
-SynthSeg brain parcellation, anatomical overlap, and Gemini-assisted reporting.
+Agentic AI implementation of RAPNO-directed reporting: tumor segmentation,
+brain parcellation, anatomical overlap, and Gemini-assisted reporting.
 
-> **Research use only.** Outputs require independent review by a qualified
-> professional and are not a clinical diagnosis.
+
+
+
+
 
 ## Overview
 
 Run the numbered scripts in order for the same subject. This guide uses
 `BraTSPED_00005`; replace it throughout with your case ID. The case preparation
-script discovers IDs in the `BraTSPED_<digits>` format. Commands after setup
-are run from the `nnUNet/` directory.
+script discovers IDs in the `BraTSPED_<digits>` format. `nnUNet/` is the only working directory to execute this projetct.
 
-You need co-registered NIfTI MRI images, compatible trained tumor models,
-SynthSeg weights, and separate Python environments for nnU-Net and SynthSeg.
-Gemini requires an API key and network access only when making live calls.
-
-The image above illustrates the case 00005 visualization, with tumor overlays
-and an anatomical overlap table. The workflow below generates predictions and
-uses them for analysis and reporting. Results depend on the input case and
-prediction source and may differ from this illustration.
+You need co-registered NIfTI MRI images, compatible trained tumor models.
+Gemini requires an API key.
 
 ## 1. Set up the environment
 
@@ -59,17 +54,15 @@ nnUNet/nnUNet_raw/Dataset202_BraTS/
     BraTSPED_00005_0002.nii.gz       # T2f / FLAIR
     BraTSPED_00005_0003.nii.gz       # T2w
 
-  labelsTr/                          # optional reference masks
+  labelsTs/                          # optional reference masks
     BraTSPED_00005.nii.gz
 ```
 
-Use the **same images** for each case,
-keep them in `imagesTs/` and add
-`--input nnUNet_raw/Dataset202_BraTS/imagesTs` to **each** of scripts.
+keep them in `imagesTs/` and add `--input nnUNet_raw/Dataset202_BraTS/imagesTs` to **each** of scripts.
 
 Predictions must use 0 for background, 1 for ET, 2 for NET, 3 for CC, and 4
 for ED. The commands below pass the ensemble output to reporting with
-`--seg-dir`; without that option, the reporting scripts use `labelsTr/`.
+`--seg-dir`; without that option, the reporting scripts can use `labelsTs/`.
 
 ## 3. Place the tumor models
 
@@ -80,8 +73,8 @@ The current enabled entries expect:
 nnUNet/nnUNet_results/Dataset202_BraTS/
   nnUNetTrainer__nnUNetPlans__3d_fullres/                 # nnunet_baseline
   nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/      # resencunet_l
-  nnUNet_PrimusV2S_Trainer__nnUNetPlans__3d_fullres/     # primus_v2s
-  nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/     # primus_v3s
+  nnUNet_PrimusV2S_Trainer__nnUNetPlans__3d_fullres/      # primus_v2s
+  nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/      # primus_v3s
 
 nnUNet/nnUNet_results_ET/Dataset202_BraTS/
   nnUNetTrainer_500epochs__nnUNetResEncUNetLPlans__3d_fullres/
@@ -91,23 +84,15 @@ nnUNet/nnUNet_results_ET/Dataset202_BraTS/
 Each configured folder needs `dataset.json`, `plans.json`, and
 `fold_2/checkpoint_best.pth` for the current configuration. Keep any other
 files required by the trained model. The first four models use all sequences;
-the ET-only model uses T1c. Update `model_dir`, `folds`, `checkpoint`, and
-`enabled` in `MODELS` or `ET_MODELS` if your setup differs. Select individual
-enabled models using `--model <key>`.
 
-These are project-specific Dataset202_BraTS trained models. This repository
-does not provide a download link for these checkpoints: obtain compatible
-weights from the project/model owner or train them. Generic nnU-Net or SynthSeg
-weights are not replacements.
+The ET-only model uses T1c; labels _00001. Update `model_dir`, `folds`, `checkpoint`, and `enabled` in `MODELS` or `ET_MODELS` if your setup differs. Select individual enabled models using `--model <key>`.
 
 ## 4. Set up SynthSeg
 
 The SynthSeg source is in
 [`nnUNet/external/SynthSeg/`](nnUNet/external/SynthSeg/). The wrapper expects
 its own Python executable at
-`nnUNet/external/SynthSeg/.venv_synthseg/bin/python`. Upstream SynthSeg uses
-legacy Python and TensorFlow versions, so do not install it into the nnU-Net
-environment. With Python 3.8 installed, run from `nnUNet/`:
+`nnUNet/external/SynthSeg/.venv_synthseg/bin/python`. With Python 3.8 installed, run from `nnUNet/`:
 
 ```bash
 python3.8 -m venv external/SynthSeg/.venv_synthseg
@@ -130,11 +115,18 @@ models/
   synthseg_2.0.h5         # needed with --no-robust
 ```
 
+**Required SynthSeg Label Files:** Before running the SynthSeg pipeline, verify that the following files are present in the repository:
+
+- `nnUNet/external/SynthSeg/data/labels table.txt`
+- `nnUNet/external/SynthSeg/data/synthseg_cortical_labels.txt`
+
+Both files are required for SynthSeg label interpretation and cortical/subcortical anatomical segmentation. Ensure they are available at the specified paths before execution.
+
 By default, [`05_run_synthseg.py`](nnUNet/brain_tumor_reporting/05_run_synthseg.py)
-reads T1n from `imagesTr/` and enables robust segmentation and parcellation.
+should reads T1n from `imagesTs/` and enables robust segmentation and parcellation.
+
 If necessary, edit its `INPUT_DIR`, `SYNTHSEG_DIR`, `SYNTHSEG_PYTHON`, and
 `OUTPUT_DIR`. Keep the SynthSeg `data/` lookup tables with the installation.
-If you change an output path, also update downstream scripts that read it.
 
 ## 5. Configure Gemini
 
@@ -151,12 +143,6 @@ existing environment variables take precedence. If `GEMINI_MODEL` is omitted,
 the code defaults to `gemini-3.5-flash`, which must be available to your
 account. Never commit or share the key. A dry run makes no API call and does
 not require the `.env` file.
-
-Live image interpretation uploads selected MRI-derived images and sends image
-metadata to Google. Report generation sends the structured case summary and
-image interpretation. Use only data you are authorized to send, with
-appropriate de-identification and provider agreements. API usage may incur
-charges.
 
 ## 6. Run each pipeline script
 
@@ -263,7 +249,7 @@ python brain_tumor_reporting/09_prepare_mri_and_segmentation_inputs.py \
   --subject BraTSPED_00005 --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
-**Input:** four `imagesTr/` MRI sequences and the ensemble prediction. **Output:**
+**Input:** four `imagesTs/` MRI sequences and the ensemble prediction. **Output:**
 `brain_tumor_reporting/reporting/gemini/BraTSPED_00005/llm_inputs/`,
 including `01_original_mri/` and `02_tumor_segmentation/` with PNGs and
 alignment metadata. Check the console for failures and inspect the images
@@ -373,23 +359,32 @@ overlap analysis before visualization and case preparation whenever the
 prediction source changes, so measurements and images use the same source.
 The ET-only model's binary output does not provide all four tumor classes.
 
-The reporting scripts also support reference data in `labelsTr/` when
-`--seg-dir` is omitted; this is their actual default even where `--help`
-mentions `labelsTr_all`.
-
-There is no single global path setting for all stages. If you change a path,
-update downstream readers as well:
-
-| File | Settings to check |
-| --- | --- |
-| `config.py` | `INPUT_SUBFOLDER`, `MODELS`, `ET_MODELS`, `DATASET_NAME`, `GROUND_TRUTH_FOLDER` for scripts 01-03. |
-| `05_run_synthseg.py` | `INPUT_DIR`, `SYNTHSEG_DIR`, `SYNTHSEG_PYTHON`, `OUTPUT_DIR`. |
-| `05_validate_synthseg.py` | `IMAGES_DIR`, `LABELS_DIR`, `SYNTHSEG_DIR`, `OUTPUT_DIR`. |
-| `07_tumor_anatomical_overlap.py` | `T1_DIR`, `TUMOR_DIR`, `SYNTHSEG_DIR`, `OUTPUT_DIR`, lookup-table discovery. |
-| `08_combined_tumor_anatomy_visualization.py` | `IMAGE_DIR`, `LABEL_DIR`, `SYNTHSEG_DIR`, `OVERLAP_DIR`, `OUTPUT_DIR`. |
-| `09_prepare_mri_and_segmentation_inputs.py` | `DATASET_DIR`, `IMAGE_DIR`, `MASK_DIR`, and Gemini output paths. |
-| `10_prepare_case_data.py` | `MRI_DIR`, `OVERLAP_ROOT`, `SYNTHSEG_ROOT`, `VISUALIZATION_ROOT`, `GEMINI_ROOT`. |
-| `11_generate_gemini_report.py` | `GEMINI_ROOT`, prompt paths, and `.env` location. |
+The reporting scripts support `--seg-dir`.
 
 These reporting files are in `nnUNet/brain_tumor_reporting/`. Prefer the
 documented `--input` and `--seg-dir` overrides when they meet your needs.
+
+## Autonomous reporting pipeline script
+
+From the repository root, use
+[`nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh`](nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh)
+to run the configured prediction, SynthSeg, overlap, visualization, case
+preparation, and optional Gemini stages end to end.
+
+```bash
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subject BraTSPED_00005
+```
+
+Run multiple subjects or skip Gemini when no API call is needed:
+
+```bash
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subjects BraTSPED_00003 BraTSPED_00005 BraTSPED_00010 \
+  --gemini-dry-run
+
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --limit 5 --skip-gemini
+```
+
+Run `-h` or `--help` for all selection and pipeline options.
