@@ -195,7 +195,7 @@ dry-run warnings for missing predictions.
 `qc_overlays/`, and JSON/CSV summaries. This script combines saved masks and
 does not accept `--device`.
 
-### 6.4 Run SynthSeg
+### 6.4 Brain Parcellation
 
 ```bash
 python brain_tumor_reporting/05_run_synthseg.py --subject BraTSPED_00005
