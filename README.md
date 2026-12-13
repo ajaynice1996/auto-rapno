@@ -5,24 +5,18 @@
 Agentic AI implementation of RAPNO-directed reporting: tumor segmentation,
 brain parcellation, anatomical overlap, and Gemini-assisted reporting.
 
-
-
-
-
-
 ## Overview
 
 Run the numbered scripts in order for the same subject. This guide uses
 `BraTSPED_00005`; replace it throughout with your case ID. The case preparation
 script discovers IDs in the `BraTSPED_<digits>` format. `nnUNet/` is the only working directory to execute this projetct.
 
-You need co-registered NIfTI MRI images, compatible trained tumor models.
-Gemini requires an API key.
+- You need co-registered NIfTI MRI images, compatible trained tumor models.
+- Gemini requires an API key.
 
 ## 1. Set up the environment
 
 From the repository root:
-
 ```bash
 cd nnUNet
 python3 -m venv .venv
