@@ -159,14 +159,63 @@ def calculate_tumor_volumes(tumor, affine):
 
 
 def extract_plane(data, orientation, index):
+    """
+    Display a canonical RAS volume in radiological convention.
 
-    if orientation == "Axial":
-        return data[:, :, index].T
+    Axial/coronal: anterior or superior at top; patient right on viewer left.
+    Sagittal: superior at top; anterior on displayed left.
+    """
 
-    if orientation == "Coronal":
-        return data[:, index, :].T
+    plane = orientation.lower()
 
-    return data[index, :, :].T
+    if plane == "axial":
+        image = data[:, :, index].T
+    elif plane == "coronal":
+        image = data[:, index, :].T
+    else:
+        image = data[index, :, :].T
+
+    return np.flipud(np.fliplr(image))
+
+
+ORIENTATION_MARKERS = {
+    "axial": (
+        ("R", 0.03, 0.50, "left", "center"),
+        ("L", 0.97, 0.50, "right", "center"),
+        ("A", 0.50, 0.97, "center", "top"),
+        ("P", 0.50, 0.03, "center", "bottom"),
+    ),
+    "coronal": (
+        ("R", 0.03, 0.50, "left", "center"),
+        ("L", 0.97, 0.50, "right", "center"),
+        ("S", 0.50, 0.97, "center", "top"),
+        ("I", 0.50, 0.03, "center", "bottom"),
+    ),
+    "sagittal": (
+        ("A", 0.03, 0.50, "left", "center"),
+        ("P", 0.97, 0.50, "right", "center"),
+        ("S", 0.50, 0.97, "center", "top"),
+        ("I", 0.50, 0.03, "center", "bottom"),
+    ),
+}
+
+
+def add_orientation_markers(ax, orientation):
+    plane = orientation.lower()
+
+    for text, x, y, ha, va in ORIENTATION_MARKERS[plane]:
+        ax.text(
+            x,
+            y,
+            text,
+            transform=ax.transAxes,
+            color="yellow",
+            fontsize=9,
+            fontweight="bold",
+            ha=ha,
+            va=va,
+            zorder=5,
+        )
 
 
 def make_tumor_overlay(tumor_plane):
@@ -474,7 +523,7 @@ def main(subject, label_dir):
     # Draw axial, coronal, sagittal views
     # ============================================================
     # ROW 1: ORIGINAL T1 MRI WITHOUT TUMOR OR ANATOMY OVERLAY
-    # ROW 2: SAME T1 MRI WITH TUMOR SEGMENTATION
+    # ROW 2: SAME T1 MRI WITH TUMOR COMPONENT OVERLAY ONLY
     # ============================================================
 
     for ax_original, ax_overlay, (orientation, index) in zip(
@@ -503,10 +552,12 @@ def main(subject, label_dir):
         ax_original.imshow(
             t1_plane,
             cmap="gray",
-            origin="lower",
+            origin="upper",
             vmin=vmin,
             vmax=vmax,
         )
+
+        add_orientation_markers(ax_original, orientation)
 
         ax_original.set_title(
             f"Original T1n — {orientation} slice {index}",
@@ -523,16 +574,18 @@ def main(subject, label_dir):
         ax_overlay.imshow(
             t1_plane,
             cmap="gray",
-            origin="lower",
+            origin="upper",
             vmin=vmin,
             vmax=vmax,
         )
 
-        # Tumor segmentation overlay
+        # Tumor component overlay only: ET, NET, CC, ED.
         ax_overlay.imshow(
             make_tumor_overlay(tumor_plane),
-            origin="lower",
+            origin="upper",
         )
+
+        add_orientation_markers(ax_overlay, orientation)
 
         ax_overlay.set_title(
             f"Tumor segmentation — {orientation} slice {index}",
@@ -542,7 +595,7 @@ def main(subject, label_dir):
 
         ax_overlay.axis("off")
 
-    # Tumor legend
+    # Tumor component legend only
     tumor_handles = [
         Patch(
             facecolor=color,
@@ -637,6 +690,8 @@ def main(subject, label_dir):
             f"{float(row['overlap_volume_ml']):.3f} mL"
         )
 
+    print("T1 orientation:", nib.aff2axcodes(t1_img.affine))
+    print("Display: radiological RAS, R on viewer left")
     print("\nCombined visualization saved:")
     print(output_path)
 
@@ -698,4 +753,5 @@ if __name__ == "__main__":
 
     if failed:
         print("\nFailed subjects:", ", ".join(failed))
+        raise SystemExit(1)
 

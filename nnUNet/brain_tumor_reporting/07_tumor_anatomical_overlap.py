@@ -345,7 +345,119 @@ def load_on_reference_grid(
 
     data = np.asarray(aligned.dataobj)
 
-    return np.rint(data).astype(np.int32)
+    aligned_data = np.rint(data).astype(np.int32)
+
+    if aligned_data.shape != reference.shape:
+        raise ValueError(
+            f"{description} shape {aligned_data.shape} does not match "
+            f"T1 reference shape {reference.shape} after alignment."
+        )
+
+    return aligned_data
+
+
+def hemisphere_from_label_name(label_name: str) -> str | None:
+    """Return left/right when a SynthSeg label name encodes laterality."""
+
+    name = label_name.lower()
+
+    if (
+        name.startswith("left ")
+        or name.startswith("ctx-lh-")
+        or " left " in f" {name} "
+    ):
+        return "left"
+
+    if (
+        name.startswith("right ")
+        or name.startswith("ctx-rh-")
+        or " right " in f" {name} "
+    ):
+        return "right"
+
+    return None
+
+
+def tumour_laterality_from_ras(tumor, affine, midline_tolerance_mm=5.0):
+    """
+    Assign left / midline / right from the WT centroid in RAS.
+
+    Overlap is computed on the native T1 grid. Laterality still uses
+    world coordinates, so LPS storage does not change left/right.
+    """
+
+    coordinates = np.argwhere(tumor > 0)
+
+    if coordinates.size == 0:
+        return {
+            "side": "none",
+            "centroid_ras_mm": None,
+            "midline_ras_x_mm": None,
+            "offset_from_midline_mm": None,
+        }
+
+    centroid_voxel = coordinates.mean(axis=0)
+    centroid_ras = nib.affines.apply_affine(affine, centroid_voxel)
+    midline_voxel = (np.asarray(tumor.shape, dtype=float) - 1.0) / 2.0
+    midline_ras = nib.affines.apply_affine(affine, midline_voxel)
+    offset_mm = float(centroid_ras[0] - midline_ras[0])
+
+    if abs(offset_mm) < midline_tolerance_mm:
+        side = "midline"
+    elif offset_mm < 0:
+        side = "left"
+    else:
+        side = "right"
+
+    return {
+        "side": side,
+        "centroid_voxel_xyz": [round(float(v), 2) for v in centroid_voxel],
+        "centroid_ras_mm": [round(float(v), 2) for v in centroid_ras],
+        "midline_ras_x_mm": round(float(midline_ras[0]), 2),
+        "offset_from_midline_mm": round(offset_mm, 2),
+        "convention": (
+            "Patient laterality from NIfTI RAS coordinates. "
+            "Negative offset from midline is left."
+        ),
+    }
+
+
+def hemisphere_overlap_summary(rows):
+    """Sum WT overlap into left, right, and non-lateralized labels."""
+
+    summary = {
+        "left_ml": 0.0,
+        "right_ml": 0.0,
+        "non_lateralized_ml": 0.0,
+    }
+
+    for row in rows:
+        if row["tumor_component"] != "WT" or row["overlap_voxels"] <= 0:
+            continue
+
+        side = hemisphere_from_label_name(row["anatomy_label_name"])
+        volume_ml = float(row["overlap_volume_ml"])
+
+        if side == "left":
+            summary["left_ml"] += volume_ml
+        elif side == "right":
+            summary["right_ml"] += volume_ml
+        else:
+            summary["non_lateralized_ml"] += volume_ml
+
+    for key in summary:
+        summary[key] = round(summary[key], 6)
+
+    if summary["left_ml"] == 0 and summary["right_ml"] == 0:
+        summary["dominant_named_hemisphere"] = "none"
+    elif abs(summary["left_ml"] - summary["right_ml"]) < 0.5:
+        summary["dominant_named_hemisphere"] = "mixed"
+    elif summary["left_ml"] > summary["right_ml"]:
+        summary["dominant_named_hemisphere"] = "left"
+    else:
+        summary["dominant_named_hemisphere"] = "right"
+
+    return summary
 
 
 # ============================================================
@@ -611,6 +723,17 @@ def process_subject(
         synthseg_path,
         reference,
         "SynthSeg segmentation"
+    )
+
+    native_orientation = list(nib.aff2axcodes(reference.affine))
+    print("T1 orientation:", native_orientation)
+    print(
+        "Tumor orientation:",
+        list(nib.aff2axcodes(nib.load(str(tumor_path)).affine)),
+    )
+    print(
+        "SynthSeg orientation:",
+        list(nib.aff2axcodes(nib.load(str(synthseg_path)).affine)),
     )
 
     # ----------------------------------------
@@ -881,7 +1004,24 @@ def process_subject(
             "voxel_spacing_mm": list(
                 reference.header.get_zooms()[:3]
             ),
+
+            "orientation": native_orientation,
+
+            "affine": reference.affine.tolist(),
+
+            "note": (
+                "Overlap is computed on the native T1 grid. "
+                "SynthSeg left/right labels follow this NIfTI affine. "
+                "Display figures are reoriented separately to canonical RAS."
+            ),
         },
+
+        "tumor_laterality": tumour_laterality_from_ras(
+            tumor,
+            reference.affine
+        ),
+
+        "wt_hemisphere_overlap": hemisphere_overlap_summary(rows),
 
         "synthseg_label_ids_present": (
             present_anatomy_ids
@@ -928,6 +1068,21 @@ def process_subject(
     # ========================================================
     # 12. TERMINAL SUMMARY
     # ========================================================
+
+    laterality = report["tumor_laterality"]
+    hemisphere = report["wt_hemisphere_overlap"]
+
+    print("\nTUMOUR LATERALITY")
+    print(
+        f"  RAS centroid side: {laterality['side']} "
+        f"(offset {laterality['offset_from_midline_mm']} mm)"
+    )
+    print(
+        f"  WT named-hemisphere overlap: "
+        f"left={hemisphere['left_ml']:.3f} mL, "
+        f"right={hemisphere['right_ml']:.3f} mL, "
+        f"dominant={hemisphere['dominant_named_hemisphere']}"
+    )
 
     print("\nTUMOR COMPONENT VOLUMES")
 

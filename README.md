@@ -271,30 +271,38 @@ LLM call.
 # Check prepared inputs without an API call.
 python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --dry-run
 
-# Upload selected images, interpret them, then generate the report.
+# Default auto mode: 10-image fast set first, then checker correction.
 python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage all
+
+# Fast mode only: about 9-10 high-yield images.
+python brain_tumor_reporting/11_generate_gemini_report.py \
+  --subject BraTSPED_00005 --stage all --image-set fast
+
+# Full 35-37 image set.
+python brain_tumor_reporting/11_generate_gemini_report.py \
+  --subject BraTSPED_00005 --stage all --image-set full
 ```
 
 **Input:** the `prepared/` files and selected images. **Output:** in
 `brain_tumor_reporting/reporting/gemini/BraTSPED_00005/generated/`:
-`01_image_interpretation.md`, `02_brain_mri_research_report.md`, and the
-Google upload manifest. Logs are in `reporting/gemini/logs/`.
+`BraTSPED_00005_interpretation.md`, `BraTSPED_00005_report.md`,
+`BraTSPED_00005.md`, `BraTSPED_00005_report_qc.json`, and the Google upload
+manifest. Logs are in `reporting/gemini/logs/`.
 
 Use these commands to run the two stages separately:
 
 ```bash
-python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage images
+python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage images --image-set fast
 python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage report
 ```
 
-The report stage requires an existing
-`01_image_interpretation.md`. To customize report sections, edit
-[`01_brain_tumor_mri_report.md`](nnUNet/brain_tumor_reporting/reporting/gemini/prompts/01_brain_tumor_mri_report.md).
-The image interpretation prompt is `IMAGE_PROMPT` in
-[`11_generate_gemini_report.py`](nnUNet/brain_tumor_reporting/11_generate_gemini_report.py).
-This script supports Gemini only. It reuses image-upload references by local
-path on later runs, even if an image's contents change; review the saved
-`google_uploaded_image_manifest.json` before reusing updated images.
+The report stage requires an existing interpretation file. To customize
+prompts, edit
+[`01_brain_tumor_mri_report.md`](nnUNet/brain_tumor_reporting/reporting/gemini/prompts/01_brain_tumor_mri_report.md)
+and
+[`02_image_interpretation.md`](nnUNet/brain_tumor_reporting/reporting/gemini/prompts/02_image_interpretation.md).
+This script supports Gemini only. Uploaded files are reused only when the
+local PNG hash is unchanged.
 
 ## 7. Understanding the generated report
 
@@ -367,9 +375,26 @@ preparation, and optional Gemini stages end to end.
   --subject BraTSPED_00005
 ```
 
-Run multiple subjects or skip Gemini when no API call is needed:
+Default Gemini mode is `auto`: start with the 10-image fast set, correct
+checker warnings, and fall back to the full image set only if needed.
+
+Fast mode, full mode, report-only regeneration, and multi-subject runs:
 
 ```bash
+# Fast 10-image reporting
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subjects BraTSPED_00028 BraTSPED_00029 BraTSPED_00032 BraTSPED_00039 \
+  --gemini-image-set fast
+
+# Full image set
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subject BraTSPED_00005 --gemini-image-set full
+
+# Inputs already prepared: report generation only
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subject BraTSPED_00017 --gemini-only --gemini-force
+
+# Dry run or skip Gemini
 ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
   --subjects BraTSPED_00003 BraTSPED_00005 BraTSPED_00010 \
   --gemini-dry-run
@@ -378,4 +403,6 @@ Run multiple subjects or skip Gemini when no API call is needed:
   --limit 5 --skip-gemini
 ```
 
+The same command list is in
+[`nnUNet/brain_tumor_reporting/COMMANDS.md`](nnUNet/brain_tumor_reporting/COMMANDS.md).
 Run `-h` or `--help` for all selection and pipeline options.

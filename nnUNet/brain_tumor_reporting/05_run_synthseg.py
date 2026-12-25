@@ -359,6 +359,7 @@ def main():
 
     if failed:
         print("\nFailed subjects:", ", ".join(failed))
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

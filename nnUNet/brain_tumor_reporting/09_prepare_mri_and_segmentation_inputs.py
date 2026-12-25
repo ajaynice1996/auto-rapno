@@ -10,6 +10,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgba
 from nibabel.processing import resample_from_to
+from PIL import Image
 
 
 # ============================================================
@@ -85,8 +86,9 @@ PANEL_HSPACE = 0.035
 # Overlay appearance.
 OVERLAY_ALPHA = 0.30
 CONTOUR_WIDTH = 0.9
+FIGURE_DPI = 140
 
-# Preferred display sequences (all four will still be generated).
+# Preferred display sequences.
 PREFERRED_SEQUENCE = {
     "ET": "T1c",
     "NET": "T2f",
@@ -95,6 +97,12 @@ PREFERRED_SEQUENCE = {
     "TC": "T1c",
     "WT": "T2f",
 }
+
+# Gemini uses all original MRI collages, then a reduced overlay set.
+GEMINI_MAIN_OVERLAY_COMPONENTS = ("ET", "NET", "WT")
+GEMINI_SECONDARY_OVERLAY_COMPONENTS = ("CC", "ED")
+GEMINI_AXIAL_SEQUENCES = ("T1n", "T1c", "T2f", "T2w")
+ORIGINAL_PLANES = ("axial", "coronal", "sagittal")
 
 
 # ============================================================
@@ -222,6 +230,10 @@ def load_aligned_data():
     """
     T1n is the common reference grid.
 
+    Native BraTS volumes are LPS. Convert every image and the tumour
+    mask to canonical RAS before resampling so display laterality
+    matches SynthSeg / NIfTI world coordinates.
+
     All MRI sequences are linearly resampled to T1n when necessary.
     Tumour labels are nearest-neighbour resampled to T1n.
     """
@@ -229,17 +241,23 @@ def load_aligned_data():
     print("\nLoading T1n as reference geometry...")
 
     t1n_path = IMAGE_DIR / f"{SUBJECT}_{SEQUENCES['T1n']}.nii.gz"
-    reference = load_nifti(t1n_path)
+    native_reference = load_nifti(t1n_path)
+    native_orientation = list(nib.aff2axcodes(native_reference.affine))
 
-    print("Reference shape:", reference.shape)
-    print("Reference orientation:", nib.aff2axcodes(reference.affine))
+    print("Native T1n orientation:", native_orientation)
+
+    # Display transforms below assume RAS: X=Right, Y=Anterior, Z=Superior.
+    reference = canonical_image(native_reference)
+
+    print("Canonical reference shape:", reference.shape)
+    print("Canonical reference orientation:", nib.aff2axcodes(reference.affine))
 
     volumes = {}
 
     for sequence, channel in SEQUENCES.items():
         path = IMAGE_DIR / f"{SUBJECT}_{channel}.nii.gz"
 
-        image = load_nifti(path)
+        image = canonical_image(load_nifti(path))
         image = resample_to_reference(image, reference, order=1)
 
         volumes[sequence] = np.asarray(
@@ -254,7 +272,7 @@ def load_aligned_data():
 
     print("\nLoading tumour segmentation...")
 
-    mask_image = load_nifti(MASK_PATH)
+    mask_image = canonical_image(load_nifti(MASK_PATH))
 
     # Crucial: discrete labels must use nearest-neighbour interpolation.
     mask_image = resample_to_reference(
@@ -274,10 +292,10 @@ def load_aligned_data():
                 f"Shape mismatch after alignment: {sequence}"
             )
 
-    print("\nAll sequences and segmentation are now on the T1n reference grid.")
+    print("\nAll sequences and segmentation are now on the canonical T1n RAS grid.")
     print("Unique segmentation labels:", np.unique(label_map))
 
-    return reference, volumes, label_map
+    return reference, volumes, label_map, native_orientation
 
 
 # ============================================================
@@ -297,6 +315,9 @@ def display_slice(volume, plane, index):
       Sagittal: superior at top, anterior on displayed left.
 
     The identical transformation is applied to MRI and masks.
+    Volumes must already be canonical RAS. Native LPS data must not
+    be passed here: that combination reverses anterior/posterior and
+    shows neurological rather than radiological left-right.
     """
 
     if plane == "axial":
@@ -312,6 +333,46 @@ def display_slice(volume, plane, index):
         raise ValueError(f"Unknown plane: {plane}")
 
     return np.flipud(np.fliplr(image))
+
+
+ORIENTATION_MARKERS = {
+    "axial": (
+        ("R", 0.03, 0.50, "left", "center"),
+        ("L", 0.97, 0.50, "right", "center"),
+        ("A", 0.50, 0.97, "center", "top"),
+        ("P", 0.50, 0.03, "center", "bottom"),
+    ),
+    "coronal": (
+        ("R", 0.03, 0.50, "left", "center"),
+        ("L", 0.97, 0.50, "right", "center"),
+        ("S", 0.50, 0.97, "center", "top"),
+        ("I", 0.50, 0.03, "center", "bottom"),
+    ),
+    "sagittal": (
+        ("A", 0.03, 0.50, "left", "center"),
+        ("P", 0.97, 0.50, "right", "center"),
+        ("S", 0.50, 0.97, "center", "top"),
+        ("I", 0.50, 0.03, "center", "bottom"),
+    ),
+}
+
+
+def add_orientation_markers(ax, plane):
+    """Burn radiological orientation letters into each displayed panel."""
+
+    for text, x, y, ha, va in ORIENTATION_MARKERS[plane]:
+        ax.text(
+            x,
+            y,
+            text,
+            transform=ax.transAxes,
+            color="yellow",
+            fontsize=8,
+            fontweight="bold",
+            ha=ha,
+            va=va,
+            zorder=5,
+        )
 
 
 def robust_limits(volume):
@@ -380,6 +441,65 @@ def get_ras_coordinate(affine, xyz):
     )
 
     return [round(float(v), 2) for v in point]
+
+
+def tumour_laterality(affine, label_map, midline_tolerance_mm=5.0):
+    """
+    Assign left / right / midline from RAS X relative to the volume
+    centre. SynthSeg uses the same world coordinates, so this laterality
+    is the anatomical reference for reporting.
+    """
+
+    coordinates = np.argwhere(label_map > 0)
+
+    if coordinates.size == 0:
+        return {
+            "side": "none",
+            "centroid_ras_mm": None,
+            "midline_ras_x_mm": None,
+            "offset_from_midline_mm": None,
+            "left_voxel_count": 0,
+            "right_voxel_count": 0,
+        }
+
+    centroid_voxel = coordinates.mean(axis=0)
+    centroid_ras = nib.affines.apply_affine(affine, centroid_voxel)
+
+    shape = np.asarray(label_map.shape, dtype=float)
+    midline_voxel = (shape - 1.0) / 2.0
+    midline_ras = nib.affines.apply_affine(affine, midline_voxel)
+
+    offset_mm = float(centroid_ras[0] - midline_ras[0])
+
+    if abs(offset_mm) < midline_tolerance_mm:
+        side = "midline"
+    elif offset_mm < 0:
+        # RAS: smaller / more negative X is patient left.
+        side = "left"
+    else:
+        side = "right"
+
+    voxel_ras_x = nib.affines.apply_affine(
+        affine,
+        coordinates.astype(float)
+    )[:, 0]
+
+    left_voxel_count = int(np.count_nonzero(voxel_ras_x < midline_ras[0]))
+    right_voxel_count = int(np.count_nonzero(voxel_ras_x > midline_ras[0]))
+
+    return {
+        "side": side,
+        "centroid_voxel_xyz": [round(float(v), 2) for v in centroid_voxel],
+        "centroid_ras_mm": [round(float(v), 2) for v in centroid_ras],
+        "midline_ras_x_mm": round(float(midline_ras[0]), 2),
+        "offset_from_midline_mm": round(offset_mm, 2),
+        "left_voxel_count": left_voxel_count,
+        "right_voxel_count": right_voxel_count,
+        "convention": (
+            "Patient laterality from NIfTI RAS coordinates. "
+            "Negative offset from midline is left."
+        ),
+    }
 
 
 def create_slice_selection(label_map):
@@ -460,14 +580,23 @@ def finish_figure(fig, output_path, title, title_color="black"):
 
     fig.savefig(
         output_path,
-        dpi=180,
+        dpi=FIGURE_DPI,
         bbox_inches="tight",
         pad_inches=0.02
     )
 
     plt.close(fig)
+    optimize_saved_png(output_path)
 
     print("Saved:", output_path)
+
+
+def optimize_saved_png(output_path):
+    """Store RGB PNGs so later Gemini uploads start from smaller files."""
+
+    with Image.open(output_path) as image:
+        rgb = image.convert("RGB")
+        rgb.save(output_path, format="PNG", optimize=True)
 
 
 def add_slice_title(ax, plane, index):
@@ -504,6 +633,7 @@ def save_original_plane(
             origin="upper"
         )
 
+        add_orientation_markers(ax, plane)
         add_slice_title(ax, plane, index)
 
     finish_figure(
@@ -533,6 +663,7 @@ def save_original_multiplanar(
                 origin="upper"
             )
 
+            add_orientation_markers(axes[row, col], plane)
             add_slice_title(axes[row, col], plane, index)
 
     finish_figure(
@@ -561,6 +692,8 @@ def save_matched_axial(volumes, axial_indices, output_path):
                 vmax=vmax,
                 origin="upper"
             )
+
+            add_orientation_markers(axes[row, col], "axial")
 
             if row == 0:
                 axes[row, col].set_title(
@@ -642,6 +775,7 @@ def overlay_slice(
         #     origin="upper"
         # )
 
+    add_orientation_markers(ax, plane)
     ax.set_xticks([])
     ax.set_yticks([])
 
@@ -757,7 +891,60 @@ def save_component_multiplanar(
 
 
 # ============================================================
-# 8. MAIN
+# 8. GEMINI FILE SET
+# ============================================================
+
+def required_gemini_overlays(component_metadata):
+    """
+    Match 10_prepare_case_data.py:
+      ET/NET/WT: axial overlays on all four sequences + T1c multiplanar
+      CC/ED: T1c axial + T1c multiplanar when the component is present
+      TC is not generated
+    """
+
+    specs = []
+
+    for component in GEMINI_MAIN_OVERLAY_COMPONENTS:
+        if not component_metadata.get(component, {}).get("present"):
+            continue
+
+        for sequence in GEMINI_AXIAL_SEQUENCES:
+            specs.append((component, sequence, "axial"))
+
+        specs.append((component, "T1c", "multiplanar_3x3"))
+
+    secondary_slots = 4
+
+    for component in GEMINI_SECONDARY_OVERLAY_COMPONENTS:
+        if not component_metadata.get(component, {}).get("present"):
+            continue
+        if secondary_slots < 2:
+            break
+
+        specs.append((component, "T1c", "axial"))
+        specs.append((component, "T1c", "multiplanar_3x3"))
+        secondary_slots -= 2
+
+    return specs
+
+
+def remove_unused_overlay_pngs(generated_overlays):
+    keep = {path.resolve() for path in generated_overlays}
+    removed = 0
+
+    if not SEGMENTATION_DIR.is_dir():
+        return removed
+
+    for path in SEGMENTATION_DIR.rglob("*.png"):
+        if path.resolve() not in keep:
+            path.unlink()
+            removed += 1
+
+    return removed
+
+
+# ============================================================
+# 9. MAIN
 # ============================================================
 
 def process_current_subject():
@@ -774,7 +961,7 @@ def process_current_subject():
     # Load and physically align all data.
     # --------------------------------------------------------
 
-    reference, volumes, label_map = load_aligned_data()
+    reference, volumes, label_map, native_orientation = load_aligned_data()
 
     (
         bbox_min,
@@ -784,10 +971,18 @@ def process_current_subject():
         center
     ) = create_slice_selection(label_map)
 
+    laterality = tumour_laterality(reference.affine, label_map)
+
     print("\nTumour bounding box:")
     print("Minimum:", bbox_min.tolist())
     print("Maximum:", bbox_max.tolist())
     print("Centre:", center)
+    print(
+        "Tumour laterality from RAS:",
+        laterality["side"],
+        "| offset mm:",
+        laterality["offset_from_midline_mm"],
+    )
 
     print("\nSelected slice counts:")
     for plane, indices in selected.items():
@@ -854,10 +1049,11 @@ def process_current_subject():
     # --------------------------------------------------------
 
     print("\n" + "=" * 75)
-    print("B. GENERATING SEGMENTATION OVERLAYS")
+    print("B. GENERATING GEMINI-REQUIRED SEGMENTATION OVERLAYS")
     print("=" * 75)
 
     component_metadata = {}
+    component_masks = {}
 
     for component, labels in COMPONENTS.items():
 
@@ -868,6 +1064,7 @@ def process_current_subject():
 
         voxel_count = int(component_mask.sum())
         present = voxel_count > 0
+        component_masks[component] = component_mask
 
         component_metadata[component] = {
             "source_labels": labels,
@@ -882,51 +1079,53 @@ def process_current_subject():
             f"{'PRESENT' if present else 'NOT PRESENT'}"
         )
 
-        for sequence, volume in volumes.items():
+    overlay_specs = required_gemini_overlays(component_metadata)
+    generated_overlays = []
 
-            output_dir = (
-                SEGMENTATION_DIR
-                / component
-                / sequence
-            )
+    for component, sequence, view in overlay_specs:
+        output_dir = (
+            SEGMENTATION_DIR
+            / component
+            / sequence
+        )
+        output_dir.mkdir(
+            parents=True,
+            exist_ok=True
+        )
 
-            output_dir.mkdir(
-                parents=True,
-                exist_ok=True
-            )
-
-            # Axial, coronal and sagittal.
-            for plane, indices in selected.items():
-
-                output = (
-                    output_dir
-                    / f"{SUBJECT}_{component}_{sequence}_{plane}_overlay.png"
-                )
-
-                save_component_plane(
-                    volume,
-                    component_mask,
-                    sequence,
-                    component,
-                    plane,
-                    indices,
-                    output
-                )
-
-            # Three slices per plane.
+        if view == "multiplanar_3x3":
             output = (
                 output_dir
                 / f"{SUBJECT}_{component}_{sequence}_multiplanar_3x3_overlay.png"
             )
-
             save_component_multiplanar(
-                volume,
-                component_mask,
+                volumes[sequence],
+                component_masks[component],
                 sequence,
                 component,
                 multiplanar,
                 output
             )
+        else:
+            output = (
+                output_dir
+                / f"{SUBJECT}_{component}_{sequence}_{view}_overlay.png"
+            )
+            save_component_plane(
+                volumes[sequence],
+                component_masks[component],
+                sequence,
+                component,
+                view,
+                selected[view],
+                output
+            )
+
+        generated_overlays.append(output)
+
+    removed = remove_unused_overlay_pngs(generated_overlays)
+    if removed:
+        print(f"\nRemoved {removed} unused overlay PNG(s).")
 
     # --------------------------------------------------------
     # Metadata
@@ -935,18 +1134,22 @@ def process_current_subject():
     metadata = {
         "subject": SUBJECT,
         "reference_sequence": "T1n",
+        "native_orientation": native_orientation,
         "reference_orientation": list(
             nib.aff2axcodes(reference.affine)
         ),
+        "canonical_orientation": "RAS",
         "reference_shape": list(reference.shape),
         "reference_affine": reference.affine.tolist(),
         "mask_interpolation": "nearest-neighbour",
         "mri_interpolation_if_resampled": "linear",
         "display_orientation": {
-            "axial": "Anterior at top; radiological left-right",
-            "coronal": "Superior at top; radiological left-right",
+            "axial": "Anterior at top; radiological left-right (R on viewer left)",
+            "coronal": "Superior at top; radiological left-right (R on viewer left)",
             "sagittal": "Superior at top; anterior on displayed left",
+            "markers": "R/L/A/P/S/I letters are burned into every panel",
         },
+        "tumour_laterality": laterality,
         "tumour_bbox_min_voxel": bbox_min.tolist(),
         "tumour_bbox_max_voxel": bbox_max.tolist(),
         "tumour_center_voxel_xyz": center,
@@ -962,15 +1165,23 @@ def process_current_subject():
         "overlay_alpha": OVERLAY_ALPHA,
         "preferred_display_sequence": PREFERRED_SEQUENCE,
         "notes": [
-            "All MRI sequences and tumour labels are aligned to the T1n reference grid.",
+            "Native BraTS NIfTI orientation is LPS; volumes are reoriented to canonical RAS before display.",
+            "All MRI sequences and tumour labels are aligned to the canonical T1n RAS grid.",
             "MRI intensity images use linear interpolation if resampling is needed.",
             "Segmentation labels use nearest-neighbour interpolation.",
             "The same slice indices and display transforms are used for MRI and masks.",
+            "Axial and coronal panels use radiological convention: patient right is on the viewer left.",
+            "Tumour laterality is computed from RAS coordinates and should match SynthSeg left/right labels.",
             "TC is the union of labels 1, 2 and 3.",
             "WT is the union of labels 1, 2, 3 and 4.",
             "TC and WT are derived masks, not independent tumour classes.",
             "Spatial overlap does not establish histological invasion.",
-            "All overlays are research visualizations requiring expert review."
+            "All overlays are research visualizations requiring expert review.",
+            "Only Gemini-required original MRI collages and selected overlays are written.",
+        ],
+        "generated_overlay_count": len(generated_overlays),
+        "generated_overlay_files": [
+            path.name for path in generated_overlays
         ],
     }
 
@@ -999,7 +1210,10 @@ def process_current_subject():
 
     print("\nTumour segmentation:")
     print(SEGMENTATION_DIR)
-    print("  6 components x 4 sequences x 4 views = 96 PNGs")
+    print(
+        f"  Gemini-required overlays only: {len(generated_overlays)} PNGs"
+    )
+    print("  Unused components, sequences, and views are not generated.")
 
     print("\nComponent status:")
     for component, details in component_metadata.items():
@@ -1071,6 +1285,7 @@ def main():
 
     if failed:
         print("\nFailed subjects:", ", ".join(failed))
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

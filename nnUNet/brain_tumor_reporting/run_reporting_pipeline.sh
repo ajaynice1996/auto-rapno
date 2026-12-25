@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
@@ -16,41 +15,54 @@ Selection (choose exactly one):
 Options:
   --python PATH                 Python executable (default: nnUNet/.venv/bin/python)
   --prediction-input PATH       MRI input directory for nnU-Net prediction
-                                (default: nnUNet_raw/Dataset202_BraTS/imagesTr_all)
+                                (default: nnUNet_raw/Dataset202_BraTS/imagesTr)
   --prediction-device DEVICE    cuda or cpu (default: cuda)
-  --seg-dir PATH                Override ensemble segmentation directory
-                                (default: nnUNet_results/prediction)
-  --gemini-stage STAGE          all, images, or report (default: all)
+  --seg-dir PATH                Override tumour segmentation directory
+                                (default: prediction ensemble if every selected
+                                subject mask exists, otherwise labelsTr)
+  --gemini-only                 Skip SynthSeg/overlap/MRI prep; stage case data
+                                and generate the Gemini report for each subject
+  --gemini-stage STAGE          all, images, report, or select (default: all)
+  --gemini-image-set SET        auto, full, or fast (default: auto)
+                                auto starts with fast images, corrects checker
+                                warnings, and falls back to full if needed
+                                full uploads the staged 35-37 images
+                                fast uploads about 9-10 high-yield images
+  --gemini-force                Pass --force so Gemini regenerates existing reports
   --gemini-dry-run              Pass --dry-run to Gemini
   --skip-gemini                 Skip Gemini report generation
   -h, --help                    Show this help
 
 Pipeline order:
-  1) predict_configured_models.py
-     - Runs the four configured nnU-Net models
-     - Generates the ensemble
-     - Does NOT run validation
+  1) predict_configured_models.py   (currently commented out)
   2) 05_run_synthseg.py
   3) 05_validate_synthseg.py
   4) 07_tumor_anatomical_overlap.py
   5) 08_combined_tumor_anatomy_visualization.py
   6) 09_prepare_mri_and_segmentation_inputs.py
   7) 10_prepare_case_data.py
-  8) 11_generate_gemini_report.py (per subject)
+  8) 11_generate_gemini_report.py   (independently per subject)
+       --stage all writes:
+         {subject}_interpretation.md
+         {subject}_report.md
+         {subject}.md
 
 Examples:
   ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
       --subject BraTSPED_00010
 
   ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
-      --subjects BraTSPED_00003 BraTSPED_00005 BraTSPED_00010 \
-      --gemini-dry-run
+      --subject BraTSPED_00005 --gemini-only --gemini-force
+
+  ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+      --subject BraTSPED_00017 --gemini-only
+
+  ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+      --subject BraTSPED_00005 --gemini-only --gemini-image-set fast
 
   ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
       --subjects BraTSPED_00003 BraTSPED_00005 BraTSPED_00010 \
-      --prediction-input ./nnUNet_raw/Dataset202_BraTS/imagesTs \
-      --prediction-device cuda \
-      --skip-gemini
+      --gemini-dry-run
 
   ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
       --limit 5 --skip-gemini
@@ -89,7 +101,10 @@ seg_dir=""
 seg_dir_explicit=false
 
 gemini_stage="all"
+gemini_image_set="auto"
 gemini_dry_run=false
+gemini_force=false
+gemini_only=false
 skip_gemini=false
 
 # ---------------------------------------------------------------------
@@ -154,6 +169,22 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
 
+    --gemini-image-set)
+      [[ $# -ge 2 ]] || { echo "Missing value for --gemini-image-set"; exit 1; }
+      gemini_image_set="$2"
+      shift 2
+      ;;
+
+    --gemini-force)
+      gemini_force=true
+      shift
+      ;;
+
+    --gemini-only)
+      gemini_only=true
+      shift
+      ;;
+
     --gemini-dry-run)
       gemini_dry_run=true
       shift
@@ -195,10 +226,25 @@ if [[ "$selection_count" -ne 1 ]]; then
   exit 1
 fi
 
+if [[ "$gemini_only" == true && "$skip_gemini" == true ]]; then
+  echo "ERROR: --gemini-only cannot be combined with --skip-gemini"
+  exit 1
+fi
+
 case "$gemini_stage" in
-  all|images|report) ;;
+  all|images|report|select) ;;
   *)
     echo "Invalid --gemini-stage: $gemini_stage"
+    echo "Use one of: all, images, report, select"
+    exit 1
+    ;;
+esac
+
+case "$gemini_image_set" in
+  auto|full|fast) ;;
+  *)
+    echo "Invalid --gemini-image-set: $gemini_image_set"
+    echo "Use one of: auto, full, fast"
     exit 1
     ;;
 esac
@@ -243,21 +289,13 @@ fi
 
 prediction_script="$NNUNET_ROOT/predict_configured_models.py"
 prediction_output_dir="$NNUNET_ROOT/nnUNet_results/prediction"
-
+labels_dir="$NNUNET_ROOT/nnUNet_raw/Dataset202_BraTS/labelsTr"
 image_dir="$NNUNET_ROOT/nnUNet_raw/Dataset202_BraTS/imagesTr"
+gemini_root="$SCRIPT_DIR/reporting/gemini"
+gemini_env="$gemini_root/.env"
 
 if [[ -z "$prediction_input_dir" ]]; then
   prediction_input_dir="$image_dir"
-fi
-
-if [[ ! -f "$prediction_script" ]]; then
-  echo "Prediction script not found: $prediction_script"
-  exit 1
-fi
-
-if [[ ! -d "$prediction_input_dir" ]]; then
-  echo "Prediction input directory not found: $prediction_input_dir"
-  exit 1
 fi
 
 if [[ ! -d "$image_dir" ]]; then
@@ -345,40 +383,72 @@ for s in "${selected_subjects[@]}"; do
   fi
 done
 
-# ---------------------------------------------------------------------
-# Build subject-selection arguments for downstream scripts
-# ---------------------------------------------------------------------
-
+# Always pass explicit subject IDs downstream. Several stage scripts do not
+# accept --limit, and --all is not interpreted the same way by every script.
 selection_args=()
 
-if [[ -n "$subject" ]]; then
-  selection_args=(--subject "$subject")
-
-elif [[ ${#subjects[@]} -gt 0 ]]; then
-  selection_args=(--subjects "${selected_subjects[@]}")
-
-elif [[ -n "$limit" ]]; then
-  selection_args=(--limit "$limit")
-
+if [[ ${#selected_subjects[@]} -eq 1 ]]; then
+  selection_args=(--subject "${selected_subjects[0]}")
 else
-  selection_args=(--all)
+  selection_args=(--subjects "${selected_subjects[@]}")
 fi
 
 # ---------------------------------------------------------------------
 # Configure segmentation directory
 # ---------------------------------------------------------------------
 
-if [[ "$seg_dir_explicit" == true ]]; then
-  if [[ ! -d "$seg_dir" ]]; then
-    echo "Segmentation directory override not found: $seg_dir"
+subject_mask_exists() {
+  local directory="$1"
+  local subject_id="$2"
+  [[ -f "$directory/$subject_id.nii.gz" || -f "$directory/$subject_id.nii" ]]
+}
+
+all_selected_masks_exist() {
+  local directory="$1"
+  local subject_id
+
+  [[ -d "$directory" ]] || return 1
+
+  for subject_id in "${selected_subjects[@]}"; do
+    if ! subject_mask_exists "$directory" "$subject_id"; then
+      return 1
+    fi
+  done
+
+  return 0
+}
+
+if [[ "$gemini_only" != true ]]; then
+  if [[ "$seg_dir_explicit" == true ]]; then
+    if [[ ! -d "$seg_dir" ]]; then
+      echo "Segmentation directory override not found: $seg_dir"
+      exit 1
+    fi
+  elif all_selected_masks_exist "$prediction_output_dir"; then
+    seg_dir="$prediction_output_dir"
+  elif all_selected_masks_exist "$labels_dir"; then
+    seg_dir="$labels_dir"
+  else
+    echo "ERROR: No complete tumour segmentation directory found for:"
+    echo "  ${selected_subjects[*]}"
+    echo "Checked:"
+    echo "  $prediction_output_dir"
+    echo "  $labels_dir"
+    echo "Pass --seg-dir PATH if the masks are stored elsewhere."
     exit 1
   fi
-else
-  # Use the newly generated ensemble as the tumor segmentation input.
-  seg_dir="$prediction_output_dir"
-fi
 
-seg_dir_args=(--seg-dir "$seg_dir")
+  for s in "${selected_subjects[@]}"; do
+    if ! subject_mask_exists "$seg_dir" "$s"; then
+      echo "ERROR: Tumour mask not found for $s in $seg_dir"
+      exit 1
+    fi
+  done
+
+  seg_dir_args=(--seg-dir "$seg_dir")
+else
+  seg_dir_args=()
+fi
 
 # ---------------------------------------------------------------------
 # Pipeline helper
@@ -397,6 +467,72 @@ run_stage() {
   log "============================================================"
 }
 
+require_gemini_inputs() {
+  local subject_id="$1"
+  local case_dir="$gemini_root/$subject_id"
+  local missing=0
+
+  for required in \
+    "$case_dir/prepared/case_summary.json" \
+    "$case_dir/prepared/gemini_selected_images.json"
+  do
+    if [[ ! -f "$required" ]]; then
+      echo "ERROR: Missing Gemini input for $subject_id:"
+      echo "  $required"
+      missing=1
+    fi
+  done
+
+  if [[ "$missing" -ne 0 ]]; then
+    echo "Run the preparation stages first, or omit --gemini-only."
+    exit 1
+  fi
+}
+
+verify_gemini_outputs() {
+  local subject_id="$1"
+  local generated_dir="$gemini_root/$subject_id/generated"
+  local missing=0
+  local required=()
+
+  if [[ "$gemini_dry_run" == true ]]; then
+    return 0
+  fi
+
+  case "$gemini_stage" in
+    images)
+      required=("$generated_dir/${subject_id}_interpretation.md")
+      ;;
+    report|select)
+      required=(
+        "$generated_dir/${subject_id}_report.md"
+        "$generated_dir/${subject_id}.md"
+      )
+      ;;
+    all)
+      required=(
+        "$generated_dir/${subject_id}_interpretation.md"
+        "$generated_dir/${subject_id}_report.md"
+        "$generated_dir/${subject_id}.md"
+      )
+      ;;
+  esac
+
+  for path in "${required[@]}"; do
+    if [[ ! -s "$path" ]]; then
+      echo "ERROR: Gemini output missing or empty:"
+      echo "  $path"
+      missing=1
+    else
+      log "Verified Gemini output: $path"
+    fi
+  done
+
+  if [[ "$missing" -ne 0 ]]; then
+    exit 1
+  fi
+}
+
 # ---------------------------------------------------------------------
 # Start pipeline
 # ---------------------------------------------------------------------
@@ -405,116 +541,63 @@ cd "$NNUNET_ROOT"
 
 log "Using Python: $python_cmd"
 log "nnU-Net root: $NNUNET_ROOT"
-log "Prediction script: $prediction_script"
-log "Prediction input: $prediction_input_dir"
-log "Prediction device: $prediction_device"
-log "Prediction output: $prediction_output_dir"
 log "Discovered subjects: ${#discovered_subjects[@]}"
 log "Selected subjects: ${#selected_subjects[@]} -> ${selected_subjects[*]}"
-log "Tumor segmentation directory: $seg_dir"
+log "Gemini only: $gemini_only"
+log "Gemini stage: $gemini_stage"
+log "Gemini image set: $gemini_image_set"
+log "Gemini force: $gemini_force"
+log "Gemini dry-run: $gemini_dry_run"
+
+if [[ "$gemini_only" != true ]]; then
+  log "Tumour segmentation directory: $seg_dir"
+fi
 
 # ---------------------------------------------------------------------
 # STAGE 1: Four-model prediction and ensemble
 # ---------------------------------------------------------------------
 
-# log "Preparing prediction output directory..."
-# mkdir -p "$prediction_output_dir"
-
-# # Remove previous ensemble outputs for the selected subjects.
-# # This prevents an old ensemble from being mistaken for a new result.
-# for s in "${selected_subjects[@]}"; do
-#   rm -f "$prediction_output_dir/$s.nii.gz"
-#   rm -rf "$prediction_output_dir/ensemble_details/$s"
-# done
-
-# prediction_cmd=(
-#   "$python_cmd"
-#   "$prediction_script"
-#   --input "$prediction_input_dir"
-#   --subjects "${selected_subjects[@]}"
-#   --device "$prediction_device"
-# )
-
-# # Deliberately do NOT pass --validate.
-# run_stage "01_four_model_prediction_and_ensemble" "${prediction_cmd[@]}"
-
-# # Verify that every selected subject has a newly generated ensemble.
-# for s in "${selected_subjects[@]}"; do
-#   ensemble_file="$prediction_output_dir/$s.nii.gz"
-
-#   if [[ ! -s "$ensemble_file" ]]; then
-#     echo "ERROR: Ensemble file missing or empty:"
-#     echo "  $ensemble_file"
-#     exit 1
-#   fi
-
-#   log "Verified ensemble: $ensemble_file"
-# done
-
-# # If the user explicitly provided another segmentation directory,
-# # downstream scripts use that directory instead of the ensemble.
-# if [[ "$seg_dir_explicit" == true ]]; then
-#   log "Using user-specified segmentation directory: $seg_dir"
-# else
-#   log "Using generated four-model ensemble: $seg_dir"
-# fi
+# Prediction remains optional/commented. Downstream stages use --seg-dir.
 
 # ---------------------------------------------------------------------
-# STAGE 2: SynthSeg
+# Preparation stages
 # ---------------------------------------------------------------------
 
-run_stage "02_05_run_synthseg" \
-  "$python_cmd" "$SCRIPT_DIR/05_run_synthseg.py" \
-  "${selection_args[@]}"
+if [[ "$gemini_only" == true ]]; then
+  log "Skipping SynthSeg, overlap, visualization, and MRI-prep stages (--gemini-only)."
+else
+  run_stage "02_05_run_synthseg" \
+    "$python_cmd" "$SCRIPT_DIR/05_run_synthseg.py" \
+    "${selection_args[@]}"
 
-# ---------------------------------------------------------------------
-# STAGE 3: Validate SynthSeg
-# ---------------------------------------------------------------------
+  run_stage "03_05_validate_synthseg" \
+    "$python_cmd" "$SCRIPT_DIR/05_validate_synthseg.py" \
+    "${selection_args[@]}" \
+    "${seg_dir_args[@]}"
 
-run_stage "03_05_validate_synthseg" \
-  "$python_cmd" "$SCRIPT_DIR/05_validate_synthseg.py" \
-  "${selection_args[@]}" \
-  "${seg_dir_args[@]}"
+  run_stage "04_07_tumor_anatomical_overlap" \
+    "$python_cmd" "$SCRIPT_DIR/07_tumor_anatomical_overlap.py" \
+    "${selection_args[@]}" \
+    "${seg_dir_args[@]}"
 
-# ---------------------------------------------------------------------
-# STAGE 4: Tumor anatomical overlap
-# ---------------------------------------------------------------------
+  run_stage "05_08_combined_tumor_anatomy_visualization" \
+    "$python_cmd" "$SCRIPT_DIR/08_combined_tumor_anatomy_visualization.py" \
+    "${selection_args[@]}" \
+    "${seg_dir_args[@]}"
 
-run_stage "04_07_tumor_anatomical_overlap" \
-  "$python_cmd" "$SCRIPT_DIR/07_tumor_anatomical_overlap.py" \
-  "${selection_args[@]}" \
-  "${seg_dir_args[@]}"
+  run_stage "06_09_prepare_mri_and_segmentation_inputs" \
+    "$python_cmd" "$SCRIPT_DIR/09_prepare_mri_and_segmentation_inputs.py" \
+    "${selection_args[@]}" \
+    "${seg_dir_args[@]}"
+fi
 
-# ---------------------------------------------------------------------
-# STAGE 5: Combined tumor anatomy visualization
-# ---------------------------------------------------------------------
-
-run_stage "05_08_combined_tumor_anatomy_visualization" \
-  "$python_cmd" "$SCRIPT_DIR/08_combined_tumor_anatomy_visualization.py" \
-  "${selection_args[@]}" \
-  "${seg_dir_args[@]}"
-
-# ---------------------------------------------------------------------
-# STAGE 6: Prepare MRI and segmentation inputs
-# ---------------------------------------------------------------------
-
-run_stage "06_09_prepare_mri_and_segmentation_inputs" \
-  "$python_cmd" "$SCRIPT_DIR/09_prepare_mri_and_segmentation_inputs.py" \
-  "${selection_args[@]}" \
-  "${seg_dir_args[@]}"
-
-# ---------------------------------------------------------------------
-# STAGE 7: Prepare case data
-# ---------------------------------------------------------------------
-
+# Case-data staging is required before Gemini, including independent runs.
 run_stage "07_10_prepare_case_data" \
   "$python_cmd" "$SCRIPT_DIR/10_prepare_case_data.py" \
   "${selection_args[@]}"
 
-
-
 # ---------------------------------------------------------------------
-# STAGE 8: Gemini report generation
+# STAGE 8: Gemini report generation, independently per subject
 # ---------------------------------------------------------------------
 
 if [[ "$skip_gemini" == true ]]; then
@@ -523,21 +606,35 @@ if [[ "$skip_gemini" == true ]]; then
   exit 0
 fi
 
+if [[ "$gemini_dry_run" != true && "$gemini_stage" != "select" ]]; then
+  if [[ ! -f "$gemini_env" ]]; then
+    echo "ERROR: Gemini environment file not found:"
+    echo "  $gemini_env"
+    exit 1
+  fi
+fi
+
 for s in "${selected_subjects[@]}"; do
+  require_gemini_inputs "$s"
 
   gemini_cmd=(
     "$python_cmd"
     "$SCRIPT_DIR/11_generate_gemini_report.py"
     --subject "$s"
     --stage "$gemini_stage"
+    --image-set "$gemini_image_set"
   )
 
   if [[ "$gemini_dry_run" == true ]]; then
     gemini_cmd+=(--dry-run)
   fi
 
-  run_stage "08_11_generate_gemini_report [$s]" "${gemini_cmd[@]}"
+  if [[ "$gemini_force" == true ]]; then
+    gemini_cmd+=(--force)
+  fi
 
+  run_stage "08_11_generate_gemini_report [$s]" "${gemini_cmd[@]}"
+  verify_gemini_outputs "$s"
 done
 
 # ---------------------------------------------------------------------
@@ -547,6 +644,8 @@ done
 log "============================================================"
 log "PIPELINE FINISHED SUCCESSFULLY"
 log "Subjects processed: ${selected_subjects[*]}"
-log "Ensemble directory: $prediction_output_dir"
-log "Tumor segmentation directory used downstream: $seg_dir"
+if [[ "$gemini_only" != true ]]; then
+  log "Tumour segmentation directory used downstream: $seg_dir"
+fi
+log "Gemini reports: $gemini_root/<subject>/generated/"
 log "============================================================"

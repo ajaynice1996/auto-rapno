@@ -21,7 +21,13 @@ Evidence priority:
 5. Anatomical overlap and atlas outputs for approximate spatial correspondence.
 6. Reference radiologist report for comparison/context only; do not silently substitute it for current image evidence.
 
-If multiple image batches were supplied, use the observations from all reviewed batches. Do not state that an image was reviewed if it is missing or inaccessible. If sources disagree, describe the discrepancy and request review.
+If multiple image batches were supplied, use the observations from all reviewed batches. Do not state that an image was reviewed if it is missing or inaccessible. MRI panels use radiological convention: on axial and coronal views, marker R is the patient's right and appears on the viewer's left. Use the burned-in orientation markers. SynthSeg left/right labels are anatomical laterality from the T1 world coordinates.
+
+A `location_laterality_block` is supplied in the case summary. Use it as the authoritative left/right and anterior/posterior reference:
+- negative `offset_from_midline_mm` is patient left;
+- use `anterior_posterior_position` together with sagittal A/P markers;
+- use top SynthSeg regions only as approximate anatomy, not as proof of invasion.
+Confirm the block on the original MRI markers. If sources disagree, keep the Findings laterality and location from the original MRI images and markers, and put a short confirmation item in the Review checklist. Do not write a labeled note such as “Note on laterality discrepancy.”
 
 ## Terminology and numerical rules
 Segmentation labels:
@@ -37,6 +43,7 @@ These are automated segmentation classes, not independently confirmed histology.
 - Copy measurements exactly from the structured case summary; preserve units and precision.
 - Use mL for volumes when supplied in mL; include voxel count/mm³ only when supplied and useful.
 - Do not recalculate, round differently, or invent missing values.
+- Do not use voxel counts or volumes printed on overlay image headers. The structured case summary is the only numerical source.
 - TC and WT are composite totals; never add them to their component labels.
 - Clearly distinguish `percent_tumor_in_anatomy` (fraction of the tumor component overlapping an anatomical region) from `percent_anatomy_occupied` (fraction of the anatomical region overlapped).
 - Anatomical overlap is not proof of invasion, infiltration, tissue destruction, or tumor origin.
@@ -51,20 +58,23 @@ Always include every section below, even if some content is “Not available fro
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ## 1. Examination and available data
-List sequences and data actually supplied. Include demographics or acquisition details only if provided.
+List only the MRI sequences actually supplied. Do not include supplied views and visualizations, quantitative and model data, or demographics and clinical context.
 
 ## 2. Findings
 Write a coherent radiology-style findings section based primarily on original MRI:
-- lesion location and laterality;
+- lesion location and laterality, using the deep nuclear site when the mass is thalamic or capsular rather than relocating it to a lobe involved only by edema;
 - morphology and margins;
 - sequence-specific signal;
-- enhancement pattern, only if supported by T1c/post-contrast images;
+- enhancement pattern, only after comparing T1n with T1c/post-contrast images, describing the actual pattern rather than defaulting to rim enhancement;
 - solid, cystic, or necrotic appearance, if visible;
+- hemorrhage or intrinsic T1 hyperintensity, only after comparing T1n with T1c;
 - surrounding edema/T2-FLAIR abnormality;
 - mass effect, ventricular effects, midline shift, and hydrocephalus, if assessable;
 - other relevant findings actually visible.
 
 Check these items against all available images and Stage 1 observations. Do not copy unsupported statements from a reference report. Distinguish uncertain observations and state when a feature cannot be assessed.
+
+Describe lesion location with anatomy, laterality, and sequence. Do not cite slice index ranges such as “axial slices 84–110,” “coronal slices 125–146,” “sagittal slices 149–172,” or “axial slices Z=65–87.”
 
 ## 3. Impression
 Provide a concise numbered synthesis of the principal image-supported findings. Include a provisional radiologic impression or differential only when supported; otherwise state that the imaging pattern is indeterminate. Do not claim definitive pathology.
@@ -76,9 +86,11 @@ Provide the **provisional radiologic lesion category/type** only if justified by
 Summarize supported imaging descriptors, such as location (cortical/subcortical/deep), circumscription, solid/cystic/necrotic appearance, signal, enhancement, and edema/mass effect. Avoid repeating the entire Findings section.
 
 ## 6. Grade
-Provide a provisional imaging-based grade impression when supported by the MRI findings. Assess whether the tumor demonstrates predominantly lower-grade or higher-grade characteristics. Where justified, suggest a cautious WHO grade or grade range (e.g., suspected WHO grade 2 or WHO grade 3–4), based on the observed imaging phenotype.
+Keep radiological grade as **"Radiological grade cannot be reliably estimated from the available imaging data."** unless necrosis, marked edema, **and** aggressive/infiltrative margins are actually visible on the supplied MRI.
 
-Consider enhancement, tumor margins, heterogeneity, necrosis, cystic components, peritumoral edema, mass effect, and diffusion characteristics when available. Briefly explain the imaging features supporting the impression. If the available MRI findings are insufficient to estimate grade reliably, state: **"Radiological grade cannot be reliably estimated from the available imaging data."** Do not force a grade assignment.
+Do **not** treat contrast enhancement alone as high-grade. Pediatric tumors such as pilocytic astrocytoma can enhance intensely and still be low grade. Heterogeneity, hydrocephalus, or mass effect alone are also insufficient for a high-grade assignment.
+
+If necrosis, marked edema, and aggressive margins are all visible, a cautious provisional higher-grade impression may be given, labeled as an imaging-based estimate only. Do not assign a WHO grade from enhancement, ET volume, or atlas overlap.
 
 When a provisional grade is suggested, include:
 
@@ -118,3 +130,9 @@ List specific findings/measurements that need human confirmation, especially ima
 - Do not fabricate normal findings or state that a structure is uninvolved without evidence.
 - Never infer tumor histology, molecular subtype, grade, prognosis, or treatment from segmentation.
 - If information is missing, say “Not available from the supplied data.”
+- Do not cite slice numbers or slice ranges.
+- Do not write “Note on laterality discrepancy” or similar meta-commentary comparing Stage 1 text with atlas labels.
+- State laterality from the original MRI images. Do not convert atlas names such as `ctx-lh-precentral` into a Findings discrepancy paragraph.
+
+## Optional section vocabulary
+Section vocabularies may be supplied for Findings, Impression, Type, Characterization, Grade, Summary, and Any other. For each section, review the matching list and use a listed term only when it accurately describes this case. You may use other accurate radiology wording. Do not force vocabulary terms into the report, and do not treat the vocabulary as evidence or as a diagnosis source.

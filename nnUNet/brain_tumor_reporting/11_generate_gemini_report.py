@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 
 import argparse
+import hashlib
 import json
 import logging
 import os
+import re
 import sys
 import time
+import zipfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from xml.etree import ElementTree
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from PIL import Image
 
 print("\n\n\n\nInitializing Gemini brain MRI report generation...-----------------------\n\n\n\n")
 
@@ -25,7 +31,20 @@ GEMINI_ROOT = (
     / "gemini"
 )
 
+PROMPTS_DIR = GEMINI_ROOT / "prompts"
 MAX_ATTEMPTS = 4
+GENERATE_ATTEMPTS = 8
+UPLOAD_ATTEMPTS = 5
+UPLOAD_WORKERS = 4
+FILE_READY_TIMEOUT_SECONDS = 90
+REQUEST_TIMEOUT_MS = 600000
+UPLOAD_MAX_SIDE = 1400
+UPLOAD_MATCHED_MAX_WIDTH = 2800
+UPLOAD_MATCHED_MAX_HEIGHT = 700
+UPLOAD_READY_DIRNAME = "upload_ready"
+FAST_IMAGE_LIMIT = 10
+IMAGE_SET_CHOICES = ("full", "fast", "auto")
+REFERENCE_REPORT_ROOT = PROJECT_ROOT / "image_2_report" / "REPORTS"
 
 IMAGE_PROMPT = """
 You are assisting with research-oriented brain MRI image interpretation.
@@ -68,6 +87,16 @@ STRICT RULES:
 - Distinguish observations from original MRI from model-derived outputs.
 - If an image is ambiguous or low quality, explicitly state this.
 - Do not fabricate measurements.
+- Describe location with anatomy, laterality, and sequence.
+- Do not cite slice index ranges such as axial slices 84-110,
+  coronal slices 125-146, or sagittal slices 149-172.
+- Do not write a note on laterality discrepancy.
+- MRI panels use radiological convention: on axial and coronal
+  views, marker R is the patient's right and appears on the
+  viewer's left. Use the burned-in R/L/A/P markers for laterality.
+- SynthSeg labels such as ctx-lh-* or left cerebral white matter
+  are patient left and should agree with the corrected MRI display.
+- State laterality from the original MRI images and orientation markers.
 - This is a research interpretation, not a clinical diagnosis.
 
 Use cautious language. If the evidence is insufficient, say so.
@@ -141,13 +170,40 @@ MANDATORY SAFEGUARDS:
 - Do not claim segmentation accuracy without independent validation.
 - Do not describe a tiny component as clinically significant without
   appropriate context.
-- If the MRI images and segmentation outputs disagree, explicitly report
-  the discrepancy rather than choosing one without justification.
+- MRI panels use radiological convention: on axial and coronal
+  views, marker R is the patient's right and appears on the
+  viewer's left. Use the burned-in orientation markers.
+- SynthSeg left/right labels are anatomical laterality from the
+  T1 world coordinates.
+- If the MRI images and segmentation outputs disagree, keep Findings
+  laterality from the original MRI markers and request review in the checklist.
+- Do not write a note on laterality discrepancy.
+- Do not cite slice index ranges.
 - Do not fabricate findings to make the report appear complete.
 
 Use professional, concise radiology-style language, but label the output
 as a research draft rather than a clinical report.
 """
+
+VOCABULARY_INSTRUCTION = """
+OPTIONAL SECTION VOCABULARY
+The lists below are reference wording for this subject only.
+Review each list against the images and measurements.
+Use a listed term only when it accurately describes this case.
+You may use other accurate radiology wording.
+Do not force vocabulary terms into the output.
+Do not treat the vocabulary as evidence, a diagnosis source, or a required phrase list.
+"""
+
+REPORT_SECTION_VOCAB_MAP = {
+    "2. findings": "findings",
+    "3. impression": "impression",
+    "4. type": "type",
+    "5. characterization": "characterization",
+    "6. grade": "grade",
+    "7. summary": "summary",
+    "8. any other": "any_other",
+}
 
 
 def read_json(path):
@@ -181,9 +237,60 @@ def configure_logging(log_dir):
     )
 
 
-def retry_call(function, description):
+def is_missing_file_error(exc):
+    text = str(exc).lower()
+    return (
+        "permission_denied" in text
+        or "do not have permission to access the file" in text
+        or "may not exist" in text
+        or "not found" in text
+        or "404" in text
+    )
+
+
+def is_daily_quota_error(exc):
+    text = str(exc).lower()
+    return (
+        "per day" in text
+        or "requestsperday" in text
+        or "generate_content_free_tier_requests" in text
+    )
+
+
+def is_transient_error(exc):
+    if is_daily_quota_error(exc):
+        return False
+    text = str(exc).lower()
+    transient_markers = (
+        "timed out",
+        "timeout",
+        "temporarily",
+        "unavailable",
+        "resource_exhausted",
+        "rate limit",
+        "429",
+        "500",
+        "502",
+        "503",
+        "504",
+        "connection reset",
+        "connection aborted",
+        "connection refused",
+        "deadline",
+        "try again",
+    )
+    return any(marker in text for marker in transient_markers)
+
+
+def retry_wait_seconds(attempt, exc):
+    if is_transient_error(exc):
+        return min(20 * (2 ** (attempt - 1)), 120)
+    return min(8 * attempt, 20)
+
+
+def retry_call(function, description, attempt_limit=None):
     last_error = None
-    attempt_limit = max(MAX_ATTEMPTS, 5)
+    attempt_limit = attempt_limit or max(MAX_ATTEMPTS, 5)
 
     for attempt in range(1, attempt_limit + 1):
         try:
@@ -199,8 +306,11 @@ def retry_call(function, description):
             last_error = exc
             logging.warning("%s failed: %s", description, exc)
 
+            if is_missing_file_error(exc) or is_daily_quota_error(exc):
+                raise
+
             if attempt < attempt_limit:
-                wait = 15 * (2 ** (attempt - 1))
+                wait = retry_wait_seconds(attempt, exc)
                 logging.info(
                     "Retrying in %d seconds.",
                     wait,
@@ -210,6 +320,83 @@ def retry_call(function, description):
     raise RuntimeError(
         f"{description} failed after {attempt_limit} attempts."
     ) from last_error
+
+
+def load_prompt(filename, fallback):
+    prompt_path = PROMPTS_DIR / filename
+    if prompt_path.is_file():
+        return prompt_path.read_text(encoding="utf-8")
+    return fallback
+
+
+def load_learned_rules():
+    rules_path = PROMPTS_DIR / "04_learned_rules.md"
+    if not rules_path.is_file():
+        return ""
+    return (
+        "\n\n# LEARNED RULES FROM PRIOR EVALUATION\n\n"
+        + rules_path.read_text(encoding="utf-8")
+    )
+
+
+def load_vocabulary():
+    vocab_path = PROMPTS_DIR / "report_section_vocabulary.json"
+    if not vocab_path.is_file():
+        logging.warning("Section vocabulary not found: %s", vocab_path)
+        return {}
+
+    data = read_json(vocab_path)
+    sections = data.get("sections", data)
+    if not isinstance(sections, dict):
+        raise ValueError("Vocabulary file must contain a sections object.")
+    return sections
+
+
+def format_vocabulary_block(vocabulary, section_names=None):
+    if not vocabulary:
+        return ""
+
+    selected = section_names or list(vocabulary.keys())
+    lines = [VOCABULARY_INSTRUCTION.strip(), ""]
+
+    for section_name in selected:
+        terms = vocabulary.get(section_name) or []
+        if not terms:
+            continue
+        lines.append(f"## {section_name}")
+        lines.append(", ".join(terms))
+        lines.append("")
+
+    return "\n".join(lines).strip()
+
+
+def interpretation_filename(subject):
+    return f"{subject}_interpretation.md"
+
+
+def report_filename(subject):
+    return f"{subject}_report.md"
+
+
+def final_report_filename(subject):
+    return f"{subject}.md"
+
+
+def comparison_filename(subject):
+    return f"{subject}_vocabulary_comparison.md"
+
+
+def resolve_existing_text(output_dir, preferred_name, legacy_names):
+    preferred = output_dir / preferred_name
+    if preferred.is_file():
+        return preferred, preferred.read_text(encoding="utf-8")
+
+    for legacy_name in legacy_names:
+        legacy_path = output_dir / legacy_name
+        if legacy_path.is_file():
+            return legacy_path, legacy_path.read_text(encoding="utf-8")
+
+    return None, None
 
 
 def validate_inputs(case_dir):
@@ -255,6 +442,11 @@ def validate_inputs(case_dir):
                 f"Image path escapes the subject directory: {image_path}"
             )
 
+        if case_dir.name not in image_path.name:
+            raise ValueError(
+                f"Image does not belong to subject {case_dir.name}: {image_path.name}"
+            )
+
         if not image_path.is_file():
             raise FileNotFoundError(
                 f"Selected image is missing: {image_path}"
@@ -268,6 +460,95 @@ def validate_inputs(case_dir):
         resolved.append((item, image_path))
 
     return summary, selection, resolved
+
+
+def image_set_record_path(output_dir, subject):
+    return output_dir / f"{subject}_gemini_image_set.json"
+
+
+def find_resolved_image(resolved, filename):
+    for item, path in resolved:
+        if path.name == filename or item.get("filename") == filename:
+            return item, path
+    return None
+
+
+def resolve_active_image_set(image_set):
+    if image_set == "auto":
+        return "fast"
+    return image_set
+
+
+def select_images_for_set(resolved, subject, image_set):
+    """
+    full: keep the staged 35-37 image Gemini set.
+    fast: keep about 9-10 high-yield images for quicker reporting.
+    auto: start with the fast set; correction/full fallback happens later.
+    """
+
+    image_set = resolve_active_image_set(image_set)
+
+    if image_set == "full":
+        return resolved
+
+    if image_set != "fast":
+        raise ValueError(f"Unknown image set: {image_set}")
+
+    selected = []
+    used = set()
+
+    def add_filename(filename, required=False):
+        if filename in used or len(selected) >= FAST_IMAGE_LIMIT:
+            return False
+
+        match = find_resolved_image(resolved, filename)
+        if match is None:
+            if required:
+                raise FileNotFoundError(
+                    f"Fast image set is missing required file: {filename}"
+                )
+            return False
+
+        selected.append(match)
+        used.add(filename)
+        return True
+
+    required_originals = [
+        f"{subject}_matched_axial_comparison_v3.png",
+        f"{subject}_T1n_axial_collage.png",
+        f"{subject}_T1c_axial_collage.png",
+        f"{subject}_T2f_axial_collage.png",
+        f"{subject}_T1c_multiplanar_3x3.png",
+        f"{subject}_combined_tumor_anatomy.png",
+    ]
+    preferred_overlays = [
+        f"{subject}_WT_T1c_axial_overlay.png",
+        f"{subject}_ET_T1c_axial_overlay.png",
+        f"{subject}_NET_T2f_axial_overlay.png",
+        f"{subject}_ED_T1c_axial_overlay.png",
+        f"{subject}_CC_T1c_axial_overlay.png",
+    ]
+    fillers = [
+        f"{subject}_WT_T1c_multiplanar_3x3_overlay.png",
+        f"{subject}_NET_T1c_axial_overlay.png",
+        f"{subject}_T2w_axial_collage.png",
+        f"{subject}_WT_T2f_axial_overlay.png",
+    ]
+
+    for filename in required_originals:
+        add_filename(filename, required=True)
+
+    for filename in preferred_overlays + fillers:
+        if len(selected) >= FAST_IMAGE_LIMIT:
+            break
+        add_filename(filename, required=False)
+
+    if len(selected) < len(required_originals):
+        raise RuntimeError(
+            "Fast image set could not assemble the required original MRI images."
+        )
+
+    return selected
 
 
 def get_model_and_client():
@@ -290,24 +571,326 @@ def get_model_and_client():
 
     client = genai.Client(
         api_key=api_key,
-        http_options=types.HttpOptions(timeout=180000),
+        http_options=types.HttpOptions(
+            timeout=REQUEST_TIMEOUT_MS,
+            retry_options=types.HttpRetryOptions(
+                attempts=5,
+                initial_delay=2.0,
+                max_delay=60.0,
+                exp_base=2.0,
+                jitter=1.0,
+                http_status_codes=[408, 500, 502, 503, 504],
+            ),
+        ),
     )
 
     return client, model
 
 
-def upload_images(client, images, output_dir):
-    """
-    Reuse previously uploaded Gemini files when possible.
+def gemini_file_name_from_uri(uri):
+    if not uri:
+        return None
+    file_id = uri.rstrip("/").split("/")[-1]
+    if not file_id:
+        return None
+    if file_id.startswith("files/"):
+        return file_id
+    return f"files/{file_id}"
 
-    Images are matched using their relative local_path.
-    Only missing images are uploaded.
+
+def wait_for_uploaded_file(client, uploaded_file):
+    name = getattr(uploaded_file, "name", None)
+    if not name:
+        return uploaded_file
+
+    deadline = time.time() + FILE_READY_TIMEOUT_SECONDS
+    current = uploaded_file
+
+    while time.time() < deadline:
+        state = str(getattr(current, "state", "") or "").upper()
+        if not state or "ACTIVE" in state or state.endswith("SUCCEEDED"):
+            return current
+        if "FAILED" in state:
+            raise RuntimeError(f"Gemini file processing failed: {name}")
+        time.sleep(1)
+        current = client.files.get(name=name)
+
+    raise RuntimeError(f"Timed out waiting for Gemini file to become active: {name}")
+
+
+def uploaded_file_is_available(client, record, subject):
+    uri = record.get("google_file_uri")
+    local_path = record.get("local_path", "")
+    filename = record.get("filename") or Path(local_path).name
+
+    if subject not in filename and subject not in local_path:
+        logging.warning(
+            "Skipping cached Gemini file that does not belong to %s: %s",
+            subject,
+            filename,
+        )
+        return False
+
+    file_name = record.get("google_file_name") or gemini_file_name_from_uri(uri)
+    if not file_name:
+        return False
+
+    try:
+        remote = client.files.get(name=file_name)
+    except Exception as exc:
+        logging.info(
+            "Cached Gemini file is unavailable for %s: %s",
+            filename,
+            exc,
+        )
+        return False
+
+    state = str(getattr(remote, "state", "") or "").upper()
+    if state and "ACTIVE" not in state and not state.endswith("SUCCEEDED"):
+        logging.info(
+            "Cached Gemini file is not active for %s: %s",
+            filename,
+            state,
+        )
+        return False
+
+    return True
+
+
+def shrink_image_for_upload(path, cache_dir):
+    """
+    Write a smaller RGB PNG for Gemini upload.
+
+    Collages are capped at UPLOAD_MAX_SIDE. The wide matched axial
+    comparison keeps more width so individual slices stay readable.
     """
 
-    manifest_path = (
-        output_dir / "google_uploaded_image_manifest.json"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    output_path = cache_dir / path.name
+
+    with Image.open(path) as image:
+        rgb = image.convert("RGB")
+        width, height = rgb.size
+
+        if "matched_axial" in path.name:
+            scale = min(
+                1.0,
+                UPLOAD_MATCHED_MAX_WIDTH / float(width),
+                UPLOAD_MATCHED_MAX_HEIGHT / float(height),
+            )
+        else:
+            scale = min(
+                1.0,
+                UPLOAD_MAX_SIDE / float(max(width, height)),
+            )
+
+        if scale < 1.0:
+            new_size = (
+                max(1, int(round(width * scale))),
+                max(1, int(round(height * scale))),
+            )
+            rgb = rgb.resize(new_size, Image.Resampling.LANCZOS)
+
+        rgb.save(
+            output_path,
+            format="PNG",
+            optimize=True,
+            compress_level=9,
+        )
+
+    return output_path
+
+
+def compact_stage2_summary(summary):
+    """Keep the Stage 2 JSON to measurements Gemini actually needs."""
+
+    alignment = summary.get("alignment_and_slice_metadata") or {}
+    laterality = summary.get("tumour_laterality")
+    display_orientation = summary.get("display_orientation")
+    canonical_orientation = summary.get("canonical_orientation")
+
+    if laterality is None or display_orientation is None:
+        for folder_data in alignment.values():
+            data = folder_data.get("data") if isinstance(folder_data, dict) else None
+            if not isinstance(data, dict):
+                data = folder_data if isinstance(folder_data, dict) else {}
+            laterality = laterality or data.get("tumour_laterality")
+            display_orientation = (
+                display_orientation or data.get("display_orientation")
+            )
+            canonical_orientation = (
+                canonical_orientation or data.get("canonical_orientation")
+            )
+
+    qc = summary.get("synthseg_regional_qc")
+    if isinstance(qc, dict) and "subject_row" in qc:
+        qc = {
+            "scores": qc.get("subject_row") or {},
+            "interpretation": qc.get("interpretation"),
+        }
+
+    validation = (
+        summary.get("validation_qc_excerpt")
+        or summary.get("validation_report_text")
+    )
+    if isinstance(validation, str):
+        validation = " ".join(validation.split())
+        if len(validation) > 500:
+            validation = validation[:500].rstrip() + "..."
+
+    present_ids = summary.get("synthseg_label_ids_present")
+    label_count = summary.get("synthseg_label_count")
+    if label_count is None and isinstance(present_ids, list):
+        label_count = len(present_ids)
+
+    reference_grid = summary.get("reference_grid") or {}
+    compact_grid = {
+        "shape": reference_grid.get("shape"),
+        "voxel_spacing_mm": reference_grid.get("voxel_spacing_mm"),
+        "orientation": reference_grid.get("orientation"),
+        "note": reference_grid.get("note"),
+    }
+
+    return {
+        "subject_id": summary.get("subject_id"),
+        "demographics": summary.get("demographics"),
+        "segmentation_label_definitions": summary.get(
+            "segmentation_label_definitions"
+        ),
+        "tumor_component_summary": summary.get("tumor_component_summary"),
+        "component_volume_consistency_checks": summary.get(
+            "component_volume_consistency_checks"
+        ),
+        "top_anatomical_overlaps_from_csv": summary.get(
+            "top_anatomical_overlaps_from_csv"
+        ),
+        "anatomical_overlap_interpretation_note": summary.get(
+            "anatomical_overlap_interpretation_note"
+        ),
+        "reference_grid": compact_grid,
+        "synthseg_label_count": label_count,
+        "synthseg_label_ids_missing_from_lut": summary.get(
+            "synthseg_label_ids_missing_from_lut"
+        ) or [],
+        "synthseg_regional_qc": qc,
+        "tumour_laterality": laterality,
+        "location_laterality_block": summary.get("location_laterality_block"),
+        "segmentation_source": summary.get("segmentation_source"),
+        "display_orientation": display_orientation,
+        "canonical_orientation": canonical_orientation,
+        "validation_qc_excerpt": validation,
+        "reporting_guardrails": summary.get("reporting_guardrails"),
+    }
+
+
+def format_location_block(summary):
+    block = summary.get("location_laterality_block") or {}
+    if not block:
+        laterality = summary.get("tumour_laterality") or {}
+        block = {
+            "side": laterality.get("side"),
+            "offset_from_midline_mm": laterality.get("offset_from_midline_mm"),
+            "instruction": (
+                "Use original MRI R/L/A/P markers for laterality. "
+                "Negative offset from the volume midline is patient left."
+            ),
+        }
+
+    return (
+        "# AUTHORITATIVE LOCATION AND LATERALITY\n\n"
+        "Use this block for left/right and anterior/posterior. "
+        "Confirm it on the original MRI using the burned-in markers. "
+        "Copy volumes only from the structured case summary.\n\n"
+        "```json\n"
+        + json.dumps(block, indent=2, ensure_ascii=False)
+        + "\n```\n"
     )
 
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def upload_one_image(client, item, path, subject, existing_record):
+    local_path = item["path"]
+    content_sha256 = file_sha256(path)
+
+    cached_hash = (existing_record or {}).get("content_sha256")
+    hash_matches = bool(cached_hash) and cached_hash == content_sha256
+
+    if (
+        existing_record
+        and hash_matches
+        and uploaded_file_is_available(client, existing_record, subject)
+    ):
+        uri = existing_record["google_file_uri"]
+        mime_type = existing_record.get("mime_type") or "image/png"
+        file_name = (
+            existing_record.get("google_file_name")
+            or gemini_file_name_from_uri(uri)
+        )
+        logging.info("Reusing uploaded image for %s: %s", subject, path.name)
+        return {
+            "item": item,
+            "uri": uri,
+            "mime_type": mime_type,
+            "google_file_name": file_name,
+            "content_sha256": content_sha256,
+            "reused": True,
+        }
+
+    if existing_record and not hash_matches:
+        logging.info(
+            "Local image changed or cache hash missing for %s; reuploading %s.",
+            subject,
+            path.name,
+        )
+
+    logging.info(
+        "Uploading image for %s: %s (%.2f MB)",
+        subject,
+        path.name,
+        path.stat().st_size / (1024 * 1024),
+    )
+    uploaded_file = retry_call(
+        lambda p=path: client.files.upload(file=str(p)),
+        f"Upload {path.name}",
+        attempt_limit=UPLOAD_ATTEMPTS,
+    )
+    uploaded_file = wait_for_uploaded_file(client, uploaded_file)
+
+    uri = getattr(uploaded_file, "uri", None)
+    mime_type = getattr(uploaded_file, "mime_type", None) or "image/png"
+    file_name = getattr(uploaded_file, "name", None)
+
+    if not uri:
+        raise RuntimeError(f"No file URI returned for {path.name}")
+
+    return {
+        "item": item,
+        "uri": uri,
+        "mime_type": mime_type,
+        "google_file_name": file_name,
+        "content_sha256": content_sha256,
+        "reused": False,
+        "local_path": local_path,
+    }
+
+
+def upload_images(client, images, output_dir, subject):
+    """
+    Reuse previously uploaded Gemini files for this subject only.
+
+    Cached files are checked before reuse. Missing or expired files are
+    uploaded again. Uploads for one subject never reuse another subject's
+    Gemini files.
+    """
+
+    manifest_path = output_dir / "google_uploaded_image_manifest.json"
     existing_records = {}
 
     if manifest_path.is_file():
@@ -316,17 +899,25 @@ def upload_images(client, images, output_dir):
                 manifest_path.read_text(encoding="utf-8")
             )
 
-            for record in saved_manifest.get("images", []):
-                local_path = record.get("local_path")
-                file_uri = record.get("google_file_uri")
+            saved_subject = saved_manifest.get("subject_id")
+            if saved_subject and saved_subject != subject:
+                logging.warning(
+                    "Ignoring upload manifest for a different subject: %s",
+                    saved_subject,
+                )
+            else:
+                for record in saved_manifest.get("images", []):
+                    local_path = record.get("local_path")
+                    file_uri = record.get("google_file_uri")
 
-                if local_path and file_uri:
-                    existing_records[local_path] = record
+                    if local_path and file_uri:
+                        existing_records[local_path] = record
 
-            logging.info(
-                "Loaded %d existing Gemini image references.",
-                len(existing_records),
-            )
+                logging.info(
+                    "Loaded %d existing Gemini image references for %s.",
+                    len(existing_records),
+                    subject,
+                )
 
         except Exception as exc:
             logging.warning(
@@ -334,61 +925,44 @@ def upload_images(client, images, output_dir):
                 exc,
             )
 
+    results = [None] * len(images)
+    upload_dir = output_dir / UPLOAD_READY_DIRNAME
+
+    with ThreadPoolExecutor(max_workers=UPLOAD_WORKERS) as executor:
+        future_map = {}
+        for index, (item, path) in enumerate(images):
+            upload_path = shrink_image_for_upload(path, upload_dir)
+            future = executor.submit(
+                upload_one_image,
+                client,
+                item,
+                upload_path,
+                subject,
+                existing_records.get(item["path"]),
+            )
+            future_map[future] = index
+
+        for future in as_completed(future_map):
+            index = future_map[future]
+            results[index] = future.result()
+
     uploaded_parts = []
     updated_manifest = []
 
-    for index, (item, path) in enumerate(images, start=1):
-        local_path = item["path"]
-
-        record = existing_records.get(local_path)
-
-        if record and record.get("google_file_uri"):
-            uri = record["google_file_uri"]
-            mime_type = record.get("mime_type") or "image/png"
-
-            logging.info(
-                "Reusing uploaded image %d/%d: %s",
-                index,
-                len(images),
-                path.name,
-            )
-
-        else:
-            logging.info(
-                "Uploading missing image %d/%d: %s",
-                index,
-                len(images),
-                path.name,
-            )
-
-            uploaded_file = retry_call(
-                lambda p=path: client.files.upload(file=str(p)),
-                f"Upload {path.name}",
-            )
-
-            uri = getattr(uploaded_file, "uri", None)
-            mime_type = (
-                getattr(uploaded_file, "mime_type", None)
-                or "image/png"
-            )
-
-            if not uri:
-                raise RuntimeError(
-                    f"No file URI returned for {path.name}"
-                )
-
+    for result in results:
+        item = result["item"]
         image_part = types.Part.from_uri(
-            file_uri=uri,
-            mime_type=mime_type,
+            file_uri=result["uri"],
+            mime_type=result["mime_type"],
         )
-
         uploaded_parts.append((item, image_part))
-
         updated_manifest.append({
-            "local_path": local_path,
-            "filename": path.name,
-            "google_file_uri": uri,
-            "mime_type": mime_type,
+            "local_path": item["path"],
+            "filename": item.get("filename") or Path(item["path"]).name,
+            "google_file_uri": result["uri"],
+            "google_file_name": result.get("google_file_name"),
+            "content_sha256": result.get("content_sha256"),
+            "mime_type": result["mime_type"],
             "category": item.get("category"),
             "component": item.get("component"),
             "sequence": item.get("sequence"),
@@ -398,20 +972,20 @@ def upload_images(client, images, output_dir):
     write_json(
         manifest_path,
         {
+            "subject_id": subject,
             "image_count": len(updated_manifest),
             "images": updated_manifest,
         },
     )
 
-    reused_count = sum(
-        1 for item, _ in uploaded_parts
-        if item["path"] in existing_records
-    )
+    reused_count = sum(1 for result in results if result.get("reused"))
 
     logging.info(
-        "Image preparation complete: %d reused, %d total.",
+        "Image preparation complete for %s: %d reused, %d uploaded, %d total.",
+        subject,
         reused_count,
-        len(uploaded_parts),
+        len(results) - reused_count,
+        len(results),
     )
 
     return uploaded_parts
@@ -425,9 +999,13 @@ def generate_content(client, model, contents, description):
             config=types.GenerateContentConfig(
                 temperature=0.1,
                 max_output_tokens=8192,
+                automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                    disable=True,
+                ),
             ),
         ),
         description,
+        attempt_limit=GENERATE_ATTEMPTS,
     )
 
     response_text = response.text
@@ -446,13 +1024,26 @@ def generate_image_interpretation(
     uploaded_parts,
     subject,
     output_dir,
+    vocabulary,
+    summary,
 ):
+    vocab_block = format_vocabulary_block(vocabulary, ["findings"])
+    image_prompt = load_prompt(
+        "02_image_interpretation.md",
+        IMAGE_PROMPT,
+    )
+
     parts = [
         types.Part.from_text(
             text=(
-                IMAGE_PROMPT
+                image_prompt
+                + load_learned_rules()
                 + f"\n\nSUBJECT ID: {subject}\n"
-                + "The following images are supplied with metadata."
+                + "Use only the images supplied for this subject.\n"
+                + "The following images are supplied with metadata.\n\n"
+                + format_location_block(summary)
+                + "\n"
+                + vocab_block
             )
         )
     ]
@@ -485,10 +1076,10 @@ def generate_image_interpretation(
                 parts=parts,
             )
         ],
-        "Gemini image interpretation",
+        f"Gemini image interpretation [{subject}]",
     )
 
-    output_path = output_dir / "01_image_interpretation.md"
+    output_path = output_dir / interpretation_filename(subject)
     output_path.write_text(response_text, encoding="utf-8")
 
     logging.info("Saved image interpretation: %s", output_path)
@@ -502,20 +1093,29 @@ def generate_final_report(
     summary,
     image_interpretation,
     output_dir,
+    vocabulary,
 ):
-    prompt_path = GEMINI_ROOT / "prompts" / "01_brain_tumor_mri_report.md"
-
-    report_prompt = (
-        prompt_path.read_text(encoding="utf-8")
-        if prompt_path.is_file()
-        else DEFAULT_REPORT_PROMPT
+    subject = summary.get("subject_id")
+    report_prompt = load_prompt(
+        "01_brain_tumor_mri_report.md",
+        DEFAULT_REPORT_PROMPT,
     )
+    vocab_block = format_vocabulary_block(vocabulary)
+    compact_summary = compact_stage2_summary(summary)
 
     contents = f"""
 {report_prompt}
 
+{load_learned_rules()}
+
+{vocab_block}
+
 # SUBJECT
-{summary.get("subject_id")}
+{subject}
+
+Use only the interpretation, measurements, and metadata for this subject.
+
+{format_location_block(summary)}
 
 # STRUCTURED CASE SUMMARY
 
@@ -524,7 +1124,7 @@ Treat the numerical values as authoritative. Preserve the values and
 their definitions. Do not invent measurements.
 
 ```json
-{json.dumps(summary, indent=2, ensure_ascii=False)}
+{json.dumps(compact_summary, indent=2, ensure_ascii=False)}
 ```
 
 # IMAGE INTERPRETATION
@@ -541,21 +1141,890 @@ Generate the complete structured research report now.
 Use the source measurements exactly.
 Distinguish image findings from model-derived findings.
 Explicitly identify uncertainty and limitations.
+Describe location with anatomy, laterality, and sequence.
+Do not cite slice index ranges.
+Do not write a note on laterality discrepancy.
+MRI panels use radiological convention: on axial and coronal views,
+marker R is the patient's right and appears on the viewer's left.
+Use the burned-in R/L/A/P markers for laterality.
+State laterality from the original MRI images and orientation markers.
+Compare T1n with T1c before describing enhancement or hemorrhage.
+Copy volumes only from the structured case summary.
+Keep radiological grade as cannot be estimated unless necrosis,
+marked edema, and aggressive margins are actually visible.
+Do not treat enhancement alone as high grade.
+Review the optional section vocabulary, but use a listed term only
+when it accurately describes this case.
 """
 
     response_text = generate_content(
         client,
         model,
         contents,
-        "Gemini final report generation",
+        f"Gemini final report generation [{subject}]",
     )
 
-    report_path = output_dir / "02_brain_mri_research_report.md"
+    report_path = output_dir / report_filename(subject)
     report_path.write_text(response_text, encoding="utf-8")
 
-    logging.info("Saved final report: %s", report_path)
+    logging.info("Saved synthesized report: %s", report_path)
 
     return response_text
+
+
+def correct_report_from_checker(
+    client,
+    model,
+    summary,
+    report_text,
+    checker_result,
+    output_dir,
+):
+    """
+    Text-only correction pass. Uses checker warnings and the current draft.
+    Does not re-upload images and does not use a reference radiologist report.
+    """
+
+    subject = summary.get("subject_id")
+    compact_summary = compact_stage2_summary(summary)
+    warnings = checker_result.get("warnings") or []
+
+    contents = f"""
+You are correcting a research-draft brain MRI report.
+
+Keep the same report structure and headings.
+Fix only the checker warnings listed below.
+Do not invent new imaging findings.
+Copy volumes exactly from the structured case summary.
+Use the location/laterality block for left/right and anterior/posterior.
+Compare T1n with T1c before describing enhancement or hemorrhage.
+Keep radiological grade as cannot be estimated unless necrosis,
+marked edema, and aggressive margins are actually visible.
+Do not treat enhancement alone as high grade.
+Do not use a reference radiologist report.
+
+{format_location_block(summary)}
+
+# CHECKER WARNINGS
+{json.dumps(warnings, indent=2, ensure_ascii=False)}
+
+# STRUCTURED CASE SUMMARY
+```json
+{json.dumps(compact_summary, indent=2, ensure_ascii=False)}
+```
+
+# CURRENT REPORT
+{report_text}
+
+# FINAL INSTRUCTION
+Return the complete corrected report now.
+"""
+
+    response_text = generate_content(
+        client,
+        model,
+        contents,
+        f"Gemini report correction [{subject}]",
+    )
+
+    report_path = output_dir / report_filename(subject)
+    report_path.write_text(response_text, encoding="utf-8")
+    logging.info("Saved corrected report: %s", report_path)
+    return response_text
+
+
+def normalize_heading(text):
+    cleaned = re.sub(r"[#*_`]", "", text).strip().lower()
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned
+
+
+def parse_selected_sections(selection_text):
+    selected = []
+    for line in selection_text.splitlines():
+        match = re.match(r"^\s*-\s*\[(x|X| )\]\s+(.*\S)\s*$", line)
+        if not match:
+            continue
+        if match.group(1).lower() == "x":
+            selected.append(match.group(2).strip())
+    return selected
+
+
+def split_markdown_sections(report_text):
+    lines = report_text.splitlines()
+    preamble = []
+    sections = []
+    current_heading = None
+    current_lines = []
+
+    for line in lines:
+        if line.startswith("## "):
+            if current_heading is None:
+                preamble = current_lines
+            else:
+                sections.append((current_heading, current_lines))
+            current_heading = line[3:].strip()
+            current_lines = [line]
+        else:
+            current_lines.append(line)
+
+    if current_heading is None:
+        preamble = current_lines
+    else:
+        sections.append((current_heading, current_lines))
+
+    return preamble, sections
+
+
+def heading_matches(report_heading, selected_heading):
+    report_norm = normalize_heading(report_heading)
+    selected_norm = normalize_heading(selected_heading)
+
+    if report_norm == selected_norm:
+        return True
+
+    report_title = re.sub(r"^\d+\.\s*", "", report_norm)
+    selected_title = re.sub(r"^\d+\.\s*", "", selected_norm)
+    return report_title == selected_title
+
+
+def apply_report_selection(report_text, subject):
+    selection_path = PROMPTS_DIR / "04_report_selection.md"
+    if not selection_path.is_file():
+        logging.warning(
+            "Section selection file not found; keeping the full report."
+        )
+        return report_text
+
+    selected_headings = parse_selected_sections(
+        selection_path.read_text(encoding="utf-8")
+    )
+    if not selected_headings:
+        logging.warning(
+            "No sections selected in %s; keeping the full report.",
+            selection_path,
+        )
+        return report_text
+
+    preamble, sections = split_markdown_sections(report_text)
+    kept = []
+    used_indexes = set()
+
+    for selected in selected_headings:
+        matched_index = None
+        for index, (heading, lines) in enumerate(sections):
+            if index in used_indexes:
+                continue
+            if heading_matches(heading, selected):
+                matched_index = index
+                break
+
+        if matched_index is None:
+            logging.warning(
+                "Selected section was not found in the synthesized report: %s",
+                selected,
+            )
+            continue
+
+        used_indexes.add(matched_index)
+        heading, lines = sections[matched_index]
+        rewritten = list(lines)
+        rewritten[0] = f"## {selected}"
+        while rewritten and rewritten[-1].strip() in {"", "---"}:
+            rewritten.pop()
+        rewritten = [
+            line for line in rewritten
+            if line.strip() != "- You can select the sections required for the final report generation."
+        ]
+        kept.append("\n".join(rewritten).rstrip())
+
+    if not kept:
+        logging.warning(
+            "Selected headings did not match the generated report; keeping the full report."
+        )
+        return report_text
+
+    final_parts = []
+    preamble_lines = list(preamble)
+    while preamble_lines and preamble_lines[-1].strip() in {"", "---"}:
+        preamble_lines.pop()
+    preamble_text = "\n".join(preamble_lines).strip()
+    if preamble_text:
+        final_parts.append(preamble_text)
+    else:
+        final_parts.append(
+            f"# Brain MRI Report — Research Draft\n\n"
+            f"**Subject/Case ID:** {subject}"
+        )
+
+    final_parts.extend(kept)
+    return "\n\n---\n\n".join(final_parts).strip() + "\n"
+
+
+def section_vocabulary_key(heading):
+    normalized = normalize_heading(heading)
+    if normalized in REPORT_SECTION_VOCAB_MAP:
+        return REPORT_SECTION_VOCAB_MAP[normalized]
+
+    title = re.sub(r"^\d+\.\s*", "", normalized)
+    for mapped_heading, vocab_key in REPORT_SECTION_VOCAB_MAP.items():
+        mapped_title = re.sub(r"^\d+\.\s*", "", mapped_heading)
+        if title == mapped_title:
+            return vocab_key
+    return None
+
+
+def write_vocabulary_comparison(report_text, subject, output_dir, vocabulary):
+    _, sections = split_markdown_sections(report_text)
+    lines = [
+        f"# Vocabulary comparison — {subject}",
+        "",
+        "This file compares the synthesized report with the optional section vocabulary.",
+        "A listed term is recorded only when it appears in that report section.",
+        "Absence of a term does not mean the report is incomplete.",
+        "",
+    ]
+
+    for heading, section_lines in sections:
+        vocab_key = section_vocabulary_key(heading)
+        if not vocab_key:
+            continue
+
+        section_text = "\n".join(section_lines).lower()
+        terms = vocabulary.get(vocab_key) or []
+        matched = [
+            term for term in terms
+            if re.search(rf"\b{re.escape(term.lower())}\b", section_text)
+        ]
+
+        lines.append(f"## {heading}")
+        lines.append(f"- Vocabulary list: `{vocab_key}`")
+        lines.append(f"- Listed terms: {len(terms)}")
+        lines.append(f"- Terms found in this section: {len(matched)}")
+        if matched:
+            lines.append("- Matched terms: " + ", ".join(matched))
+        else:
+            lines.append("- Matched terms: none")
+        lines.append("")
+
+    output_path = output_dir / comparison_filename(subject)
+    output_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    logging.info("Saved vocabulary comparison: %s", output_path)
+
+
+def write_selected_report(report_text, subject, output_dir):
+    selected_text = apply_report_selection(report_text, subject)
+    output_path = output_dir / final_report_filename(subject)
+    output_path.write_text(selected_text, encoding="utf-8")
+    logging.info("Saved selected final report: %s", output_path)
+    return selected_text
+
+
+def extract_docx_text(path):
+    with zipfile.ZipFile(path) as archive:
+        xml = archive.read("word/document.xml")
+    root = ElementTree.fromstring(xml)
+    namespace = {
+        "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    }
+    paragraphs = []
+    for paragraph in root.findall(".//w:p", namespace):
+        texts = [
+            node.text or ""
+            for node in paragraph.findall(".//w:t", namespace)
+        ]
+        line = "".join(texts).strip()
+        if line:
+            paragraphs.append(line)
+    return "\n".join(paragraphs)
+
+
+def find_reference_report(subject):
+    if not REFERENCE_REPORT_ROOT.is_dir():
+        return None
+    matches = sorted(REFERENCE_REPORT_ROOT.rglob(f"{subject}.docx"))
+    return matches[0] if matches else None
+
+
+def extract_section(report_text, heading_number, heading_name):
+    pattern = re.compile(
+        rf"^##\s*{heading_number}\.\s*{re.escape(heading_name)}.*$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    match = pattern.search(report_text)
+    if not match:
+        return report_text
+    start = match.end()
+    next_heading = re.search(r"^##\s+\d+\.", report_text[start:], re.MULTILINE)
+    end = start + next_heading.start() if next_heading else len(report_text)
+    return report_text[start:end]
+
+
+def mentioned_side(text):
+    lowered = text.lower()
+    left = len(re.findall(r"\bleft\b", lowered))
+    right = len(re.findall(r"\bright\b", lowered))
+    midline = len(re.findall(r"\bmidline\b", lowered))
+    return {"left": left, "right": right, "midline": midline}
+
+
+LOCATION_KEYWORDS = (
+    "thalamus",
+    "thalamic",
+    "temporal",
+    "parietal",
+    "occipital",
+    "frontal",
+    "cerebell",
+    "vermis",
+    "pons",
+    "brainstem",
+    "hypothalam",
+    "chiasm",
+    "suprasellar",
+    "pineal",
+    "ventric",
+)
+
+
+def mentioned_locations(text):
+    lowered = text.lower()
+    return [keyword for keyword in LOCATION_KEYWORDS if keyword in lowered]
+
+
+def dominant_side(side_counts):
+    left = side_counts.get("left", 0)
+    right = side_counts.get("right", 0)
+    midline = side_counts.get("midline", 0)
+    if left == 0 and right == 0 and midline == 0:
+        return None
+    if midline > left and midline > right:
+        return "midline"
+    if left > right:
+        return "left"
+    if right > left:
+        return "right"
+    return "mixed"
+
+
+def check_generated_report(report_text, summary, subject, output_dir):
+    """
+    Local post-generation checker. Writes a QC JSON and logs warnings.
+    Does not call Gemini and does not use a reference report as generation input.
+    """
+
+    warnings = []
+    block = summary.get("location_laterality_block") or {}
+    laterality = summary.get("tumour_laterality") or {}
+    expected_side = block.get("side") or laterality.get("side")
+    expected_ap = block.get("anterior_posterior_position")
+    findings = extract_section(report_text, 2, "Findings")
+    impression = extract_section(report_text, 3, "Impression")
+    location_text = findings + "\n" + impression
+    sides = mentioned_side(location_text)
+
+    if expected_side == "left" and sides["left"] == 0:
+        warnings.append(
+            "Laterality check: expected left-sided predominance, "
+            "but Findings/Impression do not mention left."
+        )
+    if expected_side == "right" and sides["right"] == 0:
+        warnings.append(
+            "Laterality check: expected right-sided predominance, "
+            "but Findings/Impression do not mention right."
+        )
+    if expected_side == "midline" and sides["midline"] == 0:
+        warnings.append(
+            "Laterality check: expected a midline lesion, "
+            "but Findings/Impression do not mention midline."
+        )
+    if expected_side == "left" and sides["right"] > sides["left"] + 2:
+        warnings.append(
+            "Laterality check: report mentions right more often than left, "
+            "while the location block is left."
+        )
+    if expected_side == "right" and sides["left"] > sides["right"] + 2:
+        warnings.append(
+            "Laterality check: report mentions left more often than right, "
+            "while the location block is right."
+        )
+
+    location_lines = [
+        line.lower()
+        for line in location_text.splitlines()
+        if re.search(r"location|laterality|centered|centre|site", line, re.I)
+    ]
+    lesion_location_text = "\n".join(location_lines) or location_text.lower()
+    has_anterior = re.search(r"\banterior\b", lesion_location_text) is not None
+    has_posterior = re.search(r"\bposterior\b", lesion_location_text) is not None
+    if expected_ap == "anterior" and has_posterior and not has_anterior:
+        warnings.append(
+            "Anterior/posterior check: location block is anterior, "
+            "but the report describes posterior without anterior."
+        )
+    if expected_ap == "posterior" and has_anterior and not has_posterior:
+        warnings.append(
+            "Anterior/posterior check: location block is posterior, "
+            "but the report describes anterior without posterior."
+        )
+
+    volumes = summary.get("tumor_component_summary") or {}
+    missing_volumes = []
+    for component in ("ET", "NET", "CC", "ED", "TC", "WT"):
+        volume = (volumes.get(component) or {}).get("volume_ml")
+        if volume is None:
+            continue
+        token = f"{float(volume):.3f}"
+        if token not in report_text and str(volume) not in report_text:
+            missing_volumes.append(f"{component} {token} mL")
+    if missing_volumes:
+        warnings.append(
+            "Volume check: report is missing case-summary values: "
+            + ", ".join(missing_volumes)
+        )
+
+    enhancement_text = report_text.lower()
+    if "enhanc" in enhancement_text and "t1c" not in enhancement_text and "post-contrast" not in enhancement_text and "postcontrast" not in enhancement_text:
+        warnings.append(
+            "Enhancement check: report discusses enhancement without citing T1c or post-contrast images."
+        )
+
+    grade_text = extract_section(report_text, 6, "Grade").lower()
+    assigned_high_grade = any(
+        phrase in grade_text
+        for phrase in (
+            "higher-grade",
+            "high-grade",
+            "high grade",
+            "who grade 3",
+            "who grade 4",
+            "who grade iii",
+            "who grade iv",
+        )
+    )
+    mentions_required_grade_features = (
+        "necrosis" in grade_text or "necrotic" in grade_text
+    ) and (
+        "edema" in grade_text or "oedema" in grade_text
+    ) and (
+        "margin" in grade_text
+    )
+    if assigned_high_grade and not mentions_required_grade_features:
+        warnings.append(
+            "Grade check: report suggests high-grade characteristics without "
+            "documenting necrosis, marked edema, and aggressive margins."
+        )
+
+    source = summary.get("segmentation_source")
+    if not source:
+        warnings.append(
+            "Mask-source check: case summary does not record the segmentation source."
+        )
+
+    reference_evaluation = None
+    reference_path = find_reference_report(subject)
+    if reference_path is not None:
+        try:
+            reference_text = extract_docx_text(reference_path)
+            reference_sides = mentioned_side(reference_text)
+            reference_locations = mentioned_locations(reference_text)
+            report_locations = mentioned_locations(location_text)
+            reference_side = dominant_side(reference_sides)
+            report_side = dominant_side(sides)
+            shared_locations = sorted(
+                set(reference_locations) & set(report_locations)
+            )
+            severe_errors = []
+            if (
+                reference_side in {"left", "right"}
+                and report_side in {"left", "right"}
+                and reference_side != report_side
+            ):
+                severe_errors.append(
+                    f"laterality mismatch: report {report_side}, "
+                    f"reference {reference_side}"
+                )
+            if reference_locations and not shared_locations:
+                severe_errors.append(
+                    "location mismatch: report shares no major site terms "
+                    "with the reference report"
+                )
+
+            reference_evaluation = {
+                "path": str(reference_path),
+                "used_as_generation_input": False,
+                "reference_side_mentions": reference_sides,
+                "report_side_mentions": sides,
+                "reference_dominant_side": reference_side,
+                "report_dominant_side": report_side,
+                "reference_locations": reference_locations,
+                "report_locations": report_locations,
+                "shared_locations": shared_locations,
+                "severe_errors": severe_errors,
+                "severity": "severe" if severe_errors else "acceptable",
+                "note": (
+                    "Original radiologist report is used only as an "
+                    "evaluation key, not as hidden generation input."
+                ),
+            }
+            if expected_side in {"left", "right", "midline"}:
+                if expected_side == "midline" and reference_sides["midline"] == 0:
+                    reference_evaluation["laterality_vs_reference"] = (
+                        "reference report does not use the word midline"
+                    )
+                elif (
+                    expected_side in {"left", "right"}
+                    and reference_sides[expected_side] == 0
+                ):
+                    reference_evaluation["laterality_vs_reference"] = (
+                        f"reference report does not mention {expected_side}"
+                    )
+                else:
+                    reference_evaluation["laterality_vs_reference"] = "compatible"
+        except Exception as exc:
+            warnings.append(
+                f"Reference-report evaluation could not read {reference_path.name}: {exc}"
+            )
+
+    result = {
+        "subject_id": subject,
+        "expected_side": expected_side,
+        "expected_anterior_posterior": expected_ap,
+        "segmentation_source": source,
+        "warning_count": len(warnings),
+        "warnings": warnings,
+        "reference_report_evaluation": reference_evaluation,
+    }
+    output_path = output_dir / f"{subject}_report_qc.json"
+    write_json(output_path, result)
+
+    if warnings:
+        logging.warning(
+            "Report checker found %d warning(s) for %s:",
+            len(warnings),
+            subject,
+        )
+        for warning in warnings:
+            logging.warning("  %s", warning)
+    else:
+        logging.info("Report checker passed for %s.", subject)
+
+    logging.info("Saved report checker output: %s", output_path)
+    return result
+
+
+def process_subject(
+    subject,
+    stage,
+    dry_run,
+    client=None,
+    model=None,
+    vocabulary=None,
+    force=False,
+    image_set="full",
+):
+    case_dir = GEMINI_ROOT / subject
+    output_dir = case_dir / "generated"
+    requested_image_set = image_set
+    image_set = resolve_active_image_set(image_set)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    logging.info("=" * 65)
+    logging.info("GEMINI BRAIN MRI REPORT GENERATION")
+    logging.info("Subject: %s", subject)
+    logging.info("Stage: %s", stage)
+    logging.info("Requested image set: %s", requested_image_set)
+    logging.info("Active image set: %s", image_set)
+    logging.info("Force regenerate: %s", force)
+    logging.info("=" * 65)
+
+    summary, selection, staged_images = validate_inputs(case_dir)
+    images = select_images_for_set(staged_images, subject, image_set)
+
+    logging.info("Validated subject summary.")
+    logging.info(
+        "Validated %d staged images; using %d for image set '%s'.",
+        len(staged_images),
+        len(images),
+        image_set,
+    )
+    for _, path in images:
+        logging.info("  %s", path.name)
+
+    if dry_run:
+        logging.info("DRY RUN: no API calls will be made.")
+        logging.info("Requested image set: %s", requested_image_set)
+        logging.info("Active image set: %s", image_set)
+        logging.info("Image count: %d", len(images))
+        logging.info(
+            "Original unsegmented images: %d",
+            sum(
+                1
+                for item, _ in images
+                if item.get("category") == "original_unsegmented_mri"
+            ),
+        )
+        logging.info(
+            "Segmentation overlays: %d",
+            sum(
+                1
+                for item, _ in images
+                if item.get("category") in {
+                    "tumor_segmentation_overlay",
+                    "small_component_segmentation_overlay",
+                }
+            ),
+        )
+        logging.info(
+            "Anatomy figures: %d",
+            sum(
+                1
+                for item, _ in images
+                if item.get("category") == "anatomical_visualization"
+            ),
+        )
+        logging.info(
+            "Location block side: %s",
+            (summary.get("location_laterality_block") or {}).get("side"),
+        )
+        logging.info("Output directory: %s", output_dir)
+        logging.info("Interpretation file: %s", interpretation_filename(subject))
+        logging.info("Synthesized report: %s", report_filename(subject))
+        logging.info("Selected final report: %s", final_report_filename(subject))
+
+        upload_dir = output_dir / UPLOAD_READY_DIRNAME
+        original_bytes = 0
+        shrunk_bytes = 0
+        for _, path in images:
+            original_bytes += path.stat().st_size
+            shrunk_path = shrink_image_for_upload(path, upload_dir)
+            shrunk_bytes += shrunk_path.stat().st_size
+
+        compact_summary = compact_stage2_summary(summary)
+        logging.info(
+            "Upload-ready images: %.2f MB -> %.2f MB",
+            original_bytes / (1024 * 1024),
+            shrunk_bytes / (1024 * 1024),
+        )
+        logging.info(
+            "Stage 2 JSON: %d chars -> %d chars",
+            len(json.dumps(summary, ensure_ascii=False)),
+            len(json.dumps(compact_summary, ensure_ascii=False)),
+        )
+        existing_report = output_dir / report_filename(subject)
+        if existing_report.is_file():
+            check_generated_report(
+                existing_report.read_text(encoding="utf-8"),
+                summary,
+                subject,
+                output_dir,
+            )
+        print(f"\nDRY RUN PASSED for {subject}. Inputs are ready.")
+        return
+
+    image_interpretation = None
+    interpretation_path = output_dir / interpretation_filename(subject)
+    report_path = output_dir / report_filename(subject)
+
+    previous_image_set = "full"
+    image_set_path = image_set_record_path(output_dir, subject)
+    if image_set_path.is_file():
+        try:
+            previous_record = read_json(image_set_path)
+            previous_image_set = (
+                previous_record.get("requested_image_set")
+                or previous_record.get("image_set")
+                or "full"
+            )
+        except Exception as exc:
+            logging.warning(
+                "Could not read previous image-set record: %s",
+                exc,
+            )
+
+    image_set_changed = (
+        interpretation_path.is_file()
+        and previous_image_set != requested_image_set
+    )
+    if image_set_changed:
+        logging.warning(
+            "Image set changed from %s to %s; regenerating interpretation and report.",
+            previous_image_set,
+            requested_image_set,
+        )
+
+    resume_interpretation = (
+        stage == "all"
+        and not force
+        and not image_set_changed
+        and interpretation_path.is_file()
+    )
+    resume_report = (
+        stage == "all"
+        and not force
+        and not image_set_changed
+        and report_path.is_file()
+        and (interpretation_path.is_file() or resume_interpretation)
+    )
+
+    if stage in ("all", "images"):
+        if resume_interpretation:
+            image_interpretation = interpretation_path.read_text(encoding="utf-8")
+            logging.info(
+                "Resuming from existing image interpretation: %s",
+                interpretation_path,
+            )
+        else:
+            uploaded_parts = upload_images(
+                client,
+                images,
+                output_dir,
+                subject,
+            )
+
+            image_interpretation = generate_image_interpretation(
+                client,
+                model,
+                uploaded_parts,
+                subject,
+                output_dir,
+                vocabulary,
+                summary,
+            )
+
+            write_json(
+                image_set_path,
+                {
+                    "subject_id": subject,
+                    "requested_image_set": requested_image_set,
+                    "image_set": image_set,
+                    "image_count": len(images),
+                    "filenames": [path.name for _, path in images],
+                },
+            )
+            logging.info("Stage 1 completed.")
+
+    if stage in ("all", "report", "select"):
+        report_text = None
+
+        if stage != "select":
+            if image_interpretation is None:
+                interpretation_path, image_interpretation = resolve_existing_text(
+                    output_dir,
+                    interpretation_filename(subject),
+                    ["01_image_interpretation.md"],
+                )
+
+                if image_interpretation is None:
+                    raise FileNotFoundError(
+                        "Image interpretation is missing. "
+                        "Run --stage images first, or use --stage all."
+                    )
+
+                logging.info(
+                    "Loaded image interpretation: %s",
+                    interpretation_path,
+                )
+
+            if resume_report:
+                report_text = report_path.read_text(encoding="utf-8")
+                logging.info(
+                    "Resuming from existing synthesized report: %s",
+                    report_path,
+                )
+            else:
+                report_text = generate_final_report(
+                    client,
+                    model,
+                    summary,
+                    image_interpretation,
+                    output_dir,
+                    vocabulary,
+                )
+                logging.info("Stage 2 completed.")
+        else:
+            report_path, report_text = resolve_existing_text(
+                output_dir,
+                report_filename(subject),
+                ["02_brain_mri_research_report.md"],
+            )
+            if report_text is None:
+                raise FileNotFoundError(
+                    "Synthesized report is missing. "
+                    "Run --stage report first, or use --stage all."
+                )
+            logging.info("Loaded synthesized report: %s", report_path)
+
+        write_vocabulary_comparison(
+            report_text,
+            subject,
+            output_dir,
+            vocabulary or {},
+        )
+        write_selected_report(report_text, subject, output_dir)
+        checker_result = check_generated_report(
+            report_text, summary, subject, output_dir
+        )
+
+        if (
+            requested_image_set == "auto"
+            and not dry_run
+            and client is not None
+            and checker_result.get("warning_count")
+        ):
+            logging.info(
+                "Auto mode: correcting report from checker warnings for %s.",
+                subject,
+            )
+            report_text = correct_report_from_checker(
+                client,
+                model,
+                summary,
+                report_text,
+                checker_result,
+                output_dir,
+            )
+            write_selected_report(report_text, subject, output_dir)
+            checker_result = check_generated_report(
+                report_text, summary, subject, output_dir
+            )
+
+        if (
+            requested_image_set == "auto"
+            and not dry_run
+            and client is not None
+            and stage == "all"
+            and checker_result.get("warning_count")
+        ):
+            logging.warning(
+                "Auto mode: checker still has warnings for %s; "
+                "falling back to the full image set.",
+                subject,
+            )
+            process_subject(
+                subject,
+                "all",
+                dry_run=False,
+                client=client,
+                model=model,
+                vocabulary=vocabulary,
+                force=True,
+                image_set="full",
+            )
+            return
+
+        logging.info("Stage 3 completed.")
+
+    logging.info("=" * 65)
+    logging.info("GENERATION FINISHED")
+    logging.info("Output directory: %s", output_dir)
+    logging.info("=" * 65)
+
+    print(f"\nGenerated files for {subject}:")
+    for path in sorted(output_dir.iterdir()):
+        if path.is_file():
+            print(f"  {path.name}")
 
 
 def main():
@@ -565,15 +2034,25 @@ def main():
 
     parser.add_argument(
         "--subject",
-        default="BraTSPED_00002",
+        default=None,
         help="Subject identifier.",
     )
 
     parser.add_argument(
+        "--subjects",
+        nargs="+",
+        default=None,
+        help="One or more subject identifiers.",
+    )
+
+    parser.add_argument(
         "--stage",
-        choices=["all", "images", "report"],
+        choices=["all", "images", "report", "select"],
         default="all",
-        help="Run both stages, image interpretation only, or report only.",
+        help=(
+            "Run both generation stages, image interpretation only, "
+            "report synthesis only, or local section selection only."
+        ),
     )
 
     parser.add_argument(
@@ -582,94 +2061,64 @@ def main():
         help="Validate all inputs without uploading or calling Gemini.",
     )
 
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Regenerate interpretation and report even if checkpoint files exist.",
+    )
+
+    parser.add_argument(
+        "--image-set",
+        choices=list(IMAGE_SET_CHOICES),
+        default="auto",
+        help=(
+            "auto starts with the fast set, corrects checker warnings, "
+            "and falls back to full if needed. "
+            "full uploads the staged 35-37 image set, including the anatomy figure. "
+            "fast uploads about 9-10 high-yield images for quicker reporting."
+        ),
+    )
+
     args = parser.parse_args()
 
-    case_dir = GEMINI_ROOT / args.subject
-    output_dir = case_dir / "generated"
-    log_dir = GEMINI_ROOT / "logs"
+    if args.subject and args.subjects:
+        raise ValueError("Use either --subject or --subjects, not both.")
 
-    output_dir.mkdir(parents=True, exist_ok=True)
+    if args.subjects:
+        subjects = args.subjects
+    elif args.subject:
+        subjects = [args.subject]
+    else:
+        subjects = ["BraTSPED_00002"]
+
+    log_dir = GEMINI_ROOT / "logs"
     configure_logging(log_dir)
 
-    logging.info("=" * 65)
-    logging.info("GEMINI BRAIN MRI REPORT GENERATION")
-    logging.info("Subject: %s", args.subject)
-    logging.info("Stage: %s", args.stage)
-    logging.info("=" * 65)
+    vocabulary = load_vocabulary()
+    logging.info(
+        "Loaded optional vocabulary for %d sections.",
+        len(vocabulary),
+    )
 
-    summary, selection, images = validate_inputs(case_dir)
+    client = None
+    model = None
 
-    logging.info("Validated subject summary.")
-    logging.info("Validated %d selected images.", len(images))
+    needs_gemini = (not args.dry_run) and args.stage in ("all", "images", "report")
+    if needs_gemini:
+        client, model = get_model_and_client()
+        logging.info("Configured Gemini model: %s", model)
 
-    if args.dry_run:
-        logging.info("DRY RUN: no API calls will be made.")
-        logging.info("Image count: %d", len(images))
-        logging.info("Original unsegmented images: %d",
-                     selection.get("original_unsegmented_image_count", 0))
-        logging.info("Segmentation overlays: %d",
-                     selection.get("segmentation_overlay_count", 0))
-        logging.info("Output directory: %s", output_dir)
-        print("\nDRY RUN PASSED. Inputs are ready.")
-        return
-
-    client, model = get_model_and_client()
-    logging.info("Configured Gemini model: %s", model)
-
-    image_interpretation = None
-
-    if args.stage in ("all", "images"):
-        uploaded_parts = upload_images(
-            client,
-            images,
-            output_dir,
+    for subject in subjects:
+        process_subject(
+            subject,
+            args.stage,
+            args.dry_run,
+            client=client,
+            model=model,
+            vocabulary=vocabulary,
+            force=args.force,
+            image_set=args.image_set,
         )
-
-        image_interpretation = generate_image_interpretation(
-            client,
-            model,
-            uploaded_parts,
-            args.subject,
-            output_dir,
-        )
-
-        logging.info("Stage 1 completed.")
-
-    if args.stage in ("all", "report"):
-        if image_interpretation is None:
-            interpretation_path = (
-                output_dir / "01_image_interpretation.md"
-            )
-
-            if not interpretation_path.is_file():
-                raise FileNotFoundError(
-                    "Image interpretation is missing. "
-                    "Run --stage images first, or use --stage all."
-                )
-
-            image_interpretation = interpretation_path.read_text(
-                encoding="utf-8"
-            )
-
-        generate_final_report(
-            client,
-            model,
-            summary,
-            image_interpretation,
-            output_dir,
-        )
-
-        logging.info("Stage 2 completed.")
-
-    logging.info("=" * 65)
-    logging.info("GENERATION FINISHED")
-    logging.info("Output directory: %s", output_dir)
-    logging.info("=" * 65)
-
-    print("\nGenerated files:")
-    for path in sorted(output_dir.iterdir()):
-        if path.is_file():
-            print(f"  {path.name}")
 
 
 if __name__ == "__main__":

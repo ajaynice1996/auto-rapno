@@ -114,6 +114,92 @@ def make_image_entry(path, case_dir, category, reason, **details):
     }
 
 
+def expected_original_mri_files(subject, original_dir):
+    sequences = ("T1n", "T1c", "T2f", "T2w")
+    planes = ("axial", "coronal", "sagittal")
+    paths = []
+
+    for sequence in sequences:
+        sequence_dir = original_dir / sequence
+        for plane in planes:
+            paths.append(
+                sequence_dir / f"{subject}_{sequence}_{plane}_collage.png"
+            )
+        paths.append(
+            sequence_dir / f"{subject}_{sequence}_multiplanar_3x3.png"
+        )
+
+    paths.append(
+        original_dir / f"{subject}_matched_axial_comparison_v3.png"
+    )
+    return paths
+
+
+def compact_alignment_metadata(alignment_metadata):
+    data = None
+
+    for folder_data in (alignment_metadata or {}).values():
+        if isinstance(folder_data, dict) and isinstance(
+            folder_data.get("data"), dict
+        ):
+            data = folder_data["data"]
+            break
+        if isinstance(folder_data, dict) and "tumour_laterality" in folder_data:
+            data = folder_data
+            break
+
+    if not data:
+        return {}
+
+    return {
+        "canonical_orientation": data.get("canonical_orientation"),
+        "native_orientation": data.get("native_orientation"),
+        "display_orientation": data.get("display_orientation"),
+        "tumour_laterality": data.get("tumour_laterality"),
+        "selected_slice_indices": data.get("selected_slice_indices"),
+        "multiplanar_slice_indices": data.get(
+            "multiplanar_slice_indices"
+        ),
+    }
+
+
+def compact_reference_grid(reference_grid):
+    grid = reference_grid or {}
+    return {
+        "shape": grid.get("shape"),
+        "voxel_spacing_mm": grid.get("voxel_spacing_mm"),
+        "orientation": grid.get("orientation"),
+        "note": grid.get("note"),
+    }
+
+
+def compact_qc_summary(qc_summary):
+    if not qc_summary:
+        return None
+
+    row = qc_summary.get("subject_row") or {}
+    compact_row = {
+        key: value
+        for key, value in row.items()
+        if key and value not in (None, "")
+    }
+
+    return {
+        "scores": compact_row,
+        "interpretation": qc_summary.get("interpretation"),
+    }
+
+
+def compact_validation_excerpt(validation_text, limit=500):
+    if not validation_text:
+        return None
+
+    excerpt = " ".join(validation_text.split())
+    if len(excerpt) > limit:
+        return excerpt[:limit].rstrip() + "..."
+    return excerpt
+
+
 def subject_column(fieldnames):
     if not fieldnames:
         return None
@@ -133,6 +219,170 @@ def subject_column(fieldnames):
             return name
 
     return None
+
+
+def subject_id_matches(value, subject):
+    """Match BraTSPED_00005 and channel IDs such as BraTSPED_00005_0000."""
+
+    text = str(value or "").strip()
+    if not text:
+        return False
+    if text == subject:
+        return True
+    if text.startswith(subject + "_"):
+        return True
+    stem = Path(text).name
+    if stem.endswith(".nii.gz"):
+        stem = stem[:-7]
+    elif stem.endswith(".nii"):
+        stem = stem[:-4]
+    return stem == subject or stem.startswith(subject + "_")
+
+
+def apply_affine(affine, voxel_xyz):
+    x, y, z = voxel_xyz
+    return [
+        affine[0][0] * x + affine[0][1] * y + affine[0][2] * z + affine[0][3],
+        affine[1][0] * x + affine[1][1] * y + affine[1][2] * z + affine[1][3],
+        affine[2][0] * x + affine[2][1] * y + affine[2][2] * z + affine[2][3],
+    ]
+
+
+def classify_offset(offset_mm, negative_label, positive_label, tolerance_mm=5.0):
+    if offset_mm is None:
+        return "indeterminate"
+    if abs(offset_mm) < tolerance_mm:
+        return "midline" if negative_label in {"left", "right"} else "central"
+    return negative_label if offset_mm < 0 else positive_label
+
+
+def build_location_laterality_block(overlap_data, alignment_laterality, top_overlaps):
+    """
+    Authoritative spatial summary for Gemini.
+
+    Laterality uses the same world-coordinate rule as overlap/display:
+    negative offset from the volume midline is patient left.
+    Anterior/posterior and superior/inferior use the native orientation.
+    """
+
+    laterality = (
+        overlap_data.get("tumor_laterality")
+        or alignment_laterality
+        or {}
+    )
+    grid = overlap_data.get("reference_grid") or {}
+    affine = grid.get("affine")
+    shape = grid.get("shape") or []
+    orientation = [str(axis).upper() for axis in (grid.get("orientation") or [])]
+    centroid_voxel = laterality.get("centroid_voxel_xyz")
+    centroid_world = laterality.get("centroid_ras_mm")
+
+    ap_offset = None
+    si_offset = None
+    ap_position = "indeterminate"
+    si_position = "indeterminate"
+    midline_world = None
+
+    if (
+        isinstance(affine, list)
+        and len(affine) >= 3
+        and isinstance(shape, list)
+        and len(shape) >= 3
+        and isinstance(centroid_voxel, list)
+        and len(centroid_voxel) >= 3
+    ):
+        midline_voxel = [(float(dim) - 1.0) / 2.0 for dim in shape[:3]]
+        midline_world = [
+            round(value, 2)
+            for value in apply_affine(affine, midline_voxel)
+        ]
+        if not (isinstance(centroid_world, list) and len(centroid_world) >= 3):
+            centroid_world = apply_affine(affine, centroid_voxel)
+
+        y_offset = float(centroid_world[1]) - float(midline_world[1])
+        z_offset = float(centroid_world[2]) - float(midline_world[2])
+        y_axis = orientation[1] if len(orientation) > 1 else "P"
+        z_axis = orientation[2] if len(orientation) > 2 else "S"
+
+        # Native +Y is posterior in LPS and anterior in RAS.
+        if y_axis == "A":
+            ap_offset = y_offset
+            ap_position = classify_offset(ap_offset, "posterior", "anterior")
+        else:
+            ap_offset = -y_offset
+            ap_position = classify_offset(ap_offset, "posterior", "anterior")
+
+        if z_axis == "I":
+            si_offset = -z_offset
+        else:
+            si_offset = z_offset
+        si_position = classify_offset(si_offset, "inferior", "superior")
+
+        ap_offset = round(ap_offset, 2)
+        si_offset = round(si_offset, 2)
+
+    wt_regions = []
+    for row in (top_overlaps or {}).get("WT") or []:
+        name = row.get("anatomy_label_name")
+        if name:
+            wt_regions.append({
+                "anatomy_label_name": name,
+                "overlap_volume_ml": row.get("overlap_volume_ml"),
+                "percent_tumor_in_anatomy": row.get("percent_tumor_in_anatomy"),
+            })
+
+    hemisphere = overlap_data.get("wt_hemisphere_overlap") or {}
+    mask_source = (
+        (overlap_data.get("input_files") or {}).get("tumor_segmentation")
+    )
+
+    block = {
+        "side": laterality.get("side"),
+        "offset_from_midline_mm": laterality.get("offset_from_midline_mm"),
+        "midline_world_x_mm": laterality.get("midline_ras_x_mm"),
+        "centroid_voxel_xyz": laterality.get("centroid_voxel_xyz"),
+        "centroid_world_mm": (
+            [round(float(v), 2) for v in centroid_world]
+            if isinstance(centroid_world, (list, tuple))
+            else laterality.get("centroid_ras_mm")
+        ),
+        "midline_world_mm": midline_world,
+        "anterior_posterior_offset_mm": ap_offset,
+        "anterior_posterior_position": ap_position,
+        "superior_inferior_offset_mm": si_offset,
+        "superior_inferior_position": si_position,
+        "wt_hemisphere_overlap_ml": {
+            "left": hemisphere.get("left_ml"),
+            "right": hemisphere.get("right_ml"),
+            "non_lateralized": hemisphere.get("non_lateralized_ml"),
+            "dominant_named_hemisphere": hemisphere.get(
+                "dominant_named_hemisphere"
+            ),
+        },
+        "top_wt_synthseg_regions": wt_regions[:5],
+        "segmentation_source": mask_source,
+        "display_rules": {
+            "axial_coronal": (
+                "Radiological display: marker R is patient right and "
+                "appears on the viewer left."
+            ),
+            "sagittal": (
+                "Marker A is anterior and appears on the displayed left."
+            ),
+            "laterality": (
+                "Negative offset from the volume midline is patient left. "
+                "Do not use the sign of a world X coordinate alone."
+            ),
+        },
+        "instruction": (
+            "Use this block as the authoritative left/right and "
+            "anterior/posterior reference. Confirm it on the original MRI "
+            "using the burned-in R/L/A/P markers. SynthSeg names such as "
+            "ctx-lh-* are patient left. Copy volumes only from the "
+            "structured case summary, not from overlay image headers."
+        ),
+    }
+    return block
 
 
 # ---------------------------------------------------------
@@ -259,7 +509,7 @@ def find_qc_source(subject):
             if column:
                 matching = [
                     row for row in rows
-                    if str(row.get(column, "")).strip() == subject
+                    if subject_id_matches(row.get(column, ""), subject)
                 ]
 
                 if matching:
@@ -277,6 +527,13 @@ def find_qc_source(subject):
 
     if not matches:
         return None, None, None
+
+    subject_named = [
+        item for item in matches
+        if subject.lower() in item[0].name.lower()
+    ]
+    if subject_named:
+        matches = subject_named
 
     if len(matches) > 1:
         raise RuntimeError(
@@ -689,15 +946,9 @@ def prepare_subject(subject, copy_quantitative=True):
             if numeric(row, "overlap_volume_ml") > 0
         ]
 
-    precomputed_top_regions = {}
-
-    for component, values in top_regions_data.items():
-        if isinstance(values, dict):
-            precomputed_top_regions[component] = values.get(
-                "top_5_by_overlap_volume", []
-            )
-        else:
-            precomputed_top_regions[component] = values
+    # top_regions_data is loaded because the file is required;
+    # Stage 2 uses the CSV top-overlap summary instead of the
+    # duplicated precomputed region dump.
 
     # -----------------------------------------------------
     # Optional SynthSeg QC
@@ -822,20 +1073,45 @@ def prepare_subject(subject, copy_quantitative=True):
             f"{original_dir}"
         )
     else:
-        original_pngs = sorted(
-            path
-            for path in original_dir.rglob("*.png")
-            if path.is_file()
+        expected_originals = expected_original_mri_files(
+            subject,
+            original_dir,
         )
 
-        for path in original_pngs:
+        for path in expected_originals:
+            if not path.is_file():
+                missing_expected_files.append(path.name)
+                continue
+
             add_selected_image(
                 path,
                 "original_unsegmented_mri",
                 "Original MRI visualization without tumor segmentation overlay.",
             )
 
-        original_unsegmented_count = len(original_pngs)
+        original_unsegmented_count = sum(
+            1
+            for entry in selected_images
+            if entry.get("category") == "original_unsegmented_mri"
+        )
+
+    anatomy_filename = f"{subject}_combined_tumor_anatomy.png"
+    anatomy_path = anatomy_dir / anatomy_filename
+    if anatomy_path.is_file():
+        add_selected_image(
+            anatomy_path,
+            "anatomical_visualization",
+            (
+                "Combined figure with original T1n, tumor-component "
+                "overlays, and SynthSeg overlap table. Not proof of invasion."
+            ),
+            view="combined_anatomy",
+        )
+    else:
+        print(
+            f"WARNING: Anatomy figure not selected because it is missing: "
+            f"{anatomy_path}"
+        )
 
     print(
         f"Original unsegmented MRI images selected: "
@@ -1063,21 +1339,19 @@ def prepare_subject(subject, copy_quantitative=True):
             f"{segmentation_overlay_count}"
         )
 
-        # -----------------------------------------------------
-    # 4A. Explicitly exclude anatomical/QC images from Gemini
+    # -----------------------------------------------------
+    # 4A. Exclude QC-only images from Gemini
     #
-    # These images remain staged and inventoried in
-    # image_manifest.json, but are never uploaded to Gemini.
+    # The combined anatomy figure is uploaded. SynthSeg
+    # validation and visual QC images remain staged only.
     # -----------------------------------------------------
 
     excluded_image_categories = {
-        "anatomical_visualization",
         "synthseg_validation",
         "visual_qc",
     }
 
     excluded_filenames = {
-        f"{subject}_combined_tumor_anatomy.png",
         f"{subject}_synthseg_validation.png",
         f"{subject}_visual_qc.png",
     }
@@ -1134,7 +1408,9 @@ def prepare_subject(subject, copy_quantitative=True):
 
     selection_strategy = {
         "original_unsegmented_mri": (
-            "All PNG files found recursively in 01_original_mri."
+            "The 17 required original MRI PNGs: four sequences x "
+            "axial/coronal/sagittal/multiplanar, plus the matched "
+            "axial comparison."
         ),
         "main_components": [
             "ET",
@@ -1161,12 +1437,13 @@ def prepare_subject(subject, copy_quantitative=True):
                 "the individual components and WT are retained."
             ),
         },
-                "excluded_png_categories": [
-            "03_anatomical_visualizations",
-            "Combined tumor anatomy",
+                "included_anatomy_figure": (
+            f"{subject}_combined_tumor_anatomy.png"
+        ),
+        "excluded_png_categories": [
             "SynthSeg validation images",
             "Visual QC images",
-            "Other PNG files outside original MRI and tumor segmentation folders",
+            "Other PNG files outside original MRI, tumor segmentation, and the combined anatomy figure",
         ],
         "maximum_segmentation_overlay_count": 19,
     }
@@ -1193,14 +1470,20 @@ def prepare_subject(subject, copy_quantitative=True):
     # Case summary
     # -----------------------------------------------------
 
+    compact_alignment = compact_alignment_metadata(
+        alignment_metadata
+    )
+    present_label_ids = overlap_data.get(
+        "synthseg_label_ids_present"
+    ) or []
+    location_laterality_block = build_location_laterality_block(
+        overlap_data,
+        compact_alignment.get("tumour_laterality"),
+        top_overlap_summary,
+    )
+
     case_summary = {
         "subject_id": subject,
-
-        "purpose": (
-            "Research-draft brain MRI report generation using "
-            "four MRI sequences, tumor segmentation, anatomical "
-            "overlap, and available QC data."
-        ),
 
         "demographics": {
             "age": None,
@@ -1228,94 +1511,52 @@ def prepare_subject(subject, copy_quantitative=True):
         "top_anatomical_overlaps_from_csv":
             top_overlap_summary,
 
-        "precomputed_top_affected_regions":
-            precomputed_top_regions,
-
         "anatomical_overlap_interpretation_note":
             overlap_data.get("interpretation_note"),
 
-        "reference_grid":
-            overlap_data.get("reference_grid"),
+        "reference_grid": compact_reference_grid(
+            overlap_data.get("reference_grid")
+        ),
 
-        "synthseg_label_ids_present":
-            overlap_data.get("synthseg_label_ids_present"),
+        "synthseg_label_count": len(present_label_ids),
 
         "synthseg_label_ids_missing_from_lut":
             overlap_data.get(
                 "synthseg_label_ids_missing_from_lut"
-            ),
+            ) or [],
 
-        "synthseg_regional_qc": qc_summary,
+        "synthseg_regional_qc": compact_qc_summary(qc_summary),
 
-        "alignment_and_slice_metadata":
-            alignment_metadata,
+        "tumour_laterality": compact_alignment.get(
+            "tumour_laterality"
+        ) or overlap_data.get("tumor_laterality"),
 
-        "validation_report_text": validation_text,
+        "location_laterality_block": location_laterality_block,
 
-        "available_optional_inputs": {
-            "synthseg_qc_csv": qc_csv_path.is_file(),
-            "validation_report": validation_path.is_file(),
-            "top_affected_regions_csv":
-                top_regions_csv_path.is_file(),
-            "tumor_volumes_csv": volumes_csv_path.is_file(),
-            "combined_tumor_anatomy_png":
-                (
-                    anatomy_dir
-                    / f"{subject}_combined_tumor_anatomy.png"
-                ).is_file(),
-        },
+        "segmentation_source": location_laterality_block.get(
+            "segmentation_source"
+        ),
 
-        "source_files": {
-            "tumor_anatomical_overlap_json":
-                relative_to_case(overlap_json_path, case_dir),
+        "display_orientation": compact_alignment.get(
+            "display_orientation"
+        ),
 
-            "tumor_anatomical_overlap_csv":
-                relative_to_case(overlap_csv_path, case_dir),
+        "canonical_orientation": compact_alignment.get(
+            "canonical_orientation"
+        ),
 
-            "top_affected_regions_json":
-                relative_to_case(top_regions_json_path, case_dir),
-
-            "top_affected_regions_csv": (
-                relative_to_case(top_regions_csv_path, case_dir)
-                if top_regions_csv_path.exists()
-                else None
-            ),
-
-            "synthseg_qc_csv": (
-                relative_to_case(qc_csv_path, case_dir)
-                if qc_csv_path.exists()
-                else None
-            ),
-
-            "synthseg_volumes_csv": (
-                relative_to_case(volumes_csv_path, case_dir)
-                if volumes_csv_path.exists()
-                else None
-            ),
-
-            "validation_report": (
-                relative_to_case(validation_path, case_dir)
-                if validation_path.exists()
-                else None
-            ),
-
-            "combined_tumor_anatomy_png": (
-                relative_to_case(
-                    anatomy_dir
-                    / f"{subject}_combined_tumor_anatomy.png",
-                    case_dir,
-                )
-                if (
-                    anatomy_dir
-                    / f"{subject}_combined_tumor_anatomy.png"
-                ).is_file()
-                else None
-            ),
-        },
+        "validation_qc_excerpt": compact_validation_excerpt(
+            validation_text
+        ),
 
         "reporting_guardrails": [
             "Use only information supplied in the case data and images.",
-            "Do not infer tumor histology, molecular subtype, or grade.",
+            "Do not infer tumor histology or molecular subtype from images or segmentation.",
+            "Do not treat contrast enhancement alone as evidence of high-grade tumor.",
+            "Keep radiological grade as cannot be estimated unless necrosis, marked edema, and aggressive margins are actually visible.",
+            "Compare T1n with T1c before describing enhancement or hemorrhage.",
+            "Use the location_laterality_block for left/right and anterior/posterior, then confirm on the original MRI markers.",
+            "Copy volumes only from this case summary, not from overlay image headers.",
             "Do not infer enhancement solely from the ET segmentation label.",
             "Do not describe anatomical spatial overlap as histological invasion or infiltration.",
             "Distinguish tumor component volumes from composite TC and WT volumes.",
