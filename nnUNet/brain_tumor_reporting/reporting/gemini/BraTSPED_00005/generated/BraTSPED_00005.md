@@ -104,40 +104,22 @@ Top anatomical region spatial overlaps derived from standard atlas registration:
 
 ---
 
-## 9. Image, segmentation, and anatomical QC
-- **Image Quality:** Native axial MRI sequences exhibit clear diagnostic clarity and spatial alignment. Multiplanar coronal and sagittal reformatted views show mild step-off reconstruction artifacts.
-- **Mask Concordance:** The ET label (13.487 mL) demonstrates strong visual agreement with areas of bright post-contrast T1c enhancement. The NET label (4.903 mL) accurately outlines non-enhancing soft tissue margins along the anterior-inferior aspect.
-- **Tiny Isolated Labels:** The CC label is extremely small (0.01 mL / 10 voxels) and requires visual verification to differentiate tiny microcystic components from partial volume averaging.
-- **SynthSeg Regional QC:** Regional QC scores were not provided in the input pipeline files.
-- *Technical QC parameters describe pipeline execution and image processing parameters, not clinical diagnostic confidence.*
-
----
-
-## 10. Limitations and data discrepancies
-- **Demographic and Clinical Data:** No verified age, sex, clinical history, or presenting symptoms were supplied.
-- **Histopathology and Molecular Data:** Histopathological diagnosis and molecular markers are absent.
-- **Reconstruction Artifacts:** Mild step-off artifacts on coronal and sagittal reformatted series limit spatial precision along the Z-axis relative to native axial images.
-- **Extremely Small Component:** The 0.01 mL (10 voxels) CC label is at the detection threshold and may represent partial volume effect rather than a discrete fluid cavity.
-- **Anatomical Displacement:** Atlas overlap metrics are distorted by severe mass effect and ventricular dilation, causing normal diencephalic boundaries to shift relative to standard anatomical label templates.
-
----
-
-## 11. Summary
+## 9. Summary
 Bulky, heterogeneously enhancing midline third ventricular mass causing marked obstructive hydrocephalus and bilateral thalamic mass effect. The imaging pattern represents a hyperenhancing pediatric diencephalic intraventricular lesion requiring prompt neurosurgical consultation for CSF management and diagnostic tissue sampling.
 
 ---
 
-## 12. Review checklist
+## 10. Any other
+- **Differential Diagnoses:** Pilocytic astrocytoma, diffuse midline glioma, ependymoma, subependymal giant cell astrocytoma, or glioneuronal neoplasm (marked as possibilities).
+- **Reference-Report Comparison:** Not applicable; no prior radiologist reference report was supplied for direct comparison.
+- **Clinical/Molecular Correlation:** Histopathological sampling and molecular testing (such as BRAF or histone mutation analysis) are required for definitive classification, as hypothesized by standard clinical guidelines.
+- **Review Items:** Immediate neurosurgical evaluation for hydrocephalus management; verification of tumor boundaries relative to the optic chiasm and brainstem.
+
+---
+
+## 11. Review checklist
 - [ ] **Hydrocephalus Severity:** Confirm degree of lateral ventricular expansion and necessity of immediate neurosurgical intervention for CSF diversion.
 - [ ] **Enhancement Boundaries:** Validate ET mask alignment against raw T1c images along the thalamic and hypothalamic interfaces.
 - [ ] **CC Label Verification:** Visually check raw T1c and T2w images to determine if the 10-voxel CC component represents a true microcystic cavity or partial volume noise.
 - [ ] **Inferior Lesion Margin:** Evaluate tumor extension relative to the optic chiasm, pituitary stalk, and ventral brainstem.
 - [ ] **Periventricular Abnormality:** Confirm that T2-FLAIR hyperintensity surrounding the lateral ventricles represents transependymal CSF absorption rather than parenchymal tumor extension.
-
----
-
-## 13. Any other
-- **Differential Diagnoses:** Pilocytic astrocytoma, diffuse midline glioma, ependymoma, subependymal giant cell astrocytoma, or glioneuronal neoplasm (marked as possibilities).
-- **Reference-Report Comparison:** Not applicable; no prior radiologist reference report was supplied for direct comparison.
-- **Clinical/Molecular Correlation:** Histopathological sampling and molecular testing (such as BRAF or histone mutation analysis) are required for definitive classification, as hypothesized by standard clinical guidelines.
-- **Review Items:** Immediate neurosurgical evaluation for hydrocephalus management; verification of tumor boundaries relative to the optic chiasm and brainstem.

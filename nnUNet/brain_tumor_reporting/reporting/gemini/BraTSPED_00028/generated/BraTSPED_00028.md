@@ -87,34 +87,20 @@ Top automated atlas overlaps for the Tumor Core (TC) volume (33.779 mL):
 
 ---
 
-## 9. Image, segmentation, and anatomical QC
-- **Image Quality:** Structural sequences (T1n, T1c, T2w, T2f) are clear and diagnostic without significant motion artifact.
-- **SynthSeg Regional QC Scores:** General white matter: 0.7821; General grey matter: 0.6379; General CSF: 0.7828; Cerebellum: 0.8661; Brainstem: 0.8443; Thalamus: 0.8222; Putamen+Pallidum: 0.7946; Hippocampus+Amygdala: 0.7587.
-- *Note:* QC scores reflect automated segmentation algorithm consistency and do not indicate diagnostic certainty or clinical tumor probability.
-
----
-
-## 10. Limitations and data discrepancies
-- **Demographics:** Patient age, sex, and clinical history were not supplied.
-- **Sequence Availability:** Diffusion-weighted imaging (DWI / ADC maps), magnetic resonance perfusion (MRP), and MR spectroscopy (MRS) were not provided, limiting evaluation of microstructural restriction within the central cavity and peritumoral tissue.
-- **Tissue Differentiation:** Conventional structural MRI alone cannot definitively differentiate pure vasogenic edema from non-enhancing infiltrative tumor within the extensive peritumoral FLAIR hyperintensity.
-
----
-
-## 11. Summary
+## 9. Summary
 A large, rim-enhancing solid-necrotic intra-axial mass centered in the deep left cerebral white matter with left temporal, insular, and thalamic involvement. The mass is associated with extensive surrounding peritumoral T2-FLAIR hyperintensity, effacement of the left lateral ventricle, and mild rightward midline shift, representing an imaging pattern concerning for a pediatric high-grade glioma.
 
 ---
 
-## 12. Review checklist
+## 10. Any other
+- **Differential Diagnoses:** Pediatric-type diffuse high-grade glioma; less likely atypical embryonal tumor or non-neoplastic infectious/inflammatory cavity (e.g., abscess), subject to clinical correlation.
+- **Reference-Report Comparison:** Not assessable (no radiologist-authored reference report was supplied).
+- **Pathology / Molecular Correlation:** Definitive characterization requires formal histopathological examination and integrated molecular diagnostic testing (e.g., histone and IDH mutation status).
+
+---
+
+## 11. Review checklist
 - [ ] Confirm measurement of rightward midline shift in millimeters at the septum pellucidum.
 - [ ] Evaluate deep left gray matter structures (thalamus, putamen, internal capsule) for direct tumor involvement versus compression.
 - [ ] Verify automated ET and ED segmentation boundaries on multiplanar T1c and T2-FLAIR displays.
 - [ ] Correlate with clinical presentation and DWI/ADC imaging (if performed) to rule out non-neoplastic infectious etiology (abscess).
-
----
-
-## 13. Any other
-- **Differential Diagnoses:** Pediatric-type diffuse high-grade glioma; less likely atypical embryonal tumor or non-neoplastic infectious/inflammatory cavity (e.g., abscess), subject to clinical correlation.
-- **Reference-Report Comparison:** Not assessable (no radiologist-authored reference report was supplied).
-- **Pathology / Molecular Correlation:** Definitive characterization requires formal histopathological examination and integrated molecular diagnostic testing (e.g., histone and IDH mutation status).

@@ -79,43 +79,21 @@ Top automated spatial overlaps for Whole Tumor (WT volume = 73.167 mL):
 
 ---
 
-## 9. Image, segmentation, and anatomical QC
-- **SynthSeg Regional QC Scores:**
-  - Cerebellum: 0.8456
-  - Brainstem: 0.8234
-  - Thalamus: 0.7981
-  - Putamen + Pallidum: 0.7892
-  - General white matter: 0.7880
-  - General CSF: 0.7204
-  - General grey matter: 0.6634
-  - Hippocampus + Amygdala: 0.6527
-- **Technical Note:** QC metrics describe technical automated segmentation reliability and registration quality; they do not represent diagnostic confidence or clinical certainty.
-
----
-
-## 10. Limitations and data discrepancies
-- Patient age, sex, clinical presentation, and history were not supplied.
-- Absence of dedicated SWI/T2* gradient sequences prevents definitive assessment of microhemorrhage or intratumoral calcification.
-- Reconstruction anisotropy is present on multiplanar sagittal and coronal T1c reformats.
-- Differentiation between non-enhancing tumor core (NET) and surrounding vasogenic edema (ED) on conventional T2-FLAIR imaging cannot be confirmed without histopathological sampling.
-
----
-
-## 11. Summary
+## 9. Summary
 Large, solid intra-axial mass centered in the right temporal lobe exhibiting thick nodular rim enhancement, central non-enhancing change, and surrounding white matter FLAIR hyperintensity causing local mass effect on the right lateral ventricle. Findings are suspicious for a pediatric neuroepithelial neoplasm, requiring tissue diagnosis and integrated molecular classification.
 
 ---
 
-## 12. Review checklist
-- [ ] Confirm lesion laterality (right temporal lobe) on original DICOM headers and burned-in image markers.
-- [ ] Verify boundary between the medial tumor wall and adjacent deep grey structures (basal ganglia, thalamus) and ambient/suprasellar cisterns.
-- [ ] Review automated ET, NET, and ED model mask overlays against native T1, T1c, and T2-FLAIR sequences for accurate delineation.
-- [ ] Evaluate potential minor effacement of adjacent optic tracts or temporal horn compression.
-
----
-
-## 13. Any other
+## 10. Any other
 - **Differential Diagnoses:** Pediatric neuroepithelial or glial neoplasm.
 - **Reference-Report Comparison:** Not assessable (no radiologist reference report was supplied).
 - **Clinical / Molecular Correlation:** Histopathological examination with molecular testing (such as histone mutation status, IDH mutation status, and BRAF alterations) is required for definitive characterization.
 - **Imaging Caveats:** Absence of susceptibility-weighted sequences (SWI/T2*) limits evaluation for microhemorrhage or calcification.
+
+---
+
+## 11. Review checklist
+- [ ] Confirm lesion laterality (right temporal lobe) on original DICOM headers and burned-in image markers.
+- [ ] Verify boundary between the medial tumor wall and adjacent deep grey structures (basal ganglia, thalamus) and ambient/suprasellar cisterns.
+- [ ] Review automated ET, NET, and ED model mask overlays against native T1, T1c, and T2-FLAIR sequences for accurate delineation.
+- [ ] Evaluate potential minor effacement of adjacent optic tracts or temporal horn compression.

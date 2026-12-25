@@ -95,35 +95,21 @@ Automated atlas overlap analysis on the reference T1 grid demonstrates spatial c
 
 ---
 
-## 9. Image, segmentation, and anatomical QC
-- **Image Quality & Artifacts:** Susceptibility/signal distortion artifact is present in the left parieto-occipital region corresponding to the calvarial defect.
-- **Segmentation Limits:** The small CC prediction (38 voxels / 0.038 mL) is near spatial resolution limits and requires manual inspection to differentiate true small cavitary change from partial volume averaging.
-- **Anatomical Alignment:** Anatomical region percentages reflect automated atlas mapping and may be influenced by tumor mass effect and brain distortion.
-
----
-
-## 10. Limitations and data discrepancies
-- **Demographics & Clinical Data:** Patient age, sex, clinical presentation, and history are not provided.
-- **Pathology / Molecular Status:** No tissue pathology or molecular biomarker data were supplied.
-- **Imaging Limitations:** Dynamic susceptibility contrast (DSC) perfusion, MR spectroscopy, and diffusion-weighted imaging (DWI) were not supplied.
-
----
-
-## 11. Summary
+## 9. Summary
 Expansile, T2/FLAIR-hyperintense deep intra-axial mass centered in the bilateral thalami (left > right) with midbrain extension, demonstrating marked mass effect on the third and lateral ventricles with predominantly non-enhancing signal characteristics.
 
 ---
 
-## 12. Review checklist
-- [ ] Confirm degree of third ventricular effacement and evaluate for subtle aqueductal compression or hydrocephalus.
-- [ ] Verify whether focal central enhancement (ET label, 5.68 mL) represents true pathological tumor enhancement versus adjacent vasculature or ventricular choroid plexus.
-- [ ] Manually inspect the 38-voxel (0.038 mL) CC component to rule out partial volume artifact.
-- [ ] Assess the extent of the left parieto-occipital calvarial defect and associated surgical alterations.
-
----
-
-## 13. Any other
+## 10. Any other
 - **Differential Diagnoses:** Thalamic / thalamo-brainstem glioma (e.g., diffuse midline glioma spectrum), low-to-intermediate grade astrocytoma, or other deep infiltrative glial neoplasms.
 - **Reference Report Comparison:** Not supplied / not assessable.
 - **Clinical Correlation:** Histopathological examination and molecular testing (including IDH, H3 K27M, and histone alterations) are necessary for definitive classification.
 - **Review Items:** Radiologist verification of third ventricular narrowing/hydrocephalus risk and confirmation of faint post-contrast enhancement vs. blood vessel signal.
+
+---
+
+## 11. Review checklist
+- [ ] Confirm degree of third ventricular effacement and evaluate for subtle aqueductal compression or hydrocephalus.
+- [ ] Verify whether focal central enhancement (ET label, 5.68 mL) represents true pathological tumor enhancement versus adjacent vasculature or ventricular choroid plexus.
+- [ ] Manually inspect the 38-voxel (0.038 mL) CC component to rule out partial volume artifact.
+- [ ] Assess the extent of the left parieto-occipital calvarial defect and associated surgical alterations.

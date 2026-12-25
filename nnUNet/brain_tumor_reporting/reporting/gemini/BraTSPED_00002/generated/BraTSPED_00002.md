@@ -78,45 +78,21 @@ Automated voxel-wise anatomical overlap analysis demonstrates the following spat
 
 ---
 
-## 9. Image, segmentation, and anatomical QC
-- **Image Quality & Alignment**: High structural contrast across $\text{T1n}$, $\text{T1c}$, $\text{T2w}$, and $\text{T2f}$. Spatial grid alignment confirmed (240 × 240 × 155, 1.0 mm isotropic spacing).
-- **SynthSeg Regional QC Scores**:
-  - General White Matter: 0.7837
-  - General Grey Matter: 0.6801
-  - General CSF: 0.9062
-  - Cerebellum: 0.8841
-  - Brainstem: 0.8672
-  - Thalamus: 0.8725
-  - Putamen + Pallidum: 0.8575
-  - Hippocampus + Amygdala: 0.7804
-  *(Note: QC scores evaluate anatomical segmentation registration and label quality, not diagnostic confidence or tumor presence).*
-- **Mask Concordance**: $\text{WT}$ and $\text{NET}$ boundaries show strong visual concordance with T2/FLAIR hyperintensity. $\text{ET}$ matches the central internal signal variation on $\text{T1c}$. The 17-voxel ($0.017\text{ mL}$) $\text{ED}$ mask represents isolated edge pixels rather than true parenchymal edema.
-
----
-
-## 10. Limitations and data discrepancies
-1. **Missing Clinical/Pathology Data**: Patient age, sex, clinical history, signs/symptoms, and histopathology are not available.
-2. **Missing Sequences**: Absence of SWI/T2* and DWI/ADC limits the evaluation of microhemorrhage, calcification, and restricted diffusion.
-3. **ED Discrepancy**: The automated $\text{ED}$ label detects $0.017\text{ mL}$ (17 voxels), which is visually negligible and likely reflects automated rim partial-volume noise rather than clinical vasogenic edema.
-4. **Anatomical Displacement**: Deformed brain anatomy and third ventricle effacement may cause local automated SynthSeg boundary inaccuracies.
-
----
-
-## 11. Summary
+## 9. Summary
 Expansile, well-circumscribed T2/FLAIR-hyperintense mass centered within the left thalamus and left ventral diencephalon with subtle focal internal contrast enhancement, negligible peritumoral edema, and moderate mass effect upon the third ventricle.
 
 ---
 
-## 12. Review checklist
-- [ ] Confirm whether internal central T1c heterogeneity represents true focal contrast enhancement or intrinsic T1 signal alteration.
-- [ ] Verify the absence of peritumoral vasogenic edema (confirming the 17-voxel $\text{ED}$ label as computational edge noise).
-- [ ] Assess the degree of third ventricle effacement and evaluate aqueductal patency for subclinical cerebrospinal fluid obstruction.
-- [ ] Confirm the inferior margin of the lesion relative to the left ventral diencephalon and upper brainstem junction.
-
----
-
-## 13. Any other
+## 10. Any other
 - **Differential Diagnosis**: Pediatric low-grade glioma (e.g., pilocytic astrocytoma, low-grade astrocytoma) vs. diffuse midline glioma spectrum (H3 K27-altered hypothesis requiring molecular verification).
 - **Reference-Report Comparison**: Not assessable (no radiologist reference report supplied).
 - **Clinical/Molecular Correlation**: Histopathological correlation and molecular profiling (e.g., BRAF, IDH, and H3 status) are required for definitive classification.
 - **Caveats**: Absence of DWI/SWI limits assessment of microhemorrhage, calcification, or tissue cellularity.
+
+---
+
+## 11. Review checklist
+- [ ] Confirm whether internal central T1c heterogeneity represents true focal contrast enhancement or intrinsic T1 signal alteration.
+- [ ] Verify the absence of peritumoral vasogenic edema (confirming the 17-voxel $\text{ED}$ label as computational edge noise).
+- [ ] Assess the degree of third ventricle effacement and evaluate aqueductal patency for subclinical cerebrospinal fluid obstruction.
+- [ ] Confirm the inferior margin of the lesion relative to the left ventral diencephalon and upper brainstem junction.

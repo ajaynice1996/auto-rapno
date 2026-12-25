@@ -296,6 +296,16 @@ python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_000
 python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage report
 ```
 
+The named `{subject}.md` report keeps the sections checked in
+[`04_report_selection.md`](nnUNet/brain_tumor_reporting/reporting/gemini/prompts/04_report_selection.md).
+If the synthesized `{subject}_report.md` already exists and the named report
+is missing, rebuild it without calling Gemini:
+
+```bash
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subject BraTSPED_00005 --gemini-stage select
+```
+
 The report stage requires an existing interpretation file. To customize
 prompts, edit
 [`01_brain_tumor_mri_report.md`](nnUNet/brain_tumor_reporting/reporting/gemini/prompts/01_brain_tumor_mri_report.md)
@@ -306,13 +316,16 @@ local PNG hash is unchanged.
 
 ## 7. Understanding the generated report
 
-The existing [case 00005 research draft](nnUNet/brain_tumor_reporting/reporting/gemini/BraTSPED_00005/generated/02_brain_mri_research_report.md)
+The existing [case 00005 named report](nnUNet/brain_tumor_reporting/reporting/gemini/BraTSPED_00005/generated/BraTSPED_00005.md)
 is an example of the output, not a validated diagnosis. Generated case files
-may be local outputs rather than distributed with the repository. The report
-contains the following major parts:
+may be local outputs rather than distributed with the repository.
 
-1. **Examination and available data:** Lists the MRI sequences, computational
-   inputs, and any supplied clinical or acquisition information.
+The synthesized `{subject}_report.md` still contains the full Gemini draft,
+including QC and limitations. The named `{subject}.md` report keeps the
+sections checked in `04_report_selection.md`:
+
+1. **Examination and available data:** Lists the MRI sequences actually
+   supplied.
 2. **Findings:** Describes image-based observations, such as location,
    appearance across sequences, surrounding tissue, and mass effect, when
    assessable from the supplied images.
@@ -324,24 +337,19 @@ contains the following major parts:
 6. **Grade:** States whether an imaging-based grade impression is supportable
    or cannot be reliably estimated. A definitive grade requires appropriate
    pathological and molecular assessment.
-7. **Summary:** Briefly integrates the principal findings and limitations.
-8. **Any other:** Includes relevant additional context, such as possible
-   differentials, reference-report comparison, or requested correlation,
-   when available.
-9. **Tumor segmentation and quantitative measurements:** Presents ET, NET,
+7. **Tumor segmentation and quantitative measurements:** Presents ET, NET,
    CC, ED, TC, and WT voxel counts and volumes from the supplied segmentation.
    TC and WT are composite totals; do not add them to their components.
-10. **Anatomical distribution / spatial overlap:** Describes measured overlap
-    with anatomical regions. `percent_tumor_in_anatomy` is the percentage of
-    the tumor component in a region; `percent_anatomy_occupied` is the
-    percentage of that anatomical region overlapped. Neither establishes
-    invasion.
-11. **Image, segmentation, and anatomical QC:** Summarizes available image
-    quality, alignment, mask, and SynthSeg QC observations. QC is not
-    diagnostic confidence.
-12. **Limitations and data discrepancies:** Identifies missing information,
-    image or segmentation uncertainty, and disagreements between sources.
-13. **Review checklist:** Lists specific findings and measurements for a
+8. **Anatomical distribution / spatial overlap:** Describes measured overlap
+   with anatomical regions. `percent_tumor_in_anatomy` is the percentage of
+   the tumor component in a region; `percent_anatomy_occupied` is the
+   percentage of that anatomical region overlapped. Neither establishes
+   invasion.
+9. **Summary:** Briefly integrates the principal findings and limitations.
+10. **Any other:** Includes relevant additional context, such as possible
+    differentials, reference-report comparison, or requested correlation,
+    when available.
+11. **Review checklist:** Lists specific findings and measurements for a
     qualified reviewer to verify against the original images and source data.
 
 Report content depends on the available inputs and the LLM response. Review
@@ -393,6 +401,10 @@ Fast mode, full mode, report-only regeneration, and multi-subject runs:
 # Inputs already prepared: report generation only
 ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
   --subject BraTSPED_00017 --gemini-only --gemini-force
+
+# Rebuild the named selected report from an existing synthesized report
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subject BraTSPED_00017 --gemini-stage select
 
 # Dry run or skip Gemini
 ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \

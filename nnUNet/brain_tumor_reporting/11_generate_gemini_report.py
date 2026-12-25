@@ -1739,6 +1739,47 @@ def process_subject(
     logging.info("Force regenerate: %s", force)
     logging.info("=" * 65)
 
+    if stage == "select":
+        report_path, report_text = resolve_existing_text(
+            output_dir,
+            report_filename(subject),
+            ["02_brain_mri_research_report.md"],
+        )
+        if report_text is None:
+            raise FileNotFoundError(
+                "Synthesized report is missing. "
+                "Run --stage report first, or use --stage all."
+            )
+        logging.info("Loaded synthesized report: %s", report_path)
+        write_vocabulary_comparison(
+            report_text,
+            subject,
+            output_dir,
+            vocabulary or {},
+        )
+        write_selected_report(report_text, subject, output_dir)
+
+        summary_path = case_dir / "prepared" / "case_summary.json"
+        if summary_path.is_file():
+            check_generated_report(
+                report_text,
+                read_json(summary_path),
+                subject,
+                output_dir,
+            )
+
+        logging.info("Stage 3 completed.")
+        logging.info("=" * 65)
+        logging.info("GENERATION FINISHED")
+        logging.info("Output directory: %s", output_dir)
+        logging.info("Named selected report: %s", final_report_filename(subject))
+        logging.info("=" * 65)
+        print(f"\nGenerated files for {subject}:")
+        for path in sorted(output_dir.iterdir()):
+            if path.is_file():
+                print(f"  {path.name}")
+        return
+
     summary, selection, staged_images = validate_inputs(case_dir)
     images = select_images_for_set(staged_images, subject, image_set)
 
@@ -1905,56 +1946,43 @@ def process_subject(
             )
             logging.info("Stage 1 completed.")
 
-    if stage in ("all", "report", "select"):
+    if stage in ("all", "report"):
         report_text = None
 
-        if stage != "select":
-            if image_interpretation is None:
-                interpretation_path, image_interpretation = resolve_existing_text(
-                    output_dir,
-                    interpretation_filename(subject),
-                    ["01_image_interpretation.md"],
-                )
-
-                if image_interpretation is None:
-                    raise FileNotFoundError(
-                        "Image interpretation is missing. "
-                        "Run --stage images first, or use --stage all."
-                    )
-
-                logging.info(
-                    "Loaded image interpretation: %s",
-                    interpretation_path,
-                )
-
-            if resume_report:
-                report_text = report_path.read_text(encoding="utf-8")
-                logging.info(
-                    "Resuming from existing synthesized report: %s",
-                    report_path,
-                )
-            else:
-                report_text = generate_final_report(
-                    client,
-                    model,
-                    summary,
-                    image_interpretation,
-                    output_dir,
-                    vocabulary,
-                )
-                logging.info("Stage 2 completed.")
-        else:
-            report_path, report_text = resolve_existing_text(
+        if image_interpretation is None:
+            interpretation_path, image_interpretation = resolve_existing_text(
                 output_dir,
-                report_filename(subject),
-                ["02_brain_mri_research_report.md"],
+                interpretation_filename(subject),
+                ["01_image_interpretation.md"],
             )
-            if report_text is None:
+
+            if image_interpretation is None:
                 raise FileNotFoundError(
-                    "Synthesized report is missing. "
-                    "Run --stage report first, or use --stage all."
+                    "Image interpretation is missing. "
+                    "Run --stage images first, or use --stage all."
                 )
-            logging.info("Loaded synthesized report: %s", report_path)
+
+            logging.info(
+                "Loaded image interpretation: %s",
+                interpretation_path,
+            )
+
+        if resume_report:
+            report_text = report_path.read_text(encoding="utf-8")
+            logging.info(
+                "Resuming from existing synthesized report: %s",
+                report_path,
+            )
+        else:
+            report_text = generate_final_report(
+                client,
+                model,
+                summary,
+                image_interpretation,
+                output_dir,
+                vocabulary,
+            )
+            logging.info("Stage 2 completed.")
 
         write_vocabulary_comparison(
             report_text,

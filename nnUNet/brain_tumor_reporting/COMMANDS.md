@@ -9,6 +9,11 @@ Reports are written to:
 nnUNet/brain_tumor_reporting/reporting/gemini/<subject>/generated/<subject>.md
 ```
 
+The named `{subject}.md` file keeps only the sections checked in
+`reporting/gemini/prompts/04_report_selection.md`. The complete synthesized
+report remains in `{subject}_report.md`. Pipeline report generation writes
+the named file automatically.
+
 ## Full pipeline, one subject
 
 Prepares SynthSeg, overlap, images, case data, then generates the Gemini report.
@@ -76,6 +81,19 @@ python nnUNet/brain_tumor_reporting/11_generate_gemini_report.py \
 python nnUNet/brain_tumor_reporting/11_generate_gemini_report.py \
   --subject BraTSPED_00028 --stage report
 ```
+
+## Named selected report
+
+If `{subject}_report.md` already exists and `{subject}.md` is missing or
+needs to be rebuilt from the current section list, run:
+
+```bash
+./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+  --subjects BraTSPED_00003 BraTSPED_00005 BraTSPED_00010 BraTSPED_00017 BraTSPED_00028 \
+  --gemini-stage select
+```
+
+This does not call Gemini.
 
 ## Evaluation outputs
 

@@ -23,6 +23,8 @@ Options:
   --gemini-only                 Skip SynthSeg/overlap/MRI prep; stage case data
                                 and generate the Gemini report for each subject
   --gemini-stage STAGE          all, images, report, or select (default: all)
+                                select rebuilds {subject}.md from the existing
+                                synthesized report using 04_report_selection.md
   --gemini-image-set SET        auto, full, or fast (default: auto)
                                 auto starts with fast images, corrects checker
                                 warnings, and falls back to full if needed
@@ -45,7 +47,7 @@ Pipeline order:
        --stage all writes:
          {subject}_interpretation.md
          {subject}_report.md
-         {subject}.md
+         {subject}.md   (selected sections from 04_report_selection.md)
 
 Examples:
   ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
@@ -56,6 +58,9 @@ Examples:
 
   ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
       --subject BraTSPED_00017 --gemini-only
+
+  ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+      --subject BraTSPED_00017 --gemini-stage select
 
   ./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
       --subject BraTSPED_00005 --gemini-only --gemini-image-set fast
@@ -418,7 +423,7 @@ all_selected_masks_exist() {
   return 0
 }
 
-if [[ "$gemini_only" != true ]]; then
+if [[ "$gemini_only" != true && "$gemini_stage" != "select" ]]; then
   if [[ "$seg_dir_explicit" == true ]]; then
     if [[ ! -d "$seg_dir" ]]; then
       echo "Segmentation directory override not found: $seg_dir"
@@ -471,20 +476,31 @@ require_gemini_inputs() {
   local subject_id="$1"
   local case_dir="$gemini_root/$subject_id"
   local missing=0
+  local required=()
 
-  for required in \
-    "$case_dir/prepared/case_summary.json" \
-    "$case_dir/prepared/gemini_selected_images.json"
-  do
-    if [[ ! -f "$required" ]]; then
+  if [[ "$gemini_stage" == "select" ]]; then
+    required=("$case_dir/generated/${subject_id}_report.md")
+  else
+    required=(
+      "$case_dir/prepared/case_summary.json"
+      "$case_dir/prepared/gemini_selected_images.json"
+    )
+  fi
+
+  for path in "${required[@]}"; do
+    if [[ ! -f "$path" ]]; then
       echo "ERROR: Missing Gemini input for $subject_id:"
-      echo "  $required"
+      echo "  $path"
       missing=1
     fi
   done
 
   if [[ "$missing" -ne 0 ]]; then
-    echo "Run the preparation stages first, or omit --gemini-only."
+    if [[ "$gemini_stage" == "select" ]]; then
+      echo "Generate the synthesized report first with --gemini-only or --gemini-stage report."
+    else
+      echo "Run the preparation stages first, or omit --gemini-only."
+    fi
     exit 1
   fi
 }
@@ -549,7 +565,7 @@ log "Gemini image set: $gemini_image_set"
 log "Gemini force: $gemini_force"
 log "Gemini dry-run: $gemini_dry_run"
 
-if [[ "$gemini_only" != true ]]; then
+if [[ "$gemini_only" != true && "$gemini_stage" != "select" ]]; then
   log "Tumour segmentation directory: $seg_dir"
 fi
 
@@ -563,7 +579,9 @@ fi
 # Preparation stages
 # ---------------------------------------------------------------------
 
-if [[ "$gemini_only" == true ]]; then
+if [[ "$gemini_stage" == "select" ]]; then
+  log "Skipping preparation stages; rebuilding the named selected report only."
+elif [[ "$gemini_only" == true ]]; then
   log "Skipping SynthSeg, overlap, visualization, and MRI-prep stages (--gemini-only)."
 else
   run_stage "02_05_run_synthseg" \
@@ -592,9 +610,11 @@ else
 fi
 
 # Case-data staging is required before Gemini, including independent runs.
-run_stage "07_10_prepare_case_data" \
-  "$python_cmd" "$SCRIPT_DIR/10_prepare_case_data.py" \
-  "${selection_args[@]}"
+if [[ "$gemini_stage" != "select" ]]; then
+  run_stage "07_10_prepare_case_data" \
+    "$python_cmd" "$SCRIPT_DIR/10_prepare_case_data.py" \
+    "${selection_args[@]}"
+fi
 
 # ---------------------------------------------------------------------
 # STAGE 8: Gemini report generation, independently per subject
@@ -644,8 +664,9 @@ done
 log "============================================================"
 log "PIPELINE FINISHED SUCCESSFULLY"
 log "Subjects processed: ${selected_subjects[*]}"
-if [[ "$gemini_only" != true ]]; then
+if [[ "$gemini_only" != true && "$gemini_stage" != "select" ]]; then
   log "Tumour segmentation directory used downstream: $seg_dir"
 fi
 log "Gemini reports: $gemini_root/<subject>/generated/"
+log "Named selected report: $gemini_root/<subject>/generated/<subject>.md"
 log "============================================================"

@@ -128,38 +128,23 @@ The automated atlas overlap results (nearest-neighbour alignment to T1 reference
 
 ---
 
-## 9. Image, segmentation, and anatomical QC
-* **Validation and Grid QC:** The T1n reference grid, tumor mask, and automated SynthSeg anatomical segmentation share identical dimensions (240 × 240 × 155), voxel spacing (1.0 mm × 1.0 mm × 1.0 mm), and orientation matrix (`L`, `P`, `S`).
-* **Regional SynthSeg QC Scores:** Not available from the supplied data (null).
-* **Segmentation Mask Concordance:** ET (13.734 mL) and WT (16.602 mL) show strong spatial alignment with underlying T1c contrast enhancement and T2-FLAIR signal abnormalities. Small-volume NET (1.038 mL) and ED (1.83 mL) boundaries require manual inspection to ensure they are not artifacts of partial volume averaging.
-
----
-
-## 10. Limitations and data discrepancies
-1. **Demographics and Clinical History:** Patient age, sex, clinical presentation, and history are not provided.
-2. **Laterality Discrepancy:** A direct contradiction exists between the Stage 1 text (which describes a right frontoparietal lesion) and the automated atlas quantification (which maps >99% of tumor overlap to left hemisphere structures, specifically `ctx-lh-precentral` and `left cerebral white matter`). Immediate human review of image orientation markers is required.
-3. **Absence of Advanced Sequences:** Diffusion-weighted imaging (DWI/ADC), perfusion MRI (DSC/DCE), and MR spectroscopy were not provided; cellularity, vascularity, and metabolic profile cannot be quantitatively evaluated.
-4. **Model-Derived Data:** Quantitative volumes and anatomical overlap percentages are model-generated estimations and do not replace histopathological assessment.
-
----
-
-## 11. Summary
+## 9. Summary
 Intensely enhancing, well-demarcated frontoparietal intra-axial tumor displaying T2/FLAIR hyperintensity with minimal peritumoral edema and localized sulcal effacement. Quantitative tumor core volume is 14.772 mL, with near-complete contrast enhancement.
 
 ---
 
-## 12. Review checklist
-- [ ] **Laterality Verification:** Reconcile image orientation DICOM headers to determine whether the lesion is right-sided or left-sided (`ctx-lh-precentral`).
-- [ ] **Small Component Validation:** Visually verify the NET (1.038 mL) and ED (1.83 mL) segmentation masks against T2f/T1c boundaries.
-- [ ] **Anatomical / Functional Boundaries:** Precisely delineate involvement of the precentral gyrus (motor cortex) versus underlying subcortical white matter.
-- [ ] **Mass Effect Evaluation:** Assess regional sulcal effacement and proximity to the lateral ventricle body.
-- [ ] **Clinical and Histological Correlation:** Correlate imaging phenotype with neuropathological and molecular diagnostic findings.
-
----
-
-## 13. Any other
+## 10. Any other
 * **Differential Diagnoses (for radiologist consideration):**
   - High-grade glioma (e.g., pediatric-type diffuse high-grade glioma).
   - Circumscribed low-grade glioma with intense enhancement (e.g., ganglioglioma, pilocytic astrocytoma, or pleomorphic xanthoastrocytoma).
 * **Reference Report Comparison:** Not assessable; no radiologist reference report was supplied for this case.
 * **Clinical / Pathology / Molecular Correlation:** Histopathological examination with molecular profiling (such as IDH status, histone gene alterations, or BRAF alterations) is required for definitive diagnostic classification.
+
+---
+
+## 11. Review checklist
+- [ ] **Laterality Verification:** Reconcile image orientation DICOM headers to determine whether the lesion is right-sided or left-sided (`ctx-lh-precentral`).
+- [ ] **Small Component Validation:** Visually verify the NET (1.038 mL) and ED (1.83 mL) segmentation masks against T2f/T1c boundaries.
+- [ ] **Anatomical / Functional Boundaries:** Precisely delineate involvement of the precentral gyrus (motor cortex) versus underlying subcortical white matter.
+- [ ] **Mass Effect Evaluation:** Assess regional sulcal effacement and proximity to the lateral ventricle body.
+- [ ] **Clinical and Histological Correlation:** Correlate imaging phenotype with neuropathological and molecular diagnostic findings.
