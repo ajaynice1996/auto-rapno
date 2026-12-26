@@ -9,7 +9,9 @@ brain parcellation, anatomical overlap, and Gemini-assisted reporting.
 
 Run the numbered scripts in order for the same subject. This guide uses
 `BraTSPED_00005`; replace it throughout with your case ID. The case preparation
-script discovers IDs in the `BraTSPED_<digits>` format. `nnUNet/` is the only working directory to execute this projetct.
+script discovers IDs in the `BraTSPED_<digits>` format. Activate the
+environment in `nnUNet/`, then run the numbered pipeline from
+`nnUNet/nnunet_autorapno/`.
 
 - You need co-registered NIfTI MRI images, compatible trained tumor models.
 - Gemini requires an API key.
@@ -113,7 +115,7 @@ models/
 
 Both files are required for SynthSeg label interpretation and cortical/subcortical anatomical segmentation. Ensure they are available at the specified paths before execution.
 
-By default, [`05_run_synthseg.py`](nnUNet/brain_tumor_reporting/05_run_synthseg.py)
+By default, [`05_run_synthseg.py`](nnUNet/nnunet_autorapno/05_run_synthseg.py)
 should reads T1n from `imagesTs/` and enables robust segmentation and parcellation.
 
 If necessary, edit its `INPUT_DIR`, `SYNTHSEG_DIR`, `SYNTHSEG_PYTHON`, and
@@ -137,8 +139,8 @@ not require the `.env` file.
 
 ## 6. Run each pipeline script
 
-Run these commands from `nnUNet/` with the nnU-Net environment activated.
-Use the same subject ID throughout.
+Activate the nnU-Net environment in `nnUNet/`, then run these commands from
+`nnUNet/nnunet_autorapno/`. Use the same subject ID throughout.
 
 ### 6.1 Multimodel tumor prediction
 
@@ -174,12 +176,12 @@ python 03_compute_ensemble.py --subject BraTSPED_00005 --dry-run
 python 03_compute_ensemble.py --subject BraTSPED_00005
 ```
 
-**Input:** saved predictions from the previous two scripts. The default rule
-is `union`; `--rule majority` uses strict majority voting. ET defaults to
-`resencunet_l`, `et_resencunet_l_500`, and `primus_v2s` when enabled; NET, CC,
-and ED use all enabled multimodal models. Use repeatable `--et-model`,
-`--net-model`, `--cc-model`, and `--ed-model` to change class sources. Check
-dry-run warnings for missing predictions.
+**Input:** saved predictions from the previous two scripts. ET uses only
+`et_resencunet_l_500`. NET and ED use all enabled multimodal models with
+`union`. CC uses those same multimodal models with `majority`. `--rule`
+changes ET, NET, and ED together; `--cc-rule union` restores CC union. Use
+repeatable `--et-model`, `--net-model`, `--cc-model`, and `--ed-model` to
+change class sources. Check dry-run warnings for missing predictions.
 
 **Output:** `nnUNet_results/Dataset202_BraTS/class_ensembles/` contains
 `BraTSPED_00005.nii.gz`, per-class masks in `details/BraTSPED_00005/`,
@@ -189,7 +191,7 @@ does not accept `--device`.
 ### 6.4 Brain Parcellation
 
 ```bash
-python brain_tumor_reporting/05_run_synthseg.py --subject BraTSPED_00005
+python 05_run_synthseg.py --subject BraTSPED_00005
 ```
 
 **Input:** `imagesTr/BraTSPED_00005_0000.nii.gz` and SynthSeg weights.
@@ -201,7 +203,7 @@ skipped unless `--force` is supplied. Check the log and summary for failures.
 ### 6.5 Validate alignment
 
 ```bash
-python brain_tumor_reporting/05_validate_synthseg.py --subject BraTSPED_00005 \
+python 05_validate_synthseg.py --subject BraTSPED_00005 \
   --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
@@ -213,7 +215,7 @@ not proof of segmentation accuracy.
 ### 6.6 Compute tumor-anatomy overlap
 
 ```bash
-python brain_tumor_reporting/07_tumor_anatomical_overlap.py --subject BraTSPED_00005 \
+python 07_tumor_anatomical_overlap.py --subject BraTSPED_00005 \
   --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
@@ -226,7 +228,7 @@ in the parent directory. Spatial overlap does not establish invasion.
 ### 6.7 Create the combined visualization
 
 ```bash
-python brain_tumor_reporting/08_combined_tumor_anatomy_visualization.py \
+python 08_combined_tumor_anatomy_visualization.py \
   --subject BraTSPED_00005 --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
@@ -236,7 +238,7 @@ python brain_tumor_reporting/08_combined_tumor_anatomy_visualization.py \
 ### 6.8 Prepare images for Gemini
 
 ```bash
-python brain_tumor_reporting/09_prepare_mri_and_segmentation_inputs.py \
+python 09_prepare_mri_and_segmentation_inputs.py \
   --subject BraTSPED_00005 --seg-dir nnUNet_results/Dataset202_BraTS/class_ensembles
 ```
 
@@ -249,7 +251,7 @@ before sending them to Gemini.
 ### 6.9 Prepare structured case data
 
 ```bash
-python brain_tumor_reporting/10_prepare_case_data.py --subject BraTSPED_00005
+python 10_prepare_case_data.py --subject BraTSPED_00005
 ```
 
 **Input:** prepared images and overlap results; the combined visualization,
@@ -269,17 +271,17 @@ LLM call.
 
 ```bash
 # Check prepared inputs without an API call.
-python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --dry-run
+python 11_generate_gemini_report.py --subject BraTSPED_00005 --dry-run
 
 # Default auto mode: 10-image fast set first, then checker correction.
-python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage all
+python 11_generate_gemini_report.py --subject BraTSPED_00005 --stage all
 
 # Fast mode only: about 9-10 high-yield images.
-python brain_tumor_reporting/11_generate_gemini_report.py \
+python 11_generate_gemini_report.py \
   --subject BraTSPED_00005 --stage all --image-set fast
 
 # Full 35-37 image set.
-python brain_tumor_reporting/11_generate_gemini_report.py \
+python 11_generate_gemini_report.py \
   --subject BraTSPED_00005 --stage all --image-set full
 ```
 
@@ -292,8 +294,8 @@ manifest. Logs are in `reporting/gemini/logs/`.
 Use these commands to run the two stages separately:
 
 ```bash
-python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage images --image-set fast
-python brain_tumor_reporting/11_generate_gemini_report.py --subject BraTSPED_00005 --stage report
+python 11_generate_gemini_report.py --subject BraTSPED_00005 --stage images --image-set fast
+python 11_generate_gemini_report.py --subject BraTSPED_00005 --stage report
 ```
 
 The named `{subject}.md` report keeps the sections checked in
@@ -302,7 +304,7 @@ If the synthesized `{subject}_report.md` already exists and the named report
 is missing, rebuild it without calling Gemini:
 
 ```bash
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --subject BraTSPED_00005 --gemini-stage select
 ```
 
@@ -368,18 +370,19 @@ The ET-only model's binary output does not provide all four tumor classes.
 
 The reporting scripts support `--seg-dir`.
 
-These reporting files are in `nnUNet/brain_tumor_reporting/`. Prefer the
-documented `--input` and `--seg-dir` overrides when they meet your needs.
+The numbered pipeline scripts are in `nnUNet/nnunet_autorapno/`. Reporting
+outputs remain in `nnUNet/brain_tumor_reporting/`. Prefer the documented
+`--input` and `--seg-dir` overrides when they meet your needs.
 
 ## Autonomous reporting pipeline script
 
 From the repository root, use
-[`nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh`](nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh)
+[`nnUNet/nnunet_autorapno/run_reporting_pipeline.sh`](nnUNet/nnunet_autorapno/run_reporting_pipeline.sh)
 to run the configured prediction, SynthSeg, overlap, visualization, case
 preparation, and optional Gemini stages end to end.
 
 ```bash
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --subject BraTSPED_00005
 ```
 
@@ -390,31 +393,31 @@ Fast mode, full mode, report-only regeneration, and multi-subject runs:
 
 ```bash
 # Fast 10-image reporting
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --subjects BraTSPED_00028 BraTSPED_00029 BraTSPED_00032 BraTSPED_00039 \
   --gemini-image-set fast
 
 # Full image set
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --subject BraTSPED_00005 --gemini-image-set full
 
 # Inputs already prepared: report generation only
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --subject BraTSPED_00017 --gemini-only --gemini-force
 
 # Rebuild the named selected report from an existing synthesized report
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --subject BraTSPED_00017 --gemini-stage select
 
 # Dry run or skip Gemini
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --subjects BraTSPED_00003 BraTSPED_00005 BraTSPED_00010 \
   --gemini-dry-run
 
-./nnUNet/brain_tumor_reporting/run_reporting_pipeline.sh \
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
   --limit 5 --skip-gemini
 ```
 
 The same command list is in
-[`nnUNet/brain_tumor_reporting/COMMANDS.md`](nnUNet/brain_tumor_reporting/COMMANDS.md).
+[`nnUNet/nnunet_autorapno/COMMANDS.md`](nnUNet/nnunet_autorapno/COMMANDS.md).
 Run `-h` or `--help` for all selection and pipeline options.
