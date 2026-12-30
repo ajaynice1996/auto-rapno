@@ -33,6 +33,9 @@ Options:
   --gemini-force                Pass --force so Gemini regenerates existing reports
   --gemini-dry-run              Pass --dry-run to Gemini
   --skip-gemini                 Skip Gemini report generation
+  --short-only                  Write concise all-section {subject}_concise.md/.pdf
+                                from existing named reports; does not call Gemini
+  --concise-only                Same as --short-only
   -h, --help                    Show this help
 
 Pipeline order:
@@ -48,7 +51,8 @@ Pipeline order:
          {subject}_interpretation.md
          {subject}_report.md
          {subject}.md   (selected sections from 04_report_selection.md)
-  9) 14_render_report_figures.py    (full and compact 8-pt PNGs of the named report)
+  9) 19_write_concise_report.py     ({subject}_concise.md and {subject}_concise.pdf,
+                                    all sections, concise Findings)
 
 Examples:
   ./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
@@ -112,6 +116,7 @@ gemini_dry_run=false
 gemini_force=false
 gemini_only=false
 skip_gemini=false
+short_only=false
 
 # ---------------------------------------------------------------------
 # Parse arguments
@@ -201,6 +206,11 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
 
+    --short-only|--concise-only)
+      short_only=true
+      shift
+      ;;
+
     -h|--help)
       usage
       exit 0
@@ -234,6 +244,11 @@ fi
 
 if [[ "$gemini_only" == true && "$skip_gemini" == true ]]; then
   echo "ERROR: --gemini-only cannot be combined with --skip-gemini"
+  exit 1
+fi
+
+if [[ "$short_only" == true && "$skip_gemini" == true ]]; then
+  echo "ERROR: --short-only cannot be combined with --skip-gemini"
   exit 1
 fi
 
@@ -550,35 +565,54 @@ verify_gemini_outputs() {
   fi
 }
 
-verify_report_figure() {
+clean_generated_extras() {
   local subject_id="$1"
-  local figure_path="$gemini_root/$subject_id/generated/${subject_id}_report.png"
-  local shared_path="$NNUNET_ROOT/brain_tumor_reporting/reporting/report_figures/${subject_id}_report.png"
-  local compact_path="$gemini_root/$subject_id/generated/${subject_id}_report_compact.png"
-  local compact_shared="$NNUNET_ROOT/brain_tumor_reporting/reporting/report_figures/${subject_id}_report_compact.png"
+  local generated_dir="$gemini_root/$subject_id/generated"
+  local path
 
-  if [[ ! -s "$figure_path" ]]; then
-    echo "ERROR: Report figure missing or empty:"
-    echo "  $figure_path"
+  [[ -d "$generated_dir" ]] || return 0
+
+  shopt -s nullglob
+  for path in "$generated_dir"/*; do
+    case "$(basename "$path")" in
+      "${subject_id}_interpretation.md"|"${subject_id}_report.md"|"${subject_id}.md"|"${subject_id}_concise.md"|"${subject_id}_concise.pdf"|upload_ready)
+        ;;
+      *)
+        rm -rf "$path"
+        ;;
+    esac
+  done
+  shopt -u nullglob
+}
+
+verify_concise_report() {
+  local subject_id="$1"
+  local named_path="$gemini_root/$subject_id/generated/${subject_id}.md"
+  local md_path="$gemini_root/$subject_id/generated/${subject_id}_concise.md"
+  local pdf_path="$gemini_root/$subject_id/generated/${subject_id}_concise.pdf"
+  local shared_pdf="$NNUNET_ROOT/brain_tumor_reporting/reporting/report_figures/${subject_id}_concise.pdf"
+
+  if [[ ! -s "$named_path" ]]; then
+    echo "ERROR: Named report missing after concise-report generation:"
+    echo "  $named_path"
     exit 1
   fi
-  if [[ ! -s "$shared_path" ]]; then
-    echo "ERROR: Shared report figure missing or empty:"
-    echo "  $shared_path"
+  if [[ ! -s "$md_path" ]]; then
+    echo "ERROR: Concise report markdown missing or empty:"
+    echo "  $md_path"
     exit 1
   fi
-  if [[ ! -s "$compact_path" ]]; then
-    echo "ERROR: Compact report figure missing or empty:"
-    echo "  $compact_path"
+  if [[ ! -s "$pdf_path" ]]; then
+    echo "ERROR: Concise report PDF missing or empty:"
+    echo "  $pdf_path"
     exit 1
   fi
-  if [[ ! -s "$compact_shared" ]]; then
-    echo "ERROR: Shared compact report figure missing or empty:"
-    echo "  $compact_shared"
+  if [[ ! -s "$shared_pdf" ]]; then
+    echo "ERROR: Shared concise report PDF missing or empty:"
+    echo "  $shared_pdf"
     exit 1
   fi
-  log "Verified report figure: $figure_path"
-  log "Verified compact report figure: $compact_path"
+  log "Verified concise report PDF: $pdf_path"
 }
 
 # ---------------------------------------------------------------------
@@ -596,6 +630,34 @@ log "Gemini stage: $gemini_stage"
 log "Gemini image set: $gemini_image_set"
 log "Gemini force: $gemini_force"
 log "Gemini dry-run: $gemini_dry_run"
+log "Short findings only: $short_only"
+
+if [[ "$short_only" == true ]]; then
+  for s in "${selected_subjects[@]}"; do
+    named_report="$gemini_root/$s/generated/${s}.md"
+    if [[ ! -s "$named_report" ]]; then
+      echo "ERROR: Named report not found for short Findings:"
+      echo "  $named_report"
+      exit 1
+    fi
+  done
+
+  run_stage "09_19_write_concise_report" \
+    "$python_cmd" "$SCRIPT_DIR/19_write_concise_report.py" \
+    "${selection_args[@]}"
+
+  for s in "${selected_subjects[@]}"; do
+    verify_concise_report "$s"
+    clean_generated_extras "$s"
+  done
+
+  log "============================================================"
+  log "CONCISE REPORT FINISHED SUCCESSFULLY"
+  log "Subjects processed: ${selected_subjects[*]}"
+  log "Concise report: $gemini_root/<subject>/generated/<subject>_concise.pdf"
+  log "============================================================"
+  exit 0
+fi
 
 if [[ "$gemini_only" != true && "$gemini_stage" != "select" ]]; then
   log "Tumour segmentation directory: $seg_dir"
@@ -690,20 +752,21 @@ for s in "${selected_subjects[@]}"; do
 done
 
 # ---------------------------------------------------------------------
-# STAGE 9: Publication-style PNG of the named report
+# STAGE 9: Concise all-section report from the named report
 # ---------------------------------------------------------------------
 
 if [[ "$gemini_dry_run" == true ]]; then
-  log "Skipping report-figure rendering after Gemini dry-run."
+  log "Skipping concise-report generation after Gemini dry-run."
 elif [[ "$gemini_stage" == "images" ]]; then
-  log "Skipping report-figure rendering; --gemini-stage images does not write a named report."
+  log "Skipping concise-report generation; --gemini-stage images does not write a named report."
 else
-  run_stage "09_14_render_report_figures" \
-    "$python_cmd" "$SCRIPT_DIR/14_render_report_figures.py" \
+  run_stage "09_19_write_concise_report" \
+    "$python_cmd" "$SCRIPT_DIR/19_write_concise_report.py" \
     "${selection_args[@]}"
 
   for s in "${selected_subjects[@]}"; do
-    verify_report_figure "$s"
+    verify_concise_report "$s"
+    clean_generated_extras "$s"
   done
 fi
 
@@ -720,7 +783,6 @@ fi
 log "Gemini reports: $gemini_root/<subject>/generated/"
 log "Named selected report: $gemini_root/<subject>/generated/<subject>.md"
 if [[ "$gemini_dry_run" != true && "$gemini_stage" != "images" ]]; then
-  log "Report figures: $NNUNET_ROOT/brain_tumor_reporting/reporting/report_figures/<subject>_report.png"
-  log "Compact report figures: $NNUNET_ROOT/brain_tumor_reporting/reporting/report_figures/<subject>_report_compact.png"
+  log "Concise report PDF: $gemini_root/<subject>/generated/<subject>_concise.pdf"
 fi
 log "============================================================"

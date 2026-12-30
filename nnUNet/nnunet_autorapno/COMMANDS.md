@@ -95,13 +95,37 @@ needs to be rebuilt from the current section list, run:
 
 This does not call Gemini.
 
-## Evaluation outputs
+## Concise all-section report PDF
 
-After each report, the checker writes:
+The full named report `{subject}.md` stays unchanged. After that report exists,
+the pipeline writes a second report with the same 11 sections and a concise
+Findings paragraph, then renders it as a PDF:
 
 ```text
-generated/<subject>_report_qc.json
+generated/<subject>_interpretation.md
+generated/<subject>_report.md
+generated/<subject>.md
+generated/<subject>_concise.md
+generated/<subject>_concise.pdf
 ```
+
+This step does not call Gemini. It condenses the generated named report only.
+After the concise report is written, the pipeline removes other generated
+report extras such as short Findings, compact figures, QC JSON, and
+vocabulary comparison files. Staged `upload_ready` images are kept.
+
+To write the concise report for subjects that already have named reports:
+
+```bash
+./nnUNet/nnunet_autorapno/run_reporting_pipeline.sh \
+  --subjects BraTSPED_00002 BraTSPED_00005 BraTSPED_00065 \
+  --concise-only
+```
+
+`--short-only` does the same thing. Later subjects receive the `_concise`
+files automatically after the major report is generated.
+
+## Evaluation outputs
 
 Original radiologist reports, when present under `image_2_report/REPORTS/`,
 are used only as an evaluation key. They are not sent to Gemini unless a

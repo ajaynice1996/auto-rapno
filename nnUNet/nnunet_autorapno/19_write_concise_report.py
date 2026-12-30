@@ -1,0 +1,670 @@
+#!/usr/bin/env python3
+"""Write a concise all-section report and PDF from each named report.
+
+The full named report is left unchanged. This script condenses that report into
+a shorter version with the same sections, including a radiology-style Findings
+paragraph. It does not call Gemini and does not use the radiologist report.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+NNUNET_ROOT = SCRIPT_DIR.parent
+GEMINI_ROOT = NNUNET_ROOT / "brain_tumor_reporting" / "reporting" / "gemini"
+OUTPUT_ROOT = NNUNET_ROOT / "brain_tumor_reporting" / "reporting" / "report_figures"
+
+DPI = 150
+PAGE_WIDTH_IN = 8.5
+PAGE_HEIGHT_IN = 11.0
+MARGIN_IN = 0.6
+FONT_PT = 11
+LINE_GAP = 1.18
+FONT_REG = "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
+FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
+
+SECTIONS = [
+    (1, "Examination and available data"),
+    (2, "Findings"),
+    (3, "Impression"),
+    (4, "Type"),
+    (5, "Characterization"),
+    (6, "Grade"),
+    (7, "Tumor segmentation and quantitative measurements"),
+    (8, "Anatomical distribution / spatial overlap"),
+    (9, "Summary"),
+    (10, "Any other"),
+    (11, "Review checklist"),
+]
+VOLUME_KEYS = ("ET", "NET", "CC", "ED", "TC", "WT")
+
+
+def load_short_module():
+    spec = importlib.util.spec_from_file_location(
+        "short_findings", SCRIPT_DIR / "18_write_short_findings.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+SHORT = load_short_module()
+
+
+def load_case_summary(subject: str) -> dict:
+    path = GEMINI_ROOT / subject / "prepared" / "case_summary.json"
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text())
+
+
+def first_sentence(text: str, limit: int = 36) -> str:
+    cleaned = SHORT.clean_inline(text.replace("\n", " "))
+    if not cleaned:
+        return "Not stated in the named report."
+    parts = [part.strip() for part in re.split(r"(?<=\.)\s+", cleaned) if part.strip()]
+    sentence = parts[0] if parts else cleaned
+    return SHORT.clip_words(sentence, limit)
+
+
+def polish_opening(sentence: str) -> str:
+    sentence = re.sub(
+        r",?\s*as confirmed on original MRI images with burned-in orientation markers and spatial reference coordinates",
+        "",
+        sentence,
+        flags=re.I,
+    )
+    sentence = re.sub(r"\s+", " ", sentence).strip(" .")
+    sentence = re.sub(r",\s*midline$", "", sentence, flags=re.I)
+    if re.search(r"\b(leftward|rightward)\b", sentence, re.I):
+        sentence = re.sub(r",\s*midline\b", "", sentence, flags=re.I)
+    if re.match(r"^centered\b", sentence, re.I):
+        sentence = "A mass is " + sentence[0].lower() + sentence[1:]
+    elif re.match(r"^brainstem\b", sentence, re.I):
+        sentence = "A mass is centered in the " + sentence[0].lower() + sentence[1:]
+    if re.match(r"^(left-sided|right-sided)\b", sentence, re.I):
+        sentence = f"A {sentence[0].lower() + sentence[1:]}"
+    elif sentence and not re.match(r"^(a|an|the|there)\b", sentence, re.I):
+        article = "An" if sentence[0].lower() in "aeiou" else "A"
+        sentence = f"{article} {sentence[0].lower() + sentence[1:]}"
+    if sentence and re.search(r"\bmass\b", sentence, re.I) and not re.search(
+        r"\b(is|are|was|were)\b", sentence, re.I
+    ):
+        sentence = sentence.rstrip(".") + " is present"
+    if sentence:
+        sentence = sentence[0].upper() + sentence[1:]
+    return sentence
+
+
+def join_clauses(clauses: list[str]) -> str:
+    clauses = [clause.strip(" .") for clause in clauses if clause and clause.strip(" .")]
+    if not clauses:
+        return ""
+    if len(clauses) == 1:
+        text = clauses[0]
+    elif len(clauses) == 2:
+        text = f"{clauses[0]} and {clauses[1]}"
+    else:
+        text = ", ".join(clauses[:-1]) + f", and {clauses[-1]}"
+    return text[0].upper() + text[1:] + "."
+
+
+def enhancement_clause(phrase: str) -> str | None:
+    if not phrase or "not stated" in phrase:
+        return None
+    if phrase == "no contrast enhancement":
+        return "there is no contrast enhancement"
+    if phrase.endswith("enhancement"):
+        return f"there is {phrase}"
+    return phrase
+
+
+def cyst_clause(phrase: str) -> str | None:
+    mapping = {
+        "cystic or necrotic components present": "cystic or necrotic components are present",
+        "no cyst or necrosis": "no cyst or necrosis is identified",
+        "solid appearance": "the lesion is predominantly solid",
+    }
+    return mapping.get(phrase)
+
+
+def edema_clause(phrase: str) -> str | None:
+    mapping = {
+        "no significant edema": "there is no significant surrounding edema",
+        "minimal edema": "surrounding edema is minimal",
+        "surrounding edema present": "surrounding edema is present",
+    }
+    return mapping.get(phrase)
+
+
+def mass_clause(phrase: str) -> str | None:
+    mapping = {
+        "third-ventricle mass effect": "there is mass effect on the third ventricle",
+        "fourth-ventricle mass effect": "there is mass effect on the fourth ventricle",
+        "ventricular mass effect": "there is ventricular mass effect",
+        "mass effect present": "mass effect is present",
+    }
+    return mapping.get(phrase)
+
+
+def hydro_clause(phrase: str) -> str | None:
+    mapping = {
+        "hydrocephalus present": "hydrocephalus is present",
+        "no hydrocephalus": "there is no hydrocephalus",
+    }
+    return mapping.get(phrase)
+
+
+def hemorrhage_clause(phrase: str) -> str | None:
+    mapping = {
+        "hemorrhage present": "hemorrhage is present",
+        "no hemorrhage": "there is no hemorrhage",
+        "no macroscopic hemorrhage": "there is no macroscopic hemorrhage",
+    }
+    return mapping.get(phrase)
+
+
+def midline_clause(phrase: str | None) -> str | None:
+    mapping = {
+        "no midline shift": "there is no midline shift",
+        "midline shift present": "midline shift is present",
+    }
+    return mapping.get(phrase or "")
+
+
+def build_concise_findings(report_text: str, subject: str) -> str:
+    findings = SHORT.extract_md_section(report_text, 2)
+    impression = SHORT.extract_md_section(report_text, 3)
+    clinical = f"{findings}\n{impression}"
+    opening = polish_opening(
+        SHORT.first_location_sentence(findings, SHORT.case_side(subject))
+    ).rstrip(".")
+    signal = SHORT.signal_phrase(clinical)
+    sentences = [opening + "."]
+    appearance = []
+    if signal:
+        appearance.append(f"the lesion is {signal}")
+    enhancement = enhancement_clause(SHORT.enhancement_phrase(clinical))
+    if enhancement:
+        appearance.append(enhancement)
+    cyst = cyst_clause(SHORT.cyst_phrase(clinical))
+    if cyst:
+        appearance.append(cyst)
+    if appearance:
+        sentences.append(join_clauses(appearance))
+    effects = []
+    for clause in (
+        edema_clause(SHORT.edema_phrase(clinical)),
+        mass_clause(SHORT.mass_effect_phrase(clinical)),
+        hydro_clause(SHORT.hydrocephalus_phrase(clinical)),
+        hemorrhage_clause(SHORT.hemorrhage_phrase(clinical)),
+        midline_clause(SHORT.midline_phrase(clinical)),
+    ):
+        if clause:
+            effects.append(clause)
+    if effects:
+        sentences.append(join_clauses(effects))
+    return " ".join(sentences)
+
+
+def compact_examination(text: str) -> str:
+    cleaned = SHORT.clean_inline(text.replace("\n", " "))
+    if re.search(r"T1n|T1c|T2", cleaned, re.I):
+        return (
+            "T1-weighted native (T1n), post-contrast T1-weighted (T1c), "
+            "T2-weighted (T2w), and T2-FLAIR (T2f)."
+        )
+    return first_sentence(text, 24)
+
+
+def compact_impression(text: str) -> str:
+    items = []
+    for raw in text.splitlines():
+        stripped = SHORT.clean_inline(raw)
+        if re.match(r"^\d+\.\s+", stripped):
+            items.append(SHORT.clip_words(stripped, 28))
+        if len(items) == 2:
+            break
+    if items:
+        return "\n".join(items)
+    return first_sentence(text, 36)
+
+
+def compact_type(text: str) -> str:
+    cleaned = SHORT.clean_inline(text.replace("\n", " "))
+    sentence = SHORT.clip_words(cleaned, 40) if cleaned else "Not stated in the named report."
+    if "radiologic impression" not in sentence.lower():
+        sentence = (
+            sentence.rstrip(".")
+            + " (radiologic impression, not histopathologic diagnosis)."
+        )
+    return sentence
+
+
+def compact_characterization(report_text: str, findings: str) -> str:
+    source = SHORT.extract_md_section(report_text, 5)
+    bits = []
+    for raw in source.splitlines():
+        line = SHORT.clean_inline(raw.lstrip("-* ").strip())
+        line = re.sub(
+            r"^(Location|Circumscription|Solid/Cystic/Necrotic Appearance|"
+            r"Signal Characteristics|Edema and Mass Effect)\s*:\s*",
+            "",
+            line,
+            flags=re.I,
+        )
+        if line:
+            bits.append(line.rstrip("."))
+        if len(bits) == 2:
+            break
+    if bits:
+        return SHORT.clip_words(". ".join(bits) + ".", 40)
+    return SHORT.clip_words(findings, 40)
+
+
+def compact_grade(text: str) -> str:
+    cleaned = SHORT.clean_inline(text.replace("\n", " ").replace('"', " "))
+    parts = [part.strip() for part in re.split(r"(?<=\.)\s+", cleaned) if part.strip()]
+    preferred = []
+    fallback = []
+    for sentence in parts:
+        lowered = sentence.lower()
+        if "radiological impression is suggestive" in lowered or "cannot be reliably estimated" in lowered or "cannot be estimated" in lowered:
+            preferred.append(sentence)
+        elif any(key in lowered for key in ("higher-grade", "lower-grade", "high-grade")):
+            fallback.append(sentence)
+    chosen = (preferred or fallback or parts or [
+        "Radiological grade cannot be reliably estimated from the available imaging data."
+    ])[0]
+    chosen = SHORT.clip_words(chosen, 45)
+    if "who" not in chosen.lower():
+        chosen = chosen.rstrip(".") + ". WHO grade withheld."
+    return chosen
+
+
+def parse_volumes_from_report(report_text: str) -> dict[str, float]:
+    volumes = {}
+    section = SHORT.extract_md_section(report_text, 7)
+    header = []
+    ml_index = None
+    for raw in section.splitlines():
+        if not raw.strip().startswith("|"):
+            continue
+        cells = [SHORT.clean_inline(cell) for cell in raw.strip().strip("|").split("|")]
+        if not cells:
+            continue
+        if not header:
+            header = cells
+            for index, cell in enumerate(cells):
+                if re.search(r"volume\s*\(?\s*ml", cell, re.I):
+                    ml_index = index
+            continue
+        if re.match(r"^:?-{3,}", cells[0].replace(" ", "")):
+            continue
+        key_match = re.search(r"\b(ET|NET|CC|ED|TC|WT)\b", cells[0])
+        if not key_match:
+            continue
+        if ml_index is not None and ml_index < len(cells):
+            number = re.search(r"\d+(?:\.\d+)?", cells[ml_index].replace(",", ""))
+            if number:
+                volumes[key_match.group(1)] = float(number.group(0))
+                continue
+        numbers = [
+            float(match.group(0))
+            for cell in cells[1:]
+            for match in [re.search(r"\d+(?:\.\d+)?", cell.replace(",", ""))]
+            if match
+        ]
+        if numbers:
+            volumes[key_match.group(1)] = numbers[0] if len(numbers) == 1 else numbers[-2] if len(numbers) >= 2 else numbers[0]
+    return volumes
+
+
+def parse_volumes(report_text: str, subject: str) -> dict[str, float]:
+    summary = load_case_summary(subject).get("tumor_component_summary") or {}
+    volumes = {}
+    for key in VOLUME_KEYS:
+        if key in summary and summary[key].get("volume_ml") is not None:
+            volumes[key] = float(summary[key]["volume_ml"])
+    if len(volumes) == len(VOLUME_KEYS):
+        return volumes
+    return parse_volumes_from_report(report_text)
+
+
+def compact_volumes(report_text: str, subject: str) -> str:
+    volumes = parse_volumes(report_text, subject)
+    if len(volumes) != len(VOLUME_KEYS):
+        return "Component volumes were not available from the named report."
+    lines = [
+        "| Component | Volume (mL) |",
+        "| :--- | ---: |",
+    ]
+    for key in VOLUME_KEYS:
+        lines.append(f"| {key} | {volumes[key]:.3f} |")
+    lines.append("")
+    lines.append("Volumes are model-derived. TC and WT are composite totals.")
+    return "\n".join(lines)
+
+
+def anatomy_from_summary(subject: str) -> list[str]:
+    overlaps = (load_case_summary(subject).get("top_anatomical_overlaps_from_csv") or {}).get("WT") or []
+    rows = []
+    for item in overlaps[:3]:
+        name = item.get("anatomy_label_name")
+        volume = item.get("overlap_volume_ml")
+        percent = item.get("percent_tumor_in_anatomy")
+        if not name or volume is None:
+            continue
+        if percent is None:
+            rows.append(f"- {name}: {float(volume):.3f} mL overlap.")
+        else:
+            rows.append(
+                f"- {name}: {float(volume):.3f} mL overlap ({float(percent):.1f}% of WT)."
+            )
+    return rows
+
+
+def anatomy_from_report(text: str) -> list[str]:
+    rows = []
+    in_wt = False
+    saw_wt_header = False
+    for raw in text.splitlines():
+        line = SHORT.clean_inline(raw.lstrip("-*0123456789. ").strip())
+        if re.search(r"Whole Tumor|\bWT\b", line, re.I) and not re.search(
+            r"\d+(?:\.\d+)?\s*mL", line
+        ):
+            in_wt = True
+            saw_wt_header = True
+            continue
+        if in_wt and re.search(
+            r"Enhancing Tumor|\bET\b|Non-Enhancing|\bNET\b|Peritumoral Edema|\bED\b",
+            line,
+            re.I,
+        ):
+            break
+        if saw_wt_header and not in_wt:
+            continue
+        match = re.search(
+            r"^([^:]+):\s*(?:Whole tumor \(WT\) overlap is |WT overlap is )?"
+            r"([0-9.]+)\s*mL",
+            line,
+            re.I,
+        )
+        if not match:
+            match = re.search(
+                r"^([^:]+):\s*.*?([0-9.]+)\s*mL",
+                line,
+                re.I,
+            )
+        if not match:
+            continue
+        region = re.sub(r"\s*\([^)]*\)\s*", " ", match.group(1)).strip()
+        if re.search(r"Whole Tumor|Enhancing Tumor|Non-Enhancing|Tumor Core", region, re.I):
+            continue
+        volume = match.group(2)
+        percent = re.search(
+            r"([0-9.]+)% of (?:tumor|WT|total tumor)",
+            line,
+            re.I,
+        )
+        if percent:
+            rows.append(f"- {region}: {volume} mL overlap ({percent.group(1)}% of WT).")
+        else:
+            rows.append(f"- {region}: {volume} mL overlap.")
+        if len(rows) == 3:
+            break
+    return rows
+
+
+def compact_anatomy(text: str, subject: str) -> str:
+    rows = anatomy_from_summary(subject) or anatomy_from_report(text)
+    if not rows:
+        return first_sentence(text, 36)
+    rows.append("Overlap is spatial correspondence, not proof of invasion.")
+    return "\n".join(rows)
+
+
+def compact_any_other(text: str) -> str:
+    raw_lines = [SHORT.clean_inline(raw.lstrip("-* ").strip()) for raw in text.splitlines()]
+    lines = []
+    for index, line in enumerate(raw_lines):
+        if not line:
+            continue
+        if not re.search(r"differential|correlation|molecular", line, re.I):
+            continue
+        if line.endswith(":"):
+            follow = next((item for item in raw_lines[index + 1 :] if item), "")
+            if follow:
+                line = f"{line.rstrip(':')}: {follow}"
+        lines.append("- " + SHORT.clip_words(line, 32))
+        if len(lines) == 2:
+            break
+    return "\n".join(lines) if lines else first_sentence(text, 28)
+
+
+def compact_checklist(text: str) -> str:
+    items = []
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("- ["):
+            body = re.sub(r"^- \[[ xX]\]\s*", "", stripped)
+            items.append("- [ ] " + SHORT.clip_words(SHORT.clean_inline(body), 28))
+        if len(items) == 4:
+            break
+    return "\n".join(items) if items else "- [ ] Confirm the concise Findings against the full named report."
+
+
+def build_concise_report(subject: str, report_text: str) -> str:
+    findings = build_concise_findings(report_text, subject)
+    sections = {
+        1: compact_examination(SHORT.extract_md_section(report_text, 1)),
+        2: findings,
+        3: compact_impression(SHORT.extract_md_section(report_text, 3)),
+        4: compact_type(SHORT.extract_md_section(report_text, 4)),
+        5: compact_characterization(report_text, findings),
+        6: compact_grade(SHORT.extract_md_section(report_text, 6)),
+        7: compact_volumes(report_text, subject),
+        8: compact_anatomy(SHORT.extract_md_section(report_text, 8), subject),
+        9: first_sentence(SHORT.extract_md_section(report_text, 9), 40),
+        10: compact_any_other(SHORT.extract_md_section(report_text, 10)),
+        11: compact_checklist(SHORT.extract_md_section(report_text, 11)),
+    }
+    lines = [
+        "# Brain MRI Report — Concise Research Draft",
+        f"**Subject/Case ID:** {subject}",
+        "**Status:** Automated research draft; requires qualified radiologist review.",
+        f"**Source:** Condensed from {subject}.md. The full named report is unchanged.",
+        "",
+    ]
+    for number, title in SECTIONS:
+        lines.append(f"## {number}. {title}")
+        lines.append(sections[number])
+        lines.append("")
+    text = "\n".join(lines).rstrip() + "\n"
+    if not findings.strip() or findings.strip().startswith("#"):
+        raise RuntimeError(f"{subject} concise Findings are empty or still headed")
+    for number, title in SECTIONS:
+        if f"## {number}. {title}" not in text:
+            raise RuntimeError(f"{subject} concise report missing section {number}")
+    return text
+
+
+def wrap_text(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
+    if not text:
+        return [""]
+    words = text.split()
+    lines = []
+    current = ""
+    for word in words:
+        trial = word if not current else f"{current} {word}"
+        if font.getlength(trial) <= max_width:
+            current = trial
+        else:
+            if current:
+                lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    return lines or [""]
+
+
+def render_concise_pdf(report_text: str, output_path: Path) -> Path:
+    font_px = max(1, int(round(FONT_PT * DPI / 72.0)))
+    font = ImageFont.truetype(FONT_REG, font_px)
+    bold = ImageFont.truetype(FONT_BOLD, font_px)
+    line_h = int(round(font_px * LINE_GAP))
+    page_w = int(round(PAGE_WIDTH_IN * DPI))
+    page_h = int(round(PAGE_HEIGHT_IN * DPI))
+    margin = int(round(MARGIN_IN * DPI))
+    text_w = page_w - 2 * margin
+
+    draw_lines = []
+    for raw in report_text.splitlines():
+        line = raw.rstrip()
+        if not line:
+            draw_lines.append(("spacer", "", font))
+            continue
+        if line.startswith("# "):
+            draw_lines.append(("title", SHORT.clean_inline(line[2:]), bold))
+            continue
+        if line.startswith("## "):
+            draw_lines.append(("heading", SHORT.clean_inline(line[3:]), bold))
+            continue
+        if line.startswith("|"):
+            if re.search(r"-{3,}", line):
+                continue
+            cells = [SHORT.clean_inline(cell) for cell in line.strip("|").split("|")]
+            draw_lines.append(("body", f"{cells[0]:<12}  {cells[-1]}", font))
+            continue
+        use_font = bold if line.startswith("**") else font
+        prefix = ""
+        text = SHORT.clean_inline(line)
+        if line.lstrip().startswith("- "):
+            prefix = "• "
+            text = SHORT.clean_inline(line.lstrip()[2:])
+        for wrapped in wrap_text(prefix + text, use_font, text_w):
+            draw_lines.append(("body", wrapped, use_font))
+
+    pages = []
+    image = Image.new("RGB", (page_w, page_h), "white")
+    draw = ImageDraw.Draw(image)
+    y = margin
+
+    def new_page():
+        nonlocal image, draw, y
+        pages.append(image)
+        image = Image.new("RGB", (page_w, page_h), "white")
+        draw = ImageDraw.Draw(image)
+        y = margin
+
+    for index, (kind, text, use_font) in enumerate(draw_lines):
+        needed = int(line_h * 0.28) if kind == "spacer" else line_h
+        if kind in {"title", "heading"}:
+            needed += int(line_h * 0.12)
+            follow = 0
+            for next_kind, _, _ in draw_lines[index + 1 :]:
+                if next_kind == "spacer":
+                    continue
+                follow += 1
+                if follow == 2:
+                    break
+            needed += follow * line_h
+        if y + needed > page_h - margin:
+            new_page()
+        if kind == "spacer":
+            y += int(line_h * 0.28)
+            continue
+        if kind in {"title", "heading"}:
+            y += int(line_h * 0.08)
+        draw.text((margin, y), text, font=use_font, fill=(20, 20, 20))
+        y += line_h
+    pages.append(image)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    pages[0].save(
+        output_path,
+        "PDF",
+        resolution=DPI,
+        save_all=True,
+        append_images=pages[1:],
+    )
+    return output_path
+
+
+def discover_named_reports() -> list[str]:
+    subjects = []
+    if not GEMINI_ROOT.is_dir():
+        return subjects
+    for case_dir in sorted(GEMINI_ROOT.iterdir()):
+        report_path = case_dir / "generated" / f"{case_dir.name}.md"
+        if report_path.is_file():
+            subjects.append(case_dir.name)
+    return subjects
+
+
+def write_subject(subject: str) -> dict:
+    report_path = GEMINI_ROOT / subject / "generated" / f"{subject}.md"
+    if not report_path.is_file():
+        raise FileNotFoundError(f"Named report not found: {report_path}")
+    original = report_path.read_text()
+    concise = build_concise_report(subject, original)
+    if report_path.read_text() != original:
+        raise RuntimeError(f"{subject} named report was modified")
+    md_path = report_path.with_name(f"{subject}_concise.md")
+    pdf_path = report_path.with_name(f"{subject}_concise.pdf")
+    shared_pdf = OUTPUT_ROOT / f"{subject}_concise.pdf"
+    md_path.write_text(concise)
+    render_concise_pdf(concise, pdf_path)
+    shared_pdf.parent.mkdir(parents=True, exist_ok=True)
+    shared_pdf.write_bytes(pdf_path.read_bytes())
+    findings = SHORT.extract_md_section(concise, 2)
+    return {
+        "subject": subject,
+        "md": str(md_path),
+        "pdf": str(pdf_path),
+        "findings_words": SHORT.word_count(findings),
+        "findings": findings,
+    }
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Write concise all-section reports and PDFs from named reports."
+    )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--subject", help="Write one subject.")
+    group.add_argument("--subjects", nargs="+", help="Write selected subjects.")
+    group.add_argument(
+        "--all",
+        action="store_true",
+        help="Write every subject that already has a named report.",
+    )
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    if args.subject:
+        subjects = [args.subject]
+    elif args.subjects:
+        subjects = args.subjects
+    else:
+        subjects = discover_named_reports()
+    if not subjects:
+        raise SystemExit("No named reports found.")
+    for subject in subjects:
+        result = write_subject(subject)
+        print(f"{result['subject']}: {result['findings_words']} Findings words")
+        print(result["findings"])
+        print(result["pdf"])
+
+
+if __name__ == "__main__":
+    main()

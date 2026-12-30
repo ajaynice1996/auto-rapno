@@ -23,10 +23,10 @@ ALL_CLASS_MODELS = {
     "ResEncL": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_2/validation",
     "PrimusV2S": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV2S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation",
     "PrimusV3S": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation",
-    "MedNeXt_k3_raw": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw",
-    "MedNeXt_k3_pp": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed",
-    "MedNeXt_k5_raw": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw",
-    "MedNeXt_k5_pp": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed",
+    "MedNeXt_k3_raw": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw",
+    "MedNeXt_k3_pp": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed",
+    "MedNeXt_k5_raw": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw",
+    "MedNeXt_k5_pp": NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed",
 }
 ET_ONLY_MODELS = {
     "ET500_ResEncL": NNUNET_ROOT / "nnUNet_results_ET/Dataset202_BraTS/nnUNetTrainer_500epochs__nnUNetResEncUNetLPlans__3d_fullres/fold_2/validation",

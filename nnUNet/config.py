@@ -16,15 +16,15 @@ OUTPUT_FOLDER_NAME = "predictions"
 # nnU-Net v2 results are stored inside this repository.
 NNUNET_RESULTS_ROOT = REPO_ROOT / "nnUNet_results" / DATASET_NAME
 
-# MedNeXt is a sibling repository:
-# ~/Documents/auto-rapno/nnUNet
-# ~/Documents/auto-rapno/mednext
-MEDNEXT_ROOT = (REPO_ROOT.parent / "mednext").resolve()
-# Use the Python environment belonging to the MedNeXt repository, not nnUNet/.venv.
+# MedNeXt lives inside the nnUNet folder.
+MEDNEXT_ROOT = (REPO_ROOT / "mednext").resolve()
+# Use the Python environment belonging to MedNeXt, not nnUNet/.venv.
 MEDNEXT_PYTHON = MEDNEXT_ROOT / ".venv" / "bin" / "python"
 MEDNEXT_RESULTS_ROOT = MEDNEXT_ROOT / "nnUNet_results"
 MEDNEXT_TASK_NAME = "Task202_BraTS"
 MEDNEXT_CONFIGURATION = "3d_fullres"
+# Trained MedNeXt folders and predictions live with the other Dataset202_BraTS models.
+MEDNEXT_LOCAL_RESULTS = REPO_ROOT / "nnUNet_results" / DATASET_NAME
 
 # Ground-truth segmentation directory
 GROUND_TRUTH_FOLDER = (
@@ -32,35 +32,30 @@ GROUND_TRUTH_FOLDER = (
 )
 
 MODELS = [
-    # {
-    #     "key": "mednext_kernel3",
-    #     "display_name": "MedNeXt S - kernel 3",
-    #     "framework": "mednext",
-    #     "model_dir": MEDNEXT_RESULTS_ROOT / "nnUNet" / MEDNEXT_CONFIGURATION /
-    #                  MEDNEXT_TASK_NAME /
-    #                  "nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1",
-    #     "trainer": "nnUNetTrainerV2_MedNeXt_S_kernel3",
-    #     "plans": "nnUNetPlansv2.1_trgSp_1x1x1",
-    #     "task": MEDNEXT_TASK_NAME,
-    #     "folds": (2,),
-    #     # Legacy MedNeXt expects the checkpoint basename without ".model".
-    #     "checkpoint": "model_best",
-    #     "enabled": True,
-    # },
-    # {
-    #     "key": "mednext_kernel5",
-    #     "display_name": "MedNeXt S - kernel 5",
-    #     "framework": "mednext",
-    #     "model_dir": MEDNEXT_RESULTS_ROOT / "nnUNet" / MEDNEXT_CONFIGURATION /
-    #                  MEDNEXT_TASK_NAME /
-    #                  "nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1",
-    #     "trainer": "nnUNetTrainerV2_MedNeXt_S_kernel5",
-    #     "plans": "nnUNetPlansv2.1_trgSp_1x1x1",
-    #     "task": MEDNEXT_TASK_NAME,
-    #     "folds": (2,),
-    #     "checkpoint": "model_best",
-    #     "enabled": True,
-    # },
+    {
+        "key": "mednext_kernel3",
+        "display_name": "MedNeXt S - kernel 3",
+        "framework": "mednext",
+        "model_dir": MEDNEXT_LOCAL_RESULTS / "nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1",
+        "trainer": "nnUNetTrainerV2_MedNeXt_S_kernel3",
+        "plans": "nnUNetPlansv2.1_trgSp_1x1x1",
+        "task": MEDNEXT_TASK_NAME,
+        "folds": (2,),
+        "checkpoint": "model_best",
+        "enabled": True,
+    },
+    {
+        "key": "mednext_kernel5",
+        "display_name": "MedNeXt S - kernel 5",
+        "framework": "mednext",
+        "model_dir": MEDNEXT_LOCAL_RESULTS / "nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1",
+        "trainer": "nnUNetTrainerV2_MedNeXt_S_kernel5",
+        "plans": "nnUNetPlansv2.1_trgSp_1x1x1",
+        "task": MEDNEXT_TASK_NAME,
+        "folds": (2,),
+        "checkpoint": "model_best",
+        "enabled": True,
+    },
     {
         "key": "nnunet_baseline",
         "display_name": "nnU-Net baseline",

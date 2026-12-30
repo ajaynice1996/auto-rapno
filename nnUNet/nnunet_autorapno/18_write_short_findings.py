@@ -1,0 +1,573 @@
+#!/usr/bin/env python3
+"""Write a radiology-style short Findings paragraph and PDF from each named report.
+
+The short report is condensed from the generated named report. It does not call
+Gemini and does not use the radiologist reference report.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+NNUNET_ROOT = SCRIPT_DIR.parent
+GEMINI_ROOT = NNUNET_ROOT / "brain_tumor_reporting" / "reporting" / "gemini"
+OUTPUT_ROOT = NNUNET_ROOT / "brain_tumor_reporting" / "reporting" / "report_figures"
+
+MAX_WORDS = 50
+DPI = 300
+FONT_PT = 11
+PAGE_WIDTH_IN = 7.2
+MARGIN_IN = 0.7
+LINE_GAP = 1.35
+FONT_REG = "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
+
+NEGATION = re.compile(
+    r"\b(no|not|without|absent|absence|none|negative|neither|nor)\b",
+    re.I,
+)
+UNCERTAIN = re.compile(
+    r"cannot be excluded|can't be excluded|not assessable|not available|"
+    r"cannot be fully assessed|limiting .{0,40}evaluation|not supplied",
+    re.I,
+)
+LABEL_PREFIX = re.compile(
+    r"^(Lesion Location(?:,| and) (?:Laterality|Extent)(?:, and Morphology)?|"
+    r"Location and Laterality|Location and Extent|Site and Laterality|"
+    r"Anatomical Location and Laterality|Epicenter|Location|"
+    r"Peritumoral Edema|Surrounding Edema(?: / FLAIR Abnormality)?|"
+    r"Edema(?: and Mass Effect)?|Hemorrhage(?: Assessment)?|"
+    r"Midline Shift(?: and Hydrocephalus)?|Hydrocephalus|"
+    r"Solid, Cystic, or Necrotic Appearance|Cystic / Necrotic Components|"
+    r"Cystic/Necrotic|Enhancement Pattern|T1c Enhancement|"
+    r"Mass Effect(?: and Ventricular(?: Hydrodynamics| System| Effects)?)?)"
+    r"\s*:\s*",
+    re.I,
+)
+
+
+def clean_inline(text: str) -> str:
+    text = text.replace("**", "").replace("__", "").replace("`", "")
+    text = re.sub(r"\$\\+text\{([^}]+)\}\$", r"\1", text)
+    text = re.sub(r"\\+text\{([^}]+)\}", r"\1", text)
+    text = re.sub(r"\$([^$]+)\$", r"\1", text)
+    text = text.replace("\\(", "").replace("\\)", "").replace("$", "")
+    text = text.replace("---", "").replace("*", "")
+    text = re.sub(r"^#+\s*", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def extract_md_section(report_text: str, heading_number: int) -> str:
+    pattern = re.compile(rf"^##\s*{heading_number}\.\s*.*$", re.M)
+    match = pattern.search(report_text)
+    if not match:
+        return ""
+    start = match.end()
+    nxt = re.search(r"^##\s+\d+\.", report_text[start:], re.M)
+    end = start + nxt.start() if nxt else len(report_text)
+    return report_text[start:end].strip()
+
+
+def strip_labels(text: str) -> str:
+    lines = []
+    for raw in text.splitlines():
+        line = clean_inline(raw.lstrip("-* ").strip())
+        line = LABEL_PREFIX.sub("", line).strip()
+        if line:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def sentences(text: str) -> list[str]:
+    cleaned = clean_inline(strip_labels(re.sub(r"^#+\s*.*$", " ", text, flags=re.M)))
+    return [part.strip() for part in re.split(r"(?<=[\.\;])\s+", cleaned) if part.strip()]
+
+
+def word_count(text: str) -> int:
+    return len(text.split())
+
+
+def clip_words(text: str, limit: int) -> str:
+    words = text.split()
+    if len(words) <= limit:
+        return text
+    clipped = " ".join(words[:limit]).rstrip(" ,;:")
+    if not clipped.endswith("."):
+        clipped += "."
+    return clipped
+
+
+def content_lines(findings: str) -> list[str]:
+    lines = []
+    for raw in findings.splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        line = clean_inline(stripped.lstrip("-* ").strip())
+        line = LABEL_PREFIX.sub("", line).strip(" :")
+        if not line or line.endswith(":"):
+            continue
+        if line.lower().startswith("note on laterality"):
+            continue
+        lines.append(line)
+    return lines
+
+
+def first_location_sentence(findings: str, side: str | None = None) -> str:
+    for line in content_lines(findings):
+        sentence = sentences(line)[0] if sentences(line) else line
+        sentence = re.sub(r"\([^)]*\)", "", sentence)
+        sentence = re.sub(r"\s+", " ", sentence).strip(" .")
+        if sentence:
+            sentence = sentence.replace(" ,", ",")
+            if side and not re.search(r"\b(left|right|midline)\b", sentence, re.I):
+                if side == "midline":
+                    sentence = sentence.rstrip(".") + ", midline"
+                else:
+                    rest = re.sub(r"^(a|an|the)\s+", "", sentence, flags=re.I)
+                    sentence = f"{side.capitalize()}-sided {rest[0].lower() + rest[1:]}"
+            return sentence
+    return "Intra-axial mass"
+
+
+def sentence_polarity(sentence: str, pattern: re.Pattern) -> str | None:
+    sentence = LABEL_PREFIX.sub("", sentence).strip()
+    if not pattern.search(sentence):
+        return None
+    if UNCERTAIN.search(sentence) and not re.search(
+        r"\b(present|identified|noted|seen)\b", sentence, re.I
+    ):
+        return "uncertain"
+    if re.search(
+        r"\b(no|without|absent|absence|excluding|excluded)\b",
+        sentence,
+        re.I,
+    ) or re.search(r"\b0(?:\.0+)?\s*mL\b", sentence, re.I):
+        # A denial in the same sentence outweighs the feature keyword.
+        if not re.search(r"\b(but|however|although)\b", sentence, re.I):
+            return "absent"
+    matched = False
+    positive = False
+    negative = False
+    for match in pattern.finditer(sentence):
+        matched = True
+        prefix = sentence[max(0, match.start() - 90) : match.start()]
+        suffix = sentence[match.end() : match.end() + 28]
+        if NEGATION.search(prefix) or re.search(r"\b(absent|absence)\b", suffix, re.I):
+            negative = True
+        else:
+            positive = True
+    if not matched:
+        return None
+    if positive:
+        return "present"
+    if negative:
+        return "absent"
+    return "uncertain"
+
+
+def feature_state(text: str, pattern: re.Pattern) -> str:
+    present = False
+    absent = False
+    for sentence in sentences(text):
+        polarity = sentence_polarity(sentence, pattern)
+        if polarity == "present":
+            present = True
+        elif polarity == "absent":
+            absent = True
+    if present:
+        return "present"
+    if absent:
+        return "absent"
+    return "not_mentioned"
+
+
+def enhancement_phrase(text: str) -> str:
+    positive = False
+    negative = False
+    minimal = False
+    pattern_bits = []
+    for sentence in sentences(text):
+        if not re.search(r"enhanc", sentence, re.I):
+            continue
+        if re.search(
+            r"vascular enhancement|dural venous|leptomeningeal|enhancing tumor volume|\bET\b volume",
+            sentence,
+            re.I,
+        ):
+            continue
+        positive_enhancement = bool(
+            re.search(
+                r"contrast enhancement|rim-enhancing|ring-enhancing|nodular enhancement|"
+                r"focal .{0,20}enhancement|intense .{0,20}enhanc|heterogeneous .{0,20}enhanc|"
+                r"enhancement is|enhancement present|enhancing mass",
+                sentence,
+                re.I,
+            )
+        )
+        negated = bool(
+            re.search(r"\b(no|without|absent)\b.{0,80}enhanc", sentence, re.I)
+            or (
+                re.search(r"non-enhancing", sentence, re.I)
+                and not positive_enhancement
+            )
+        )
+        if negated and not re.search(
+            r"\b(but|however|although)\b.{0,40}enhanc", sentence, re.I
+        ):
+            negative = True
+            continue
+        if re.search(r"predominantly non-enhancing|minimal to absent enhancement|minute, faint", sentence, re.I):
+            minimal = True
+        if not positive_enhancement and not re.search(r"subtle|focal|nodular|rim|ring|intense", sentence, re.I):
+            continue
+        positive = True
+        lowered = sentence.lower()
+        if re.search(r"rim-enhancing|ring-enhancing|rim-like|peripheral rim|thick.{0,12}rim", lowered):
+            pattern_bits.append("rim")
+        elif re.search(r"nodular", lowered):
+            pattern_bits.append("nodular")
+        elif re.search(r"subtle|focal", lowered):
+            pattern_bits.append("focal")
+        elif re.search(r"intense|near-complete|heterogeneous", lowered):
+            pattern_bits.append("heterogeneous")
+    if positive and (not minimal or pattern_bits):
+        if "rim" in pattern_bits:
+            return "rim enhancement"
+        if "nodular" in pattern_bits:
+            return "nodular enhancement"
+        if "focal" in pattern_bits:
+            return "focal enhancement"
+        if "heterogeneous" in pattern_bits:
+            return "heterogeneous enhancement"
+        return "contrast enhancement present"
+    if minimal:
+        return "minimal enhancement"
+    if negative or re.search(r"non-enhancing", text, re.I):
+        return "no contrast enhancement"
+    return "enhancement not stated"
+
+
+def cyst_phrase(text: str) -> str:
+    if re.search(r"rather than .{0,40}(cyst|necro)", text, re.I):
+        return "no cyst or necrosis"
+    pattern = re.compile(r"\bcystic\b|\bcysts?\b|\bnecro|\bmicrocyst|\bcavitation\b", re.I)
+    state = feature_state(text, pattern)
+    if state == "present":
+        return "cystic or necrotic components present"
+    if state == "absent":
+        return "no cyst or necrosis"
+    if re.search(r"\bsolid\b", text, re.I):
+        return "solid appearance"
+    return "cyst or necrosis not stated"
+
+
+def edema_phrase(text: str) -> str:
+    pattern = re.compile(r"edema|oedema|vasogenic", re.I)
+    state = feature_state(text, pattern)
+    if re.search(r"rather than a distinct zone of surrounding vasogenic edema|edema.{0,30}0\.0+\s*mL|ED\) as 0\.0", text, re.I):
+        return "no significant edema"
+    if state == "absent":
+        return "no significant edema"
+    if state == "present":
+        if re.search(r"negligible|minimal|trace", text, re.I) and re.search(
+            r"edema|oedema", text, re.I
+        ):
+            return "minimal edema"
+        return "surrounding edema present"
+    return "edema not stated"
+
+
+def mass_effect_phrase(text: str) -> str:
+    if not re.search(
+        r"mass effect|compress|effac|obliterat|ventriculomegal|obstruction of the",
+        text,
+        re.I,
+    ):
+        return "mass effect not stated"
+    lowered = text.lower()
+    if "fourth ventricle" in lowered:
+        return "fourth-ventricle mass effect"
+    if "third ventricle" in lowered:
+        return "third-ventricle mass effect"
+    if re.search(r"lateral ventricle|occipital horn|temporal horn", lowered):
+        return "ventricular mass effect"
+    return "mass effect present"
+
+
+def hydrocephalus_phrase(text: str) -> str:
+    state = feature_state(text, re.compile(r"hydrocephal|ventriculomegal", re.I))
+    if state == "present":
+        return "hydrocephalus present"
+    if state == "absent":
+        return "no hydrocephalus"
+    return "hydrocephalus not stated"
+
+
+def hemorrhage_phrase(text: str) -> str:
+    state = feature_state(
+        text,
+        re.compile(r"(?<!micro)h[ae]morrh|blood product|\bbleed|macrohemorrhage", re.I),
+    )
+    if state == "present":
+        return "hemorrhage present"
+    if state == "absent":
+        return "no hemorrhage"
+    if re.search(
+        r"no (focal |intrinsic |gross |evidence of )?(acute or subacute )?(intralesional |subacute )?hemorrhage|"
+        r"no intrinsic T1 hyperintensity|no .{0,40}T1 hyperintensity",
+        text,
+        re.I,
+    ):
+        return "no macroscopic hemorrhage"
+    return "hemorrhage not stated"
+
+
+def midline_phrase(text: str) -> str | None:
+    state = feature_state(
+        text,
+        re.compile(r"midline shift|hemispheric shift|septal shift", re.I),
+    )
+    if state == "present":
+        return "midline shift present"
+    if state == "absent":
+        return "no midline shift"
+    return None
+
+
+def signal_phrase(text: str) -> str | None:
+    lowered = text.lower()
+    t2 = bool(re.search(r"t2(?:-|\s|/)?(?:flair|f|w)?[^\.]{0,50}hyperintens", lowered))
+    t1 = bool(re.search(r"t1[^\.]{0,50}hypointens", lowered))
+    if t2 and t1:
+        return "T2/FLAIR hyperintense and T1 hypointense"
+    if t2:
+        return "T2/FLAIR hyperintense"
+    if t1:
+        return "T1 hypointense"
+    return None
+
+
+def assemble(parts: list[str]) -> str:
+    opening = parts[0].rstrip(".")
+    rest = [part for part in parts[1:] if part]
+    if not rest:
+        return opening + "."
+    return opening + ". " + "; ".join(rest) + "."
+
+
+def case_side(subject: str | None) -> str | None:
+    if not subject:
+        return None
+    path = GEMINI_ROOT / subject / "prepared" / "case_summary.json"
+    if not path.is_file():
+        return None
+    import json
+
+    data = json.loads(path.read_text())
+
+    def find_side(node):
+        if isinstance(node, dict):
+            if "side" in node and str(node.get("side") or "").strip().lower() in {
+                "left",
+                "right",
+                "midline",
+            }:
+                if any(
+                    key in node
+                    for key in (
+                        "offset_from_midline_mm",
+                        "centroid_voxel_xyz",
+                        "anterior_posterior_position",
+                    )
+                ):
+                    return str(node["side"]).strip().lower()
+            for value in node.values():
+                found = find_side(value)
+                if found:
+                    return found
+        elif isinstance(node, list):
+            for value in node:
+                found = find_side(value)
+                if found:
+                    return found
+        return None
+
+    return find_side(data)
+
+
+def build_short_findings(report_text: str, subject: str | None = None) -> str:
+    findings = extract_md_section(report_text, 2)
+    impression = extract_md_section(report_text, 3)
+    clinical = f"{findings}\n{impression}"
+    parts = [first_location_sentence(findings, case_side(subject))]
+    signal = signal_phrase(clinical)
+    if signal:
+        parts.append(signal)
+    parts.extend(
+        [
+            enhancement_phrase(clinical),
+            cyst_phrase(clinical),
+            edema_phrase(clinical),
+            mass_effect_phrase(clinical),
+            hydrocephalus_phrase(clinical),
+            hemorrhage_phrase(clinical),
+        ]
+    )
+    midline = midline_phrase(clinical)
+    if midline:
+        parts.append(midline)
+
+    text = assemble(parts)
+    if word_count(text) <= MAX_WORDS:
+        return text
+
+    drop_order = [
+        "T2/FLAIR hyperintense and T1 hypointense",
+        "T2/FLAIR hyperintense",
+        "T1 hypointense",
+        "no midline shift",
+        "midline shift present",
+        "solid appearance",
+        "mass effect not stated",
+        "edema not stated",
+        "cyst or necrosis not stated",
+        "enhancement not stated",
+        "hydrocephalus not stated",
+        "hemorrhage not stated",
+    ]
+    kept = parts[:]
+    for item in drop_order:
+        if word_count(assemble(kept)) <= MAX_WORDS:
+            break
+        if item in kept:
+            kept.remove(item)
+    text = assemble(kept)
+    if word_count(text) > MAX_WORDS:
+        reserved = word_count(assemble(["X"] + kept[1:])) - 1
+        opening_limit = max(10, MAX_WORDS - reserved)
+        opening = kept[0]
+        if "," in opening:
+            opening = opening.split(",", 1)[0]
+        kept[0] = clip_words(opening, opening_limit).rstrip(".")
+        text = assemble(kept)
+        text = re.sub(r"\band\.\s*", ". ", text)
+    if word_count(text) > MAX_WORDS:
+        text = clip_words(text, MAX_WORDS)
+    return text
+
+
+def wrap_text(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
+    words = text.split()
+    lines = []
+    current = ""
+    for word in words:
+        trial = word if not current else f"{current} {word}"
+        if font.getlength(trial) <= max_width:
+            current = trial
+        else:
+            if current:
+                lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    return lines or [""]
+
+
+def render_short_pdf(text: str, output_path: Path) -> Path:
+    font_px = max(1, int(round(FONT_PT * DPI / 72.0)))
+    font = ImageFont.truetype(FONT_REG, font_px)
+    line_h = int(round(font_px * LINE_GAP))
+    page_w = int(round(PAGE_WIDTH_IN * DPI))
+    margin = int(round(MARGIN_IN * DPI))
+    text_w = page_w - 2 * margin
+    lines = wrap_text(text, font, text_w)
+    page_h = max(int(round(2.4 * DPI)), 2 * margin + line_h * len(lines) + 20)
+    image = Image.new("RGB", (page_w, page_h), "white")
+    draw = ImageDraw.Draw(image)
+    y = margin
+    for line in lines:
+        draw.text((margin, y), line, font=font, fill=(20, 20, 20))
+        y += line_h
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(output_path, "PDF", resolution=DPI)
+    return output_path
+
+
+def discover_named_reports() -> list[str]:
+    subjects = []
+    if not GEMINI_ROOT.is_dir():
+        return subjects
+    for case_dir in sorted(GEMINI_ROOT.iterdir()):
+        report_path = case_dir / "generated" / f"{case_dir.name}.md"
+        if report_path.is_file():
+            subjects.append(case_dir.name)
+    return subjects
+
+
+def write_subject(subject: str) -> dict:
+    report_path = GEMINI_ROOT / subject / "generated" / f"{subject}.md"
+    if not report_path.is_file():
+        raise FileNotFoundError(f"Named report not found: {report_path}")
+    short_text = build_short_findings(report_path.read_text(), subject)
+    words = word_count(short_text)
+    if words > MAX_WORDS:
+        raise RuntimeError(f"{subject} short Findings exceed {MAX_WORDS} words: {words}")
+    if re.search(r"^#+\s|^(Findings|Impression)\b", short_text):
+        raise RuntimeError(f"{subject} short Findings still contain a heading")
+    md_path = report_path.with_name(f"{subject}_short.md")
+    pdf_path = report_path.with_name(f"{subject}_short.pdf")
+    shared_pdf = OUTPUT_ROOT / f"{subject}_short.pdf"
+    md_path.write_text(short_text + "\n")
+    render_short_pdf(short_text, pdf_path)
+    shared_pdf.parent.mkdir(parents=True, exist_ok=True)
+    shared_pdf.write_bytes(pdf_path.read_bytes())
+    return {
+        "subject": subject,
+        "words": words,
+        "text": short_text,
+        "md": str(md_path),
+        "pdf": str(pdf_path),
+    }
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Write heading-free short Findings PDFs from named reports."
+    )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--subject", help="Write one subject.")
+    group.add_argument("--subjects", nargs="+", help="Write selected subjects.")
+    group.add_argument(
+        "--all",
+        action="store_true",
+        help="Write every subject that already has a named report.",
+    )
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    if args.subject:
+        subjects = [args.subject]
+    elif args.subjects:
+        subjects = args.subjects
+    else:
+        subjects = discover_named_reports()
+
+    if not subjects:
+        raise SystemExit("No named reports found.")
+
+    for subject in subjects:
+        result = write_subject(subject)
+        print(f"{result['subject']}: {result['words']} words")
+        print(result["text"])
+        print(result["pdf"])
+
+
+if __name__ == "__main__":
+    main()

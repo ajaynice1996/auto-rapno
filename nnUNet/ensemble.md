@@ -1,6 +1,6 @@
 # Ensemble rule selection
 
-This note records the selected class-ensemble combination. Segmentation masks for the selected rule have not been written yet. Compute only this selected combination later.
+This note records the selected class-ensemble combination. Segmentation masks for the selected rule are written in `nnUNet_results/Dataset202_BraTS/best_class_ensemble`.
 
 DSC is the mean on the 52 validation subjects in `brain_tumor_reporting/VAL.TXT`, scored against `nnUNet_raw/Dataset202_BraTS/labelsTr`. Both-empty classes receive DSC 1.0. Combined maps use label priority ED < CC < NET < ET.
 
@@ -24,11 +24,11 @@ Assembled validation DSC for this selected map:
 
 The selected rule improves mean four-class DSC from 0.647 to 0.687. The largest gain is edema, where the current four-model union is 0.575.
 
-Later output directory, when the selected masks are computed:
+Written output directory:
 
 `nnUNet/nnUNet_results/Dataset202_BraTS/best_class_ensemble`
 
-Keep the current masks in `nnUNet/nnUNet_results/Dataset202_BraTS/class_ensembles` until that later compute step.
+The current reporting masks remain in `nnUNet/nnUNet_results/Dataset202_BraTS/class_ensembles` until the reporting pipeline is switched to the selected combination.
 
 ## Recommended model sources
 
@@ -40,10 +40,10 @@ These are the recommended models from `nnUNet_results/COMPLETE_PEDBRATSSAM_MODEL
 | ResEncL | `nnUNet_results/Dataset202_BraTS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_2/validation` |
 | PrimusV2S | `nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV2S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation` |
 | PrimusV3S | `nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation` |
-| MedNeXt_k3_raw | `nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw` |
-| MedNeXt_k3_pp | `nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed` |
-| MedNeXt_k5_raw | `nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw` |
-| MedNeXt_k5_pp | `nnUNet_results/Dataset202_BraTS copy/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed` |
+| MedNeXt_k3_raw | `nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw` |
+| MedNeXt_k3_pp | `nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed` |
+| MedNeXt_k5_raw | `nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw` |
+| MedNeXt_k5_pp | `nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed` |
 | ET500_ResEncL | `nnUNet_results_ET/Dataset202_BraTS/nnUNetTrainer_500epochs__nnUNetResEncUNetLPlans__3d_fullres/fold_2/validation` |
 
 ET may use all-class models plus ET-only models. NET, CC, and ED use all-class models only.
@@ -90,11 +90,13 @@ Best deployable class-wise DSC before assembly:
 
 After the four class masks are written into one label map, the majority combination has the higher mean four-class DSC, so that is the selected rule.
 
-## Later compute
+## Computed outputs
 
-When asked, compute only the selected majority combination for the 52 validation subjects and write:
+The selected majority combination was computed for the 52 validation subjects with `nnunet_autorapno/17_compute_best_class_ensemble.py`. Written files:
 
 - `nnUNet_results/Dataset202_BraTS/best_class_ensemble/{subject}.nii.gz`
 - class masks under `best_class_ensemble/details/{subject}/`
+- `best_class_ensemble/ensemble_summary.json`
+- `best_class_ensemble/ensemble_summary.csv`
 
-Do not recompute the other candidate ensembles at that step.
+Rescoring the written maps reproduced the selected assembled DSC: ET 0.675, NET 0.751, CC 0.645, ED 0.678, TC 0.873, WT 0.895, mean four-class 0.687.

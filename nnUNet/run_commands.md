@@ -18,7 +18,24 @@ cd nnunet_autorapno
 
 Run these in order for one subject.
 
-### 1. Multimodel tumor prediction
+### 1. All four-sequence models
+
+This runs the nnU-Net v2 models and both MedNeXt models. Stay in `nnUNet/.venv`.
+Predictions are saved in `nnUNet_results/Dataset202_BraTS/<model>/fold_2/predictions`.
+
+```bash
+python 01_predict_all.py --subject BraTSPED_00005 --dry-run
+```
+
+```bash
+python 01_predict_all.py --subject BraTSPED_00005
+```
+
+```bash
+python 01_predict_all.py --subjects BraTSPED_00003 BraTSPED_00010
+```
+
+### 1a. nnU-Net v2 models only
 
 ```bash
 python 01_predict_multimodels.py --subject BraTSPED_00005 --dry-run
@@ -26,6 +43,20 @@ python 01_predict_multimodels.py --subject BraTSPED_00005 --dry-run
 
 ```bash
 python 01_predict_multimodels.py --subject BraTSPED_00005 --device cuda
+```
+
+### 1b. MedNeXt models only
+
+```bash
+python 01_predict_mednext.py --subject BraTSPED_00005 --dry-run
+```
+
+```bash
+python 01_predict_mednext.py --subject BraTSPED_00005
+```
+
+```bash
+python 01_predict_mednext.py --subjects BraTSPED_00003 BraTSPED_00010
 ```
 
 ### 2. ET-only prediction

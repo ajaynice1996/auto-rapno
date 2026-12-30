@@ -25,10 +25,13 @@ OUTPUT_DIR = NNUNET_ROOT / "Publicationfigures"
 SUBJECT_DIR = OUTPUT_DIR / "subjects"
 FIGURE2_SUBJECT_DIR = SUBJECT_DIR / "Figure2"
 FIGURE3_SUBJECT_DIR = SUBJECT_DIR / "Figure3"
+FIGURE2_BETTER_DIR = SUBJECT_DIR / "Figure2_better"
+FIGURE3_BETTER_DIR = SUBJECT_DIR / "Figure3_better"
+BETTER_MD = SUBJECT_DIR / "better.md"
 VAL_FILE = NNUNET_ROOT / "brain_tumor_reporting" / "VAL.TXT"
 IMAGE_DIR = NNUNET_ROOT / "nnUNet_raw" / "Dataset202_BraTS" / "imagesTr"
 LABEL_DIR = NNUNET_ROOT / "nnUNet_raw" / "Dataset202_BraTS" / "labelsTr"
-ENSEMBLE_DIR = NNUNET_ROOT / "nnUNet_results" / "Dataset202_BraTS" / "class_ensembles"
+ENSEMBLE_DIR = NNUNET_ROOT / "nnUNet_results" / "Dataset202_BraTS" / "best_class_ensemble"
 SYNTHSEG_DIR = NNUNET_ROOT / "brain_tumor_reporting" / "outputs" / "synthseg"
 GEMINI_DIR = NNUNET_ROOT / "brain_tumor_reporting" / "reporting" / "gemini"
 
@@ -54,9 +57,20 @@ FOUR_CLASS_MODELS = [
     ("Primus V2S", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV2S_Trainer__nnUNetPlans__3d_fullres/fold_2/predictions"),
     ("Primus V3S", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/fold_2/predictions"),
 ]
+ENSEMBLE_FIGURE_MODELS = [
+    ("nnU-Net", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_2/validation"),
+    ("ResEncUNet-L", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_2/validation"),
+    ("Primus V3S", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation"),
+    ("MedNeXt k3 pp", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel3__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed"),
+    ("MedNeXt k5 pp", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed"),
+]
+ET_FIGURE_MODELS = [
+    ("Primus V3S", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation"),
+    ("MedNeXt k5 pp", NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed"),
+]
 ET_MODEL_DIR = (
     NNUNET_ROOT
-    / "nnUNet_results_ET/Dataset202_BraTS/nnUNetTrainer_500epochs__nnUNetResEncUNetLPlans__3d_fullres/fold_2/predictions"
+    / "nnUNet_results_ET/Dataset202_BraTS/nnUNetTrainer_500epochs__nnUNetResEncUNetLPlans__3d_fullres/fold_2/validation"
 )
 SEQUENCES = [("T1n", "0000"), ("T1c", "0001"), ("T2w", "0002"), ("T2-FLAIR", "0003")]
 
@@ -185,14 +199,21 @@ def style_table(table, header_color="#d9e3ee") -> None:
 
 
 def compute_all_scores(subjects: list[str]) -> dict[str, dict[str, float]]:
-    collectors: dict[str, list[dict[str, float]]] = {name: [] for name, _ in FOUR_CLASS_MODELS}
+    scored_models = []
+    seen = set()
+    for name, folder in [*ENSEMBLE_FIGURE_MODELS, *FOUR_CLASS_MODELS]:
+        if name not in seen:
+            scored_models.append((name, folder))
+            seen.add(name)
+    collectors: dict[str, list[dict[str, float]]] = {name: [] for name, _ in scored_models}
     collectors["ET-only"] = []
+    collectors["ET union"] = []
     collectors["Class ensemble"] = []
     case_rows = []
 
     for subject in subjects:
         gt = load_volume(LABEL_DIR / f"{subject}.nii.gz").astype(np.uint8)
-        for name, folder in FOUR_CLASS_MODELS:
+        for name, folder in scored_models:
             pred = load_volume(folder / f"{subject}.nii.gz").astype(np.uint8)
             scores = score_volume(pred, gt)
             collectors[name].append(scores)
@@ -202,6 +223,10 @@ def compute_all_scores(subjects: list[str]) -> dict[str, dict[str, float]]:
         et_scores["ET"] = dice_binary(et_pred > 0, gt == 1)
         collectors["ET-only"].append(et_scores)
         case_rows.append({"subject": subject, "model": "ET-only", **et_scores})
+        union_scores = {name: float("nan") for name in METRIC_ORDER}
+        union_scores["ET"] = dice_binary(load_et_union(subject) > 0, gt == 1)
+        collectors["ET union"].append(union_scores)
+        case_rows.append({"subject": subject, "model": "ET union", **union_scores})
         ensemble = load_volume(ENSEMBLE_DIR / f"{subject}.nii.gz").astype(np.uint8)
         ens_scores = score_volume(ensemble, gt)
         collectors["Class ensemble"].append(ens_scores)
@@ -209,7 +234,7 @@ def compute_all_scores(subjects: list[str]) -> dict[str, dict[str, float]]:
 
     summary = {}
     for name, rows in collectors.items():
-        if name == "ET-only":
+        if name in {"ET-only", "ET union"}:
             summary[name] = {"ET": float(np.mean([row["ET"] for row in rows]))}
         else:
             summary[name] = mean_scores(rows)
@@ -239,6 +264,21 @@ def load_summary() -> dict[str, dict[str, float]]:
                 for metric in METRIC_ORDER
             }
     return summary
+
+
+def mean4(scores: dict[str, float]) -> float:
+    return float(np.mean([scores[name] for name in ("ET", "NET", "CC", "ED")]))
+
+
+def load_et_union(subject: str) -> np.ndarray:
+    primus = load_volume(
+        NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation" / f"{subject}.nii.gz"
+    ).astype(np.uint8)
+    k5 = load_volume(
+        NNUNET_ROOT / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed" / f"{subject}.nii.gz"
+    ).astype(np.uint8)
+    et_only = load_volume(ET_MODEL_DIR / f"{subject}.nii.gz").astype(np.uint8)
+    return ((primus == 1) | (k5 == 1) | (et_only > 0)).astype(np.uint8)
 
 
 def case_dsc(subject: str, model: str) -> dict[str, float]:
@@ -320,7 +360,15 @@ def make_figure_1() -> Path:
         "  ]",
         "}",
     ]
-    report_png = GEMINI_DIR / subject / "generated" / f"{subject}_report_compact.png"
+    generated_dir = GEMINI_DIR / subject / "generated"
+    report_png = generated_dir / f"{subject}_report_compact.png"
+    if not report_png.is_file():
+        report_png = generated_dir / f"{subject}_report.png"
+    if not report_png.is_file():
+        raise FileNotFoundError(
+            f"No report figure found for {subject}. Expected "
+            f"{subject}_report_compact.png or {subject}_report.png."
+        )
     report_image = np.asarray(Image.open(report_png).convert("RGB"))
 
     fig = plt.figure(figsize=(15.8, 13.6), dpi=DPI)
@@ -421,7 +469,7 @@ def figure2_panels(
         gt_plane = extract_plane(gt, "axial", axial)
         panels.append(("Ground truth", gt_plane, None))
         planes.append(gt_plane)
-    for name, folder in FOUR_CLASS_MODELS:
+    for name, folder in ENSEMBLE_FIGURE_MODELS:
         pred = load_volume(folder / f"{subject}.nii.gz").astype(np.uint8)
         plane = extract_plane(pred, "axial", axial)
         panels.append((name, plane, case_dsc(subject, name)))
@@ -447,13 +495,13 @@ def draw_figure2(
     include_ground_truth: bool = False,
 ) -> Path:
     n_rows = len(subjects)
-    n_cols = 7 if include_ground_truth else 6
-    fig = plt.figure(figsize=(2.15 * n_cols + 1.2, 3.35 * n_rows + 3.0), dpi=DPI)
+    n_cols = 2 + len(ENSEMBLE_FIGURE_MODELS) + (1 if include_ground_truth else 0)
+    fig = plt.figure(figsize=(2.05 * n_cols + 1.2, 3.35 * n_rows + 3.4), dpi=DPI)
     fig.suptitle(title, fontsize=FONT + 2, fontweight="bold", y=0.985)
     gs = fig.add_gridspec(
         n_rows + 2,
         n_cols,
-        height_ratios=[0.08] + [1.0] * n_rows + [0.72],
+        height_ratios=[0.08] + [1.0] * n_rows + [0.92],
         hspace=0.22,
         wspace=0.06,
         top=0.93,
@@ -472,15 +520,18 @@ def draw_figure2(
 
     for row, subject in enumerate(subjects):
         image, panels, axial = figure2_panels(subject, include_ground_truth=include_ground_truth)
+        scored = [(name, mean4(scores)) for name, _, scores in panels if scores is not None]
+        best_mean = max(score for _, score in scored) if scored else None
         vmin, vmax = robust_window(image)
         for col, (name, mask, scores) in enumerate(panels):
             ax = fig.add_subplot(gs[row + 1, col])
             if scores is None:
                 panel_title = f"{name}\nslice {axial}" if col == 0 else name
             else:
+                higher = " | higher" if best_mean is not None and abs(mean4(scores) - best_mean) < 1e-9 else ""
                 panel_title = (
                     f"{name}\nWT {scores['WT']:.3f} | "
-                    f"mean {np.mean([scores[k] for k in ('ET', 'NET', 'CC', 'ED')]):.3f}"
+                    f"mean {mean4(scores):.3f}{higher}"
                 )
             show_image(ax, image, vmin, vmax, panel_title)
             if mask is not None:
@@ -497,7 +548,7 @@ def draw_figure2(
     ax_table.axis("off")
     columns = ["Model", "ET", "NET", "CC", "ED", "TC", "WT"]
     rows = []
-    for name, _ in FOUR_CLASS_MODELS:
+    for name, _ in ENSEMBLE_FIGURE_MODELS:
         rows.append([name, *[f"{summary[name][metric]:.3f}" for metric in METRIC_ORDER]])
     rows.append(["Class ensemble", *[f"{summary['Class ensemble'][metric]:.3f}" for metric in METRIC_ORDER]])
     table = ax_table.table(cellText=rows, colLabels=columns, loc="center", cellLoc="center")
@@ -529,7 +580,7 @@ def figure3_panels(
         gt_plane = extract_plane((gt == 1).astype(np.uint8), "axial", axial)
         panels.append(("Ground truth", gt_plane, None))
         planes.append(gt_plane)
-    for name, folder in FOUR_CLASS_MODELS:
+    for name, folder in ET_FIGURE_MODELS:
         pred = load_volume(folder / f"{subject}.nii.gz").astype(np.uint8)
         plane = extract_plane((pred == 1).astype(np.uint8), "axial", axial)
         panels.append((name, plane, case_dsc(subject, name)["ET"]))
@@ -538,6 +589,9 @@ def figure3_panels(
     et_plane = extract_plane((et_pred > 0).astype(np.uint8), "axial", axial)
     panels.append(("ET-only model", et_plane, case_dsc(subject, "ET-only")["ET"]))
     planes.append(et_plane)
+    union_plane = extract_plane(load_et_union(subject), "axial", axial)
+    panels.append(("ET union", union_plane, case_dsc(subject, "ET union")["ET"]))
+    planes.append(union_plane)
     cropped = crop_planes(planes)
     image = cropped[0]
     panels = [
@@ -555,13 +609,13 @@ def draw_figure3(
     include_ground_truth: bool = False,
 ) -> Path:
     n_rows = len(subjects)
-    n_cols = 7 if include_ground_truth else 6
-    fig = plt.figure(figsize=(2.15 * n_cols + 1.2, 3.15 * n_rows + 2.6), dpi=DPI)
+    n_cols = 3 + len(ET_FIGURE_MODELS) + (1 if include_ground_truth else 0)
+    fig = plt.figure(figsize=(2.15 * n_cols + 1.2, 3.15 * n_rows + 2.8), dpi=DPI)
     fig.suptitle(title, fontsize=FONT + 2, fontweight="bold", y=0.985)
     gs = fig.add_gridspec(
         n_rows + 1,
         n_cols,
-        height_ratios=[1.0] * n_rows + [0.78],
+        height_ratios=[1.0] * n_rows + [0.88],
         hspace=0.22,
         wspace=0.06,
         top=0.86 if n_rows == 1 else 0.92,
@@ -572,13 +626,16 @@ def draw_figure3(
 
     for row, subject in enumerate(subjects):
         image, panels, axial = figure3_panels(subject, include_ground_truth=include_ground_truth)
+        scored = [score for _, _, score in panels if score is not None]
+        best_score = max(scored) if scored else None
         vmin, vmax = robust_window(image)
         for col, (name, mask, score) in enumerate(panels):
             ax = fig.add_subplot(gs[row, col])
             if score is None:
                 panel_title = f"{name}\nslice {axial}" if col == 0 else name
             else:
-                panel_title = f"{name}\nET DSC {score:.3f}"
+                higher = " | higher" if best_score is not None and abs(score - best_score) < 1e-9 else ""
+                panel_title = f"{name}\nET DSC {score:.3f}{higher}"
             show_image(ax, image, vmin, vmax, panel_title)
             if mask is not None:
                 ax.imshow(overlay_rgba(mask, binary=True), origin="upper")
@@ -592,14 +649,12 @@ def draw_figure3(
 
     ax_table = fig.add_subplot(gs[n_rows, :])
     ax_table.axis("off")
-    columns = ["Model", "Mean ET DSC", "Role in the class ensemble"]
+    columns = ["Model", "Mean ET DSC", "Role"]
     rows = [
-        ["nnU-Net", f"{summary['nnU-Net']['ET']:.3f}", "Not used for ET"],
-        ["ResEncUNet-L", f"{summary['ResEncUNet-L']['ET']:.3f}", "Not used for ET"],
-        ["Primus V2S", f"{summary['Primus V2S']['ET']:.3f}", "Not used for ET"],
-        ["Primus V3S", f"{summary['Primus V3S']['ET']:.3f}", "Not used for ET"],
-        ["ET-only model", f"{summary['ET-only']['ET']:.3f}", "Sole ET source"],
-        ["Class ensemble", f"{summary['Class ensemble']['ET']:.3f}", "ET copied from the ET-only model"],
+        ["Primus V3S", f"{summary['Primus V3S']['ET']:.3f}", "Used in ET union"],
+        ["MedNeXt k5 pp", f"{summary['MedNeXt k5 pp']['ET']:.3f}", "Used in ET union"],
+        ["ET-only model", f"{summary['ET-only']['ET']:.3f}", "Used in ET union"],
+        ["ET union", f"{summary['ET union']['ET']:.3f}", "Any of Primus V3S, MedNeXt k5 pp, or ET-only"],
     ]
     table = ax_table.table(cellText=rows, colLabels=columns, loc="center", cellLoc="center", colWidths=[0.22, 0.18, 0.42])
     style_table(table)
@@ -618,6 +673,200 @@ def make_figure_3(summary: dict[str, dict[str, float]]) -> Path:
 
 def subject_figure_subjects() -> list[str]:
     return val_subjects()[:15]
+
+
+def figure2_pick(subject: str) -> dict[str, object]:
+    candidates = []
+    for name, _ in ENSEMBLE_FIGURE_MODELS:
+        scores = case_dsc(subject, name)
+        candidates.append((name, mean4(scores), scores))
+    ens_scores = case_dsc(subject, "Class ensemble")
+    candidates.append(("Class ensemble", mean4(ens_scores), ens_scores))
+    best_score = max(score for _, score, _ in candidates)
+    winners = [item for item in candidates if abs(item[1] - best_score) < 1e-9]
+    pick = next((item for item in winners if item[0] == "Class ensemble"), winners[0])
+    return {
+        "subject": subject,
+        "pick": pick[0],
+        "mean4": pick[1],
+        "scores": pick[2],
+        "ensemble_mean4": mean4(ens_scores),
+        "candidates": candidates,
+    }
+
+
+def figure3_pick(subject: str) -> dict[str, object]:
+    candidates = [
+        ("Primus V3S", case_dsc(subject, "Primus V3S")["ET"]),
+        ("MedNeXt k5 pp", case_dsc(subject, "MedNeXt k5 pp")["ET"]),
+        ("ET-only model", case_dsc(subject, "ET-only")["ET"]),
+        ("ET union", case_dsc(subject, "ET union")["ET"]),
+    ]
+    best_score = max(score for _, score in candidates)
+    winners = [item for item in candidates if abs(item[1] - best_score) < 1e-9]
+    preferred = ("ET union", "ET-only model", "MedNeXt k5 pp", "Primus V3S")
+    pick = next(item for name in preferred for item in winners if item[0] == name)
+    return {
+        "subject": subject,
+        "pick": pick[0],
+        "et_dsc": pick[1],
+        "union": case_dsc(subject, "ET union")["ET"],
+        "candidates": candidates,
+    }
+
+
+def draw_better_figure(
+    subject: str,
+    path: Path,
+    title: str,
+    result_name: str,
+    mask: np.ndarray,
+    score_text: str,
+    binary: bool,
+    axial: int,
+) -> Path:
+    t1c = load_volume(IMAGE_DIR / f"{subject}_0001.nii.gz").astype(np.float32)
+    gt = load_volume(LABEL_DIR / f"{subject}.nii.gz").astype(np.uint8)
+    image = extract_plane(t1c, "axial", axial)
+    gt_plane = extract_plane((gt == 1).astype(np.uint8) if binary else gt, "axial", axial)
+    result_plane = extract_plane(mask, "axial", axial)
+    image, gt_plane, result_plane = crop_planes([image, gt_plane, result_plane])
+    vmin, vmax = robust_window(image)
+
+    fig = plt.figure(figsize=(9.6, 4.4), dpi=DPI)
+    fig.suptitle(title, fontsize=FONT + 2, fontweight="bold", y=0.98)
+    axes = [fig.add_subplot(1, 3, i) for i in range(1, 4)]
+    show_image(axes[0], image, vmin, vmax, f"Original T1c\nslice {axial}")
+    show_image(axes[1], image, vmin, vmax, "Ground truth")
+    axes[1].imshow(overlay_rgba(gt_plane, binary=binary), origin="upper")
+    show_image(axes[2], image, vmin, vmax, f"{result_name}\n{score_text} | higher")
+    axes[2].imshow(overlay_rgba(result_plane, binary=binary), origin="upper")
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=DPI, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return path
+
+
+def make_better_figures() -> list[Path]:
+    FIGURE2_BETTER_DIR.mkdir(parents=True, exist_ok=True)
+    FIGURE3_BETTER_DIR.mkdir(parents=True, exist_ok=True)
+    paths = []
+    fig2_rows = []
+    fig3_rows = []
+    for subject in subject_figure_subjects():
+        gt = load_volume(LABEL_DIR / f"{subject}.nii.gz").astype(np.uint8)
+        pick2 = figure2_pick(subject)
+        if pick2["pick"] == "Class ensemble":
+            mask2 = load_volume(ENSEMBLE_DIR / f"{subject}.nii.gz").astype(np.uint8)
+        else:
+            folder = dict(ENSEMBLE_FIGURE_MODELS)[pick2["pick"]]
+            mask2 = load_volume(folder / f"{subject}.nii.gz").astype(np.uint8)
+        axial2 = largest_slice(gt > 0, 2)
+        fig2 = FIGURE2_BETTER_DIR / f"{subject}_Figure2_better.png"
+        draw_better_figure(
+            subject,
+            fig2,
+            f"Figure 2 better result, {subject}",
+            str(pick2["pick"]),
+            mask2,
+            f"mean {pick2['mean4']:.3f}",
+            binary=False,
+            axial=axial2,
+        )
+        pick3 = figure3_pick(subject)
+        if pick3["pick"] == "ET union":
+            mask3 = load_et_union(subject)
+        elif pick3["pick"] == "ET-only model":
+            mask3 = (load_volume(ET_MODEL_DIR / f"{subject}.nii.gz").astype(np.uint8) > 0).astype(np.uint8)
+        elif pick3["pick"] == "MedNeXt k5 pp":
+            mask3 = (
+                load_volume(
+                    NNUNET_ROOT
+                    / "nnUNet_results/Dataset202_BraTS/nnUNetTrainerV2_MedNeXt_S_kernel5__nnUNetPlansv2.1_trgSp_1x1x1/fold_2/validation_raw_postprocessed"
+                    / f"{subject}.nii.gz"
+                ).astype(np.uint8)
+                == 1
+            ).astype(np.uint8)
+        else:
+            mask3 = (
+                load_volume(
+                    NNUNET_ROOT
+                    / "nnUNet_results/Dataset202_BraTS/nnUNet_PrimusV3S_Trainer__nnUNetPlans__3d_fullres/fold_2/validation"
+                    / f"{subject}.nii.gz"
+                ).astype(np.uint8)
+                == 1
+            ).astype(np.uint8)
+        axial3 = largest_slice(gt == 1, 2) if np.any(gt == 1) else largest_slice(gt > 0, 2)
+        fig3 = FIGURE3_BETTER_DIR / f"{subject}_Figure3_better.png"
+        draw_better_figure(
+            subject,
+            fig3,
+            f"Figure 3 better result, {subject}",
+            str(pick3["pick"]),
+            mask3,
+            f"ET DSC {pick3['et_dsc']:.3f}",
+            binary=True,
+            axial=axial3,
+        )
+        paths.extend([fig2, fig3])
+        fig2_rows.append(pick2)
+        fig3_rows.append(pick3)
+    write_better_md(fig2_rows, fig3_rows)
+    paths.append(BETTER_MD)
+    return paths
+
+
+def write_better_md(fig2_rows: list[dict[str, object]], fig3_rows: list[dict[str, object]]) -> None:
+    lines = [
+        "# Better Figure 2 and Figure 3 results",
+        "",
+        "These picks are for the first 15 validation subjects in `VAL.TXT`.",
+        "DSC is scored against `labelsTr`. Both-empty classes receive DSC 1.0.",
+        "The higher result is the one with the larger subject DSC. If scores tie, Figure 2 prefers the class ensemble and Figure 3 prefers ET union.",
+        "",
+        "Class-ensemble maps were checked against the selected majority rule and match `best_class_ensemble`.",
+        "MedNeXt k5 raw is omitted from Figure 2. Figure 3 shows ET union.",
+        "",
+        "## Figure 2 picks",
+        "",
+        "| Subject | Pick | Mean ET/NET/CC/ED | Class ensemble | Figure |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for row in fig2_rows:
+        subject = row["subject"]
+        lines.append(
+            f"| {subject} | {row['pick']} | {row['mean4']:.3f} | {row['ensemble_mean4']:.3f} | "
+            f"`Figure2_better/{subject}_Figure2_better.png` |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Figure 3 picks",
+            "",
+            "| Subject | Pick | ET DSC | ET union | Figure |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+    )
+    for row in fig3_rows:
+        subject = row["subject"]
+        lines.append(
+            f"| {subject} | {row['pick']} | {row['et_dsc']:.3f} | {row['union']:.3f} | "
+            f"`Figure3_better/{subject}_Figure3_better.png` |"
+        )
+    lines.extend(
+        [
+            "",
+            "## How to open a pick",
+            "",
+            "Figure 2 comparison: `subjects/Figure2/<subject>_Figure2_model_comparison.png`",
+            "Figure 2 better result: `subjects/Figure2_better/<subject>_Figure2_better.png`",
+            "Figure 3 comparison: `subjects/Figure3/<subject>_Figure3_et_comparison.png`",
+            "Figure 3 better result: `subjects/Figure3_better/<subject>_Figure3_better.png`",
+            "",
+        ]
+    )
+    BETTER_MD.write_text("\n".join(lines), encoding="utf-8")
 
 
 def make_subject_figures(summary: dict[str, dict[str, float]]) -> list[Path]:
@@ -642,6 +891,7 @@ def make_subject_figures(summary: dict[str, dict[str, float]]) -> list[Path]:
             include_ground_truth=True,
         )
         paths.extend([fig2, fig3])
+    paths.extend(make_better_figures())
     return paths
 
 
@@ -651,13 +901,13 @@ def write_plan() -> None:
 These figures are the manuscript set.
 
 1. `Figure1_workflow.png` — pictorial workflow for BraTSPED_00029: four MRI modalities, four-class models, ET-only model, class ensemble, SynthSeg parcellation, JSON case construction, and the named report excerpt.
-2. `Figure2_model_comparison.png` — two report-subject rows. The first column is the original T1c image. Remaining columns are the four four-class models and the class ensemble.
-3. `Figure3_et_comparison.png` — three report-subject rows. The first column is the original T1c image. Remaining columns are the four four-class models and the ET-only model.
-4. Per-subject check figures are in `subjects/Figure2/` and `subjects/Figure3/`, named with the subject ID and figure name. These are generated for the first 15 validation subjects in `VAL.TXT`. In those subject figures, column 1 is the original T1c image and column 2 is the ground-truth overlay. Figure 2 then shows the four four-class models and the class ensemble. Figure 3 then shows the four four-class models and the ET-only model.
+2. `Figure2_model_comparison.png` — two report-subject rows. The first column is the original T1c image. Remaining columns are nnU-Net, ResEncUNet-L, Primus V3S, MedNeXt k3 pp, MedNeXt k5 pp, and the selected majority class ensemble.
+3. `Figure3_et_comparison.png` — three report-subject rows. The first column is the original T1c image. Remaining columns are Primus V3S, MedNeXt k5 pp, the ET-only model, and ET union.
+4. Per-subject check figures are in `subjects/Figure2/` and `subjects/Figure3/`, named with the subject ID and figure name. These are generated for the first 15 validation subjects in `VAL.TXT`. In those subject figures, column 1 is the original T1c image and column 2 is the ground-truth overlay. Figure 2 then shows the selected-ensemble source models, including MedNeXt k3 pp and MedNeXt k5 pp, and the class ensemble. The higher mean four-class DSC panel is marked `higher`. Figure 3 then shows the ET sources and ET union. The higher ET DSC panel is marked `higher`. Better-result figures are in `subjects/Figure2_better/` and `subjects/Figure3_better/`. The pick table is `subjects/better.md`.
 
 Figure 4 is not regenerated here. The anatomy figures already exist in `brain_tumor_reporting/outputs/visualization`.
 
-DSC values are computed against `labelsTr` for the 52 validation subjects in `VAL.TXT`. Both-empty classes receive DSC 1.0.
+DSC values are computed against `labelsTr` for the 52 validation subjects in `VAL.TXT`. Both-empty classes receive DSC 1.0. Class-ensemble scores and overlays use `nnUNet_results/Dataset202_BraTS/best_class_ensemble`.
 
 BraTSPED_00002 has a named report but no fold-2 model predictions, so it is not included in the subject check figures.
 
@@ -708,6 +958,8 @@ def main() -> None:
     if generate_manuscript:
         paths.extend([make_figure_1(), make_figure_2(summary), make_figure_3(summary)])
     if generate_subjects:
+        if "ET union" not in summary:
+            summary = compute_all_scores(subjects)
         paths.extend(make_subject_figures(summary))
     write_plan()
     for path in paths:

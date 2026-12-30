@@ -271,3 +271,7 @@ med-sam-brain/Miniconda3-latest-Linux-x86_64.sh
 /nnUNet/REPORTS/
 
 nnUNet/nnUNet_results_ET/Dataset202_BraTS_1/*
+nnUNet/mednext/.venv/
+nnUNet/mednext/nnUNet_raw_data/
+nnUNet/mednext/nnUNet_preprocessed/
+nnUNet/mednext/nnUNet_results/

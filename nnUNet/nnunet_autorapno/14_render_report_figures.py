@@ -469,15 +469,8 @@ def main():
         render_report(subject, report_text, figure_path)
         local_copy = report_path.with_name(f"{subject}_report.png")
         local_copy.write_bytes(figure_path.read_bytes())
-        compact_text = prepare_compact_report_text(subject, report_text)
-        compact_path = OUTPUT_ROOT / f"{subject}_report_compact.png"
-        render_report(subject, compact_text, compact_path)
-        compact_copy = report_path.with_name(f"{subject}_report_compact.png")
-        compact_copy.write_bytes(compact_path.read_bytes())
         written.append(figure_path)
-        written.append(compact_path)
         print(f"{subject}: {figure_path}")
-        print(f"{subject}: {compact_path}")
     print(f"Wrote {len(written)} report figures to {OUTPUT_ROOT}")
 
 
