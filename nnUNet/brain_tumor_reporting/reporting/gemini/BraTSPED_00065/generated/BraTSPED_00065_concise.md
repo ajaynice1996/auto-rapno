@@ -20,7 +20,7 @@ Intrinsic expansile pontine brainstem neoplasm (radiologic impression, not histo
 Intrinsic deep brainstem (pontine-centered, extending to midbrain, upper medulla, and bilateral middle cerebellar peduncles). Expansile mass-like replacement of pontine parenchyma with expansile, non-infiltrative outward boundaries.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. WHO grade withheld.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
@@ -44,7 +44,7 @@ Overlap is spatial correspondence, not proof of invasion.
 Expansile non-enhancing intrinsic pontine brainstem mass causing severe compression of the fourth ventricle, basilar artery engulfment, and obstructive supratentorial ventriculomegaly with transependymal CSF flow.
 
 ## 10. Any other
-- Differential Considerations: Diffuse intrinsic pontine glioma (DIPG) / Diffuse midline glioma (DMG, H3 K27-altered) is the primary radiological differential diagnosis. Low-grade pontine astrocytoma or focal brainstem glioma are secondary considerations, though less.
+- Differential Considerations: Diffuse intrinsic pontine glioma (DIPG) / Diffuse midline glioma (DMG, H3 K27-altered) is the primary radiological differential diagnosis.
 - Molecular Correlation: Molecular testing (e.g., H3 K27M mutation status) is required for definitive WHO classification.
 
 ## 11. Review checklist

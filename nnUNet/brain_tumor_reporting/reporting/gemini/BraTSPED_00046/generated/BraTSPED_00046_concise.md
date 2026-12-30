@@ -7,7 +7,7 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A mass is centered in the brainstem, predominantly centered in the pons. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. There is mass effect on the fourth ventricle, hydrocephalus is present, there is no hemorrhage, and there is no midline shift.
+A mass is centered in the brainstem, predominantly centered in the pons. The lesion is T2/FLAIR hyperintense, there is no contrast enhancement, and no cyst or necrosis is identified. There is mass effect on the fourth ventricle, hydrocephalus is present, there is no hemorrhage, and there is no midline shift.
 
 ## 3. Impression
 1. Large expansile, non-enhancing, T1-hypointense, and T2/FLAIR-hyperintense intrinsic mass centered in the pons with bilateral extension into the middle cerebellar peduncles (left predominance).
@@ -20,7 +20,7 @@ Pontine-centered diffusely infiltrative brainstem tumor pattern (radiologic impr
 Deep-seated, brainstem (pons-centered). Infiltrative, poorly marginated borders transitioning into middle cerebellar peduncles.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. WHO grade withheld.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

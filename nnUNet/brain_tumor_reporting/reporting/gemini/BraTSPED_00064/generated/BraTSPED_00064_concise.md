@@ -10,8 +10,8 @@ T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), an
 The lesion is centered within the brainstem, predominantly involving the pons. The lesion is T2/FLAIR hyperintense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is minimal, there is mass effect on the fourth ventricle, there is no hydrocephalus, there is no hemorrhage, and there is no midline shift.
 
 ## 3. Impression
-1. Expansile brainstem mass centered in the pons with midbrain, upper medullary, and bilateral cerebellar peduncular extension, featuring diffuse T2/FLAIR hyperintensity and a focal thick ring-enhancing necrotic/cystic lesion.
-2. The radiologic features are highly characteristic of a pediatric intrinsic brainstem neoplasm, such as diffuse midline glioma (DMG) / high-grade brainstem astrocytoma. Differential considerations include focal high-grade.
+1. Expansile brainstem mass centered in the pons with midbrain, upper medullary, and bilateral cerebellar peduncular extension.
+2. The radiologic features are highly characteristic of a pediatric intrinsic brainstem neoplasm, such as diffuse midline glioma (DMG) / high-grade brainstem astrocytoma.
 
 ## 4. Type
 Intrinsic brainstem / pontine-centered neoplasm (radiologic impression suggestive of diffuse midline glioma spectrum; not a histopathologic diagnosis).
@@ -20,7 +20,7 @@ Intrinsic brainstem / pontine-centered neoplasm (radiologic impression suggestiv
 Deep posterior fossa / intrinsic brainstem (pons-centered, with midbrain, medullary, and cerebellar peduncular involvement), near midline. Infiltrative and non-circumscribed peripheral margins with a focal loculated central necrotic cavity.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. WHO grade withheld.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

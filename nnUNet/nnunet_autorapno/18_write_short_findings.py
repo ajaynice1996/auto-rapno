@@ -227,7 +227,11 @@ def enhancement_phrase(text: str) -> str:
             continue
         positive = True
         lowered = sentence.lower()
-        if re.search(r"rim-enhancing|ring-enhancing|rim-like|peripheral rim|thick.{0,12}rim", lowered):
+        if re.search(
+            r"rim-enhancing|ring-enhancing|rim-like|peripheral rim|peripheral ring|"
+            r"thick.{0,12}rim|thick.{0,12}ring",
+            lowered,
+        ):
             pattern_bits.append("rim")
         elif re.search(r"nodular", lowered):
             pattern_bits.append("nodular")
@@ -269,9 +273,11 @@ def cyst_phrase(text: str) -> str:
 def edema_phrase(text: str) -> str:
     pattern = re.compile(r"edema|oedema|vasogenic", re.I)
     state = feature_state(text, pattern)
+    if re.search(r"minimal to absent|minimal or absent|minimal perilesional edema", text, re.I) and re.search(
+        r"edema|oedema", text, re.I
+    ):
+        return "minimal edema"
     if re.search(r"rather than a distinct zone of surrounding vasogenic edema|edema.{0,30}0\.0+\s*mL|ED\) as 0\.0", text, re.I):
-        return "no significant edema"
-    if state == "absent":
         return "no significant edema"
     if state == "present":
         if re.search(r"negligible|minimal|trace", text, re.I) and re.search(
@@ -279,12 +285,20 @@ def edema_phrase(text: str) -> str:
         ):
             return "minimal edema"
         return "surrounding edema present"
+    if state == "absent":
+        return "no significant edema"
     return "edema not stated"
 
 
 def mass_effect_phrase(text: str) -> str:
+    if re.search(r"\bno (significant |local )?mass effect\b", text, re.I) and not re.search(
+        r"\b(mild|moderate|marked|local) mass effect|mass effect is present|mass effect with",
+        text,
+        re.I,
+    ):
+        return "no mass effect"
     if not re.search(
-        r"mass effect|compress|effac|obliterat|ventriculomegal|obstruction of the",
+        r"mass effect|compress|effac|obliterat|ventriculomegal|obstruction of the|displacement",
         text,
         re.I,
     ):

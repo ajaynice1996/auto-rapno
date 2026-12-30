@@ -89,6 +89,13 @@ STRICT RULES:
 - If an image is ambiguous or low quality, explicitly state this.
 - Do not fabricate measurements.
 - Describe location with anatomy, laterality, and sequence.
+- State the epicenter side from the burned-in MRI markers first.
+  Use the centroid offset only as a supporting measurement.
+- If the mass crosses the midline, describe it as midline-centered
+  with left or right extension.
+- For posterior-fossa masses, name pons, midbrain, medulla, vermis,
+  cerebellar hemisphere, and cerebellar peduncle separately when
+  each is involved.
 - Do not cite slice index ranges such as axial slices 84-110,
   coronal slices 125-146, or sagittal slices 149-172.
 - Do not write a note on laterality discrepancy.
@@ -98,6 +105,20 @@ STRICT RULES:
 - SynthSeg labels such as ctx-lh-* or left cerebral white matter
   are patient left and should agree with the corrected MRI display.
 - State laterality from the original MRI images and orientation markers.
+- State enhancement, cyst or necrosis, edema, mass effect,
+  hydrocephalus, hemorrhage, and midline shift as present, absent,
+  or not assessable.
+- Include one hemorrhage sentence after comparing T1n with T1c.
+- State local ventricular compression, CSF-pathway obstruction,
+  temporal-horn or lateral-ventricle dilatation, and transependymal
+  T2/FLAIR signal separately.
+- Call hydrocephalus present only when ventricular dilatation or
+  obstructed CSF flow with upstream enlargement is visible.
+  Local ventricular compression alone is mass effect.
+- Do not use ET, CC, or ED volumes to decide enhancement, cyst, or edema.
+- Describe a provisional imaging pattern and a short site-based
+  differential only when the images support it.
+- Do not assign histology, WHO grade, or a molecular subtype.
 - This is a research interpretation, not a clinical diagnosis.
 
 Use cautious language. If the evidence is insufficient, say so.
@@ -180,6 +201,21 @@ MANDATORY SAFEGUARDS:
   laterality from the original MRI markers and request review in the checklist.
 - Do not write a note on laterality discrepancy.
 - Do not cite slice index ranges.
+- State the epicenter side from the MRI markers first.
+- State enhancement, cyst or necrosis, edema, mass effect,
+  hydrocephalus, hemorrhage, and midline shift as present, absent,
+  or not assessable.
+- State local ventricular compression, CSF-pathway obstruction,
+  temporal-horn or lateral-ventricle dilatation, and transependymal
+  T2/FLAIR signal separately.
+- Call hydrocephalus present only when ventricular dilatation or
+  obstructed CSF flow with upstream enlargement is visible.
+  Local ventricular compression alone is mass effect.
+- Do not use ET, CC, or ED volumes as proof of an imaging finding.
+- Type must state the imaging pattern and a short site-based
+  differential when supported. Label it a radiologic impression,
+  not a histopathologic diagnosis.
+- Do not assign WHO grade or a molecular subtype from MRI.
 - Do not fabricate findings to make the report appear complete.
 
 Use professional, concise radiology-style language, but label the output
@@ -337,6 +373,45 @@ def load_learned_rules():
     return (
         "\n\n# LEARNED RULES FROM PRIOR EVALUATION\n\n"
         + rules_path.read_text(encoding="utf-8")
+    )
+
+
+def load_feature_definitions():
+    definitions_path = PROMPTS_DIR / "05_feature_definitions.md"
+    if not definitions_path.is_file():
+        return ""
+    return (
+        "\n\n# IMAGING FEATURE DEFINITIONS\n\n"
+        + definitions_path.read_text(encoding="utf-8")
+    )
+
+
+def load_tumor_patterns():
+    patterns_path = PROMPTS_DIR / "06_pediatric_tumor_patterns.md"
+    if not patterns_path.is_file():
+        return ""
+    return (
+        "\n\n# PEDIATRIC TUMOR PATTERNS\n\n"
+        + patterns_path.read_text(encoding="utf-8")
+    )
+
+
+def load_correction_checklist():
+    checklist_path = PROMPTS_DIR / "07_report_correction_checklist.md"
+    if not checklist_path.is_file():
+        return ""
+    return (
+        "\n\n# REPORT CORRECTION CHECKLIST\n\n"
+        + checklist_path.read_text(encoding="utf-8")
+    )
+
+
+def load_reporting_guidance():
+    return (
+        load_learned_rules()
+        + load_feature_definitions()
+        + load_tumor_patterns()
+        + load_correction_checklist()
     )
 
 
@@ -1038,7 +1113,7 @@ def generate_image_interpretation(
         types.Part.from_text(
             text=(
                 image_prompt
-                + load_learned_rules()
+                + load_reporting_guidance()
                 + f"\n\nSUBJECT ID: {subject}\n"
                 + "Use only the images supplied for this subject.\n"
                 + "The following images are supplied with metadata.\n\n"
@@ -1107,7 +1182,7 @@ def generate_final_report(
     contents = f"""
 {report_prompt}
 
-{load_learned_rules()}
+{load_reporting_guidance()}
 
 {vocab_block}
 
@@ -1143,6 +1218,16 @@ Use the source measurements exactly.
 Distinguish image findings from model-derived findings.
 Explicitly identify uncertainty and limitations.
 Describe location with anatomy, laterality, and sequence.
+Open Findings with one radiology-style paragraph that states the
+primary site, laterality, and principal imaging features.
+Name only the primary site and the involved structures needed for extent.
+State the epicenter side from the MRI markers first.
+Use the centroid offset only as a supporting measurement.
+If the mass crosses the midline, describe it as midline-centered
+with left or right extension.
+For posterior-fossa masses, name pons, midbrain, medulla, vermis,
+cerebellar hemisphere, and cerebellar peduncle separately when each
+is involved.
 Do not cite slice index ranges.
 Do not write a note on laterality discrepancy.
 MRI panels use radiological convention: on axial and coronal views,
@@ -1150,10 +1235,34 @@ marker R is the patient's right and appears on the viewer's left.
 Use the burned-in R/L/A/P markers for laterality.
 State laterality from the original MRI images and orientation markers.
 Compare T1n with T1c before describing enhancement or hemorrhage.
+State enhancement, cyst or necrosis, edema, mass effect,
+hydrocephalus, hemorrhage, and midline shift as present, absent,
+or not assessable.
+State local ventricular compression, CSF-pathway obstruction,
+temporal-horn or lateral-ventricle dilatation, and transependymal
+T2/FLAIR signal separately.
+Call hydrocephalus present only when ventricular dilatation or
+obstructed CSF flow with upstream enlargement is visible.
+Local ventricular compression alone is mass effect.
+Include one hemorrhage sentence after T1n-T1c comparison.
 Copy volumes only from the structured case summary.
+Do not use ET, CC, or ED volumes in Findings as proof of
+enhancement, cyst, or edema.
 Keep radiological grade as cannot be estimated unless necrosis,
 marked edema, and aggressive margins are actually visible.
 Do not treat enhancement alone as high grade.
+Do not call an intensely enhancing midline, hypothalamic, or
+third-ventricular mass higher-grade from enhancement, hydrocephalus,
+or mass effect.
+Keep Impression as a concise numbered synthesis of the
+principal image-supported findings. A favored imaging pattern
+or short differential may follow when supported.
+Do not recommend treatment, surgery, or urgent clinical
+management.
+Type must state the imaging pattern and a short site-based
+differential when supported. Label it a radiologic impression,
+not a histopathologic diagnosis.
+Do not assign WHO grade or a molecular subtype from MRI.
 Review the optional section vocabulary, but use a listed term only
 when it accurately describes this case.
 """
@@ -1197,12 +1306,39 @@ Keep the same report structure and headings.
 Fix only the checker warnings listed below.
 Do not invent new imaging findings.
 Copy volumes exactly from the structured case summary.
-Use the location/laterality block for left/right and anterior/posterior.
+Use the MRI markers first for left/right, then the location/laterality
+block as a supporting reference.
 Compare T1n with T1c before describing enhancement or hemorrhage.
+State enhancement, cyst or necrosis, edema, mass effect,
+hydrocephalus, hemorrhage, and midline shift as present, absent,
+or not assessable.
+State local ventricular compression, CSF-pathway obstruction,
+temporal-horn or lateral-ventricle dilatation, and transependymal
+T2/FLAIR signal separately.
+Call hydrocephalus present only when ventricular dilatation or
+obstructed CSF flow with upstream enlargement is visible.
+Local ventricular compression alone is mass effect.
+Use the supplied imaging feature definitions.
+Do not use ET, CC, or ED volumes as proof of an imaging finding.
+Do not cite slice index ranges or write a laterality-discrepancy note.
 Keep radiological grade as cannot be estimated unless necrosis,
 marked edema, and aggressive margins are actually visible.
 Do not treat enhancement alone as high grade.
+Do not call an intensely enhancing midline, hypothalamic, or
+third-ventricular mass higher-grade from enhancement, hydrocephalus,
+or mass effect.
+Keep Impression as a concise numbered synthesis of the
+principal image-supported findings. A favored imaging pattern
+or short differential may follow when supported.
+Do not recommend treatment, surgery, or urgent clinical
+management.
+Type must state the imaging pattern and a short site-based
+differential when supported. Label it a radiologic impression,
+not a histopathologic diagnosis.
+Do not assign WHO grade or a molecular subtype from MRI.
 Do not use a reference radiologist report.
+
+{load_reporting_guidance()}
 
 {format_location_block(summary)}
 
@@ -1615,6 +1751,137 @@ def check_generated_report(report_text, summary, subject, output_dir):
             "Grade check: report suggests high-grade characteristics without "
             "documenting necrosis, marked edema, and aggressive margins."
         )
+    midline_site = re.search(
+        r"hypothalam|third ventric|chiasm|suprasellar|"
+        r"midline-centered|centered in the midline|midline mass",
+        findings,
+        re.I,
+    )
+    if assigned_high_grade and midline_site and not mentions_required_grade_features:
+        warnings.append(
+            "Grade check: higher-grade wording was used for a midline, "
+            "hypothalamic, or third-ventricular mass without necrosis, "
+            "marked edema, and aggressive margins."
+        )
+
+    required_features = (
+        ("enhancement", r"enhanc|non-enhancing|post-contrast"),
+        ("cyst or necrosis", r"\bcyst|\bnecro|\bcavit|\bsolid\b"),
+        ("edema", r"edema|oedema|vasogenic"),
+        ("mass effect", r"mass effect|compress|effac|obliterat"),
+        ("hydrocephalus", r"hydrocephal|ventriculomegal"),
+        ("hemorrhage", r"h[ae]morrh|blood product|macrohemorrhage"),
+        ("midline shift", r"midline shift|septal shift|subfalcine|hemispheric shift"),
+    )
+    clinical_text = f"{findings}\n{impression}"
+    for feature_name, pattern in required_features:
+        if not re.search(pattern, clinical_text, re.I):
+            warnings.append(
+                f"Feature check: Findings/Impression do not state {feature_name} "
+                "as present, absent, or not assessable."
+            )
+    if re.search(r"h[ae]morrh|blood product|macrohemorrhage", clinical_text, re.I):
+        if not re.search(r"t1c|post-contrast|t1n|pre-contrast|native t1", clinical_text, re.I):
+            warnings.append(
+                "Hemorrhage check: hemorrhage is discussed without citing "
+                "T1n or T1c comparison."
+            )
+
+    hydrocephalus_present = False
+    for sentence in re.split(r"(?<=[.!?])\s+", clinical_text):
+        if not re.search(r"hydrocephal", sentence, re.I):
+            continue
+        if re.search(
+            r"\b(no|not|without|absent|negative for)\b.{0,48}hydrocephal|"
+            r"hydrocephal.{0,48}\b(absent|not present|not identified|not seen)\b",
+            sentence,
+            re.I,
+        ):
+            continue
+        hydrocephalus_present = True
+        break
+    if hydrocephalus_present and not re.search(
+        r"dilat|enlarg|ventriculomegal|obstruct|temporal horn|"
+        r"transependymal|trapped",
+        clinical_text,
+        re.I,
+    ):
+        warnings.append(
+            "Hydrocephalus check: hydrocephalus is stated as present "
+            "without ventricular dilatation, obstruction, or a trapped "
+            "ventricle. Local compression alone is mass effect."
+        )
+
+    if re.search(
+        r"(enhancing tumor volume|ET volume|cystic cavity volume|"
+        r"edema volume|model-derived edema volume|\b(?:ET|CC|ED)\b.{0,40}\d+(?:\.\d+)?\s*mL)",
+        findings,
+        re.I,
+    ):
+        warnings.append(
+            "Volume-as-finding check: Findings use segmentation volumes as "
+            "proof of enhancement, cyst, or edema."
+        )
+    if re.search(r"\b(axial|coronal|sagittal)\s+slices?\b", report_text, re.I):
+        warnings.append(
+            "Style check: report cites slice index ranges."
+        )
+    if re.search(r"laterality discrepancy", report_text, re.I):
+        warnings.append(
+            "Style check: report contains a laterality-discrepancy note."
+        )
+
+    type_text = extract_section(report_text, 4, "Type")
+    if type_text and type_text != report_text:
+        if not re.search(
+            r"radiologic impression|not histopath|not a histopath|"
+            r"differential",
+            type_text,
+            re.I,
+        ):
+            warnings.append(
+                "Type check: Type does not label the statement as a "
+                "radiologic impression or differential."
+            )
+        if re.search(
+            r"\bWHO grade\b|\bH3[\s.-]?K27M\b|\bH3\.?3 G34\b|"
+            r"\bBRAF\b|\bIDH[- ]mutant\b",
+            type_text,
+            re.I,
+        ):
+            warnings.append(
+                "Type check: Type assigns a WHO grade or molecular "
+                "subtype. Keep Type as an imaging pattern and differential."
+            )
+    if re.search(
+        r"\bH3[\s.-]?K27M[- ]mutant\b|\bBRAF fusion\b|"
+        r"\bIDH[- ]mutant glioma\b",
+        report_text,
+        re.I,
+    ) and not re.search(
+        r"molecular (testing|confirmation)|cannot be (established|"
+        r"determined|assigned) from imaging",
+        report_text,
+        re.I,
+    ):
+        warnings.append(
+            "Molecular check: report names a molecular subtype without "
+            "stating that molecular confirmation is required."
+        )
+
+    impression_text = extract_section(report_text, 3, "Impression")
+    if impression_text and impression_text != report_text:
+        if re.search(
+            r"recommend(?:ed|ation)?|urgent (?:clinical|neurosurgical)|"
+            r"neurosurgical evaluation|CSF diversion|"
+            r"should be (?:treated|operated)",
+            impression_text,
+            re.I,
+        ):
+            warnings.append(
+                "Impression check: Impression recommends treatment, "
+                "surgery, or urgent clinical management."
+            )
 
     source = summary.get("segmentation_source")
     if not source:

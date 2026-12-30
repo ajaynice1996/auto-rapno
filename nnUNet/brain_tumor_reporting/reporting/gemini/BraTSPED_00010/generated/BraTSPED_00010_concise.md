@@ -10,7 +10,7 @@ T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), an
 A large, expansile intra-axial mass is centered in the deep central brain structures, prominently involving the bilateral thalami with left-sided predominance. The lesion is T2/FLAIR hyperintense and T1 hypointense and there is focal enhancement. There is mass effect on the third ventricle and there is no midline shift.
 
 ## 3. Impression
-1. Large expansile deep central intra-axial mass centered in the thalami (left greater than right) with midbrain and periventricular extension, characterized by extensive T2/FLAIR hyperintensity, T1 hypointensity/isointensity, and.
+1. Large expansile deep central intra-axial mass centered in the thalami (left greater than right) with midbrain and periventricular extension, characterized by extensive T2/FLAIR hyperintensity, T1 hypointensity/isointensity.
 2. Significant local mass effect with third ventricular effacement, compression of the left lateral ventricle, right lateral ventricular enlargement, and cistern crowding.
 
 ## 4. Type
@@ -20,7 +20,7 @@ Provisional Radiologic Lesion Category/Type: Deep central intra-axial expansile 
 Deep central brain structures, bi-thalamic (left-dominant), with midbrain and left thalamocortical/periventricular involvement. Infiltrative-appearing with ill-defined margins.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. WHO grade withheld.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

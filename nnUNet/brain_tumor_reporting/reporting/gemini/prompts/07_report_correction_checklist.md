@@ -1,0 +1,122 @@
+# Report correction checklist from the 15-case review
+
+These corrections come from comparing generated reports with
+radiologist reports for BraTSPED_00002, 00003, 00005, 00010,
+00017, 00028, 00029, 00032, 00039, 00046, 00048, 00052,
+00055, 00064, and 00065. They are reporting rules, not
+case-specific diagnoses. Do not copy a radiologist report.
+
+Correct only what the supplied images and case summary
+support. If a feature cannot be assessed, write
+"not assessable on the supplied images."
+
+## Findings
+- Open with one radiology-style paragraph: primary site,
+  laterality, and principal imaging features.
+- State enhancement, cyst or necrosis, edema, mass effect,
+  hydrocephalus, hemorrhage, and midline shift as present,
+  absent, or not assessable.
+- Compare T1n with T1c before calling enhancement or
+  hemorrhage. Include one hemorrhage sentence.
+- Decide edema from T2/FLAIR, not from ED volume.
+- Decide cyst or necrosis from MRI appearance, not from CC
+  volume.
+- Separate intrinsic tumor T2/FLAIR signal from surrounding
+  edema. Several drafts omitted mild edema or treated the
+  whole T2-bright mass as edema.
+- State local ventricular compression, CSF-pathway
+  obstruction, temporal-horn or lateral-ventricle dilatation,
+  and transependymal signal separately.
+- Call hydrocephalus present only when dilatation or
+  obstruction with upstream enlargement is visible.
+  Compression alone is mass effect.
+- Do not cite ET, CC, or ED volumes as proof of an imaging
+  finding.
+- Do not cite slice index ranges.
+- Do not write a laterality-discrepancy note. Keep laterality
+  from the MRI markers and put review items in the checklist.
+
+## Location and laterality
+- Use MRI markers first. Use the centroid only as support.
+- If the mass crosses the midline, write midline-centered
+  with left or right extension.
+- For posterior-fossa masses, name pons, midbrain, medulla,
+  vermis, cerebellar hemisphere, and cerebellar peduncle
+  separately when each is involved.
+- If tumor core is thalamic or capsular, keep that deep site.
+  Do not relocate the mass to a lobe involved only by edema
+  or atlas overlap.
+- Recheck peduncle and cerebellar extension. One pontine
+  draft used centroid right while cerebellar extension needed
+  review. Another posterior-fossa draft omitted vermis.
+
+## Impression
+- Keep a short numbered synthesis of the image-supported
+  findings.
+- Include a provisional pattern or differential only when
+  supported. Otherwise write that the pattern is
+  indeterminate.
+- Do not claim definitive pathology, WHO grade, or
+  molecular subtype.
+- Do not recommend treatment, surgery, or urgent clinical
+  management.
+
+## Type
+- Do not leave Type as a location restatement only.
+- Add the imaging pattern and a short site-based differential
+  when the images support it.
+- Use the supplied pediatric tumor-pattern tables. Match
+  imaging pattern and location. Do not copy a table
+  diagnosis name, WHO grade, or molecular subtype.
+- Keep the label "radiologic impression, not histopathologic
+  diagnosis."
+- Pontine Type may use a diffuse intrinsic / diffuse midline
+  pattern only when diffuse pontine enlargement is visible.
+  A circumscribed or dorsal enhancing brainstem mass should
+  stay a low-grade differential.
+- Hypothalamic, chiasmatic, or third-ventricular Type should
+  include a low-grade midline differential when enhancement
+  is intense. Do not convert that enhancement into a
+  high-grade type.
+
+## Characterization
+- Summarize location, margins, solid/cystic/necrotic
+  appearance, signal, enhancement, edema, and mass effect.
+- Do not repeat the whole Findings section.
+- Keep Characterization consistent with Findings. If Findings
+  say a necrotic core or mild edema is present, Characterization
+  must not omit it.
+
+## Grade
+- Keep grade unestimated unless necrosis, marked edema, and
+  aggressive margins are all visible.
+- Enhancement alone is not high-grade. Pilocytic astrocytoma
+  and other pediatric low-grade tumors can enhance intensely.
+- Do not call an intensely enhancing midline, hypothalamic,
+  or third-ventricular mass higher-grade from enhancement,
+  hydrocephalus, or mass effect.
+- Do not assign a numeric WHO grade.
+- If a directional estimate is given, label it provisional and
+  state that WHO CNS grade requires histopathology and
+  molecular confirmation.
+
+## Sections that must stay evidence-based
+- Examination lists only supplied sequences.
+- Quantitative measurements copy the case summary exactly.
+- Anatomical overlap is spatial correspondence, not invasion.
+- Review checklist names the items that still need human
+  confirmation, especially enhancement, edema, hemorrhage,
+  hydrocephalus, laterality, and posterior-fossa extent.
+
+## Priority corrections seen in the 15 reports
+- Missing feature statements, especially hydrocephalus,
+  hemorrhage, cyst or necrosis, and edema.
+- Hydrocephalus called from compression, or omitted when
+  dilatation or obstruction was described.
+- Hemorrhage omitted, or denied without a T1n-T1c sentence.
+- Edema omitted or decided from volume.
+- Type left as site only, or converted into a named diagnosis.
+- Higher-grade wording on an enhancing midline mass.
+- Posterior-fossa extent incomplete.
+- Slice numbers or laterality-discrepancy notes left in the
+  named report.

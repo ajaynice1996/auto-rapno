@@ -20,7 +20,7 @@ Thalamic / deep-seated gliomatous mass (radiologic impression, not histopatholog
 Deep-seated, centered in the left thalamus with extension into the left ventral diencephalon and upper brainstem interface. Well-circumscribed and sharply marginated on T2/FLAIR.
 
 ## 6. Grade
-The radiological impression is suggestive of lower-grade tumor characteristics (provisional imaging-based estimate). WHO grade withheld.
+The radiological impression is suggestive of lower-grade tumor characteristics (provisional imaging-based estimate). A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

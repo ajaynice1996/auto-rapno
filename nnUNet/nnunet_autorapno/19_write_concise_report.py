@@ -71,7 +71,7 @@ def first_sentence(text: str, limit: int = 36) -> str:
         return "Not stated in the named report."
     parts = [part.strip() for part in re.split(r"(?<=\.)\s+", cleaned) if part.strip()]
     sentence = parts[0] if parts else cleaned
-    return SHORT.clip_words(sentence, limit)
+    return clip_complete(sentence, limit)
 
 
 def polish_opening(sentence: str) -> str:
@@ -150,8 +150,32 @@ def mass_clause(phrase: str) -> str | None:
         "fourth-ventricle mass effect": "there is mass effect on the fourth ventricle",
         "ventricular mass effect": "there is ventricular mass effect",
         "mass effect present": "mass effect is present",
+        "no mass effect": "there is no mass effect",
     }
     return mapping.get(phrase)
+
+
+def clip_complete(text: str, limit: int) -> str:
+    words = text.split()
+    if len(words) <= limit:
+        return text
+    clipped = " ".join(words[:limit])
+    for separator in (". ", "; ", ", "):
+        index = clipped.rfind(separator)
+        if index >= max(20, len(clipped) // 3):
+            clipped = clipped[:index]
+            break
+    clipped = clipped.rstrip(" ,;:")
+    if clipped and not clipped.endswith("."):
+        clipped += "."
+    return clipped
+
+
+def named_phrase(findings: str, impression: str, phrase_fn):
+    primary = phrase_fn(findings)
+    if primary and "not stated" not in str(primary):
+        return primary
+    return phrase_fn(f"{findings}\n{impression}")
 
 
 def hydro_clause(phrase: str) -> str | None:
@@ -186,26 +210,26 @@ def build_concise_findings(report_text: str, subject: str) -> str:
     opening = polish_opening(
         SHORT.first_location_sentence(findings, SHORT.case_side(subject))
     ).rstrip(".")
-    signal = SHORT.signal_phrase(clinical)
+    signal = SHORT.signal_phrase(findings) or SHORT.signal_phrase(clinical)
     sentences = [opening + "."]
     appearance = []
     if signal:
         appearance.append(f"the lesion is {signal}")
-    enhancement = enhancement_clause(SHORT.enhancement_phrase(clinical))
+    enhancement = enhancement_clause(named_phrase(findings, impression, SHORT.enhancement_phrase))
     if enhancement:
         appearance.append(enhancement)
-    cyst = cyst_clause(SHORT.cyst_phrase(clinical))
+    cyst = cyst_clause(named_phrase(findings, impression, SHORT.cyst_phrase))
     if cyst:
         appearance.append(cyst)
     if appearance:
         sentences.append(join_clauses(appearance))
     effects = []
     for clause in (
-        edema_clause(SHORT.edema_phrase(clinical)),
-        mass_clause(SHORT.mass_effect_phrase(clinical)),
-        hydro_clause(SHORT.hydrocephalus_phrase(clinical)),
-        hemorrhage_clause(SHORT.hemorrhage_phrase(clinical)),
-        midline_clause(SHORT.midline_phrase(clinical)),
+        edema_clause(named_phrase(findings, impression, SHORT.edema_phrase)),
+        mass_clause(named_phrase(findings, impression, SHORT.mass_effect_phrase)),
+        hydro_clause(named_phrase(findings, impression, SHORT.hydrocephalus_phrase)),
+        hemorrhage_clause(named_phrase(findings, impression, SHORT.hemorrhage_phrase)),
+        midline_clause(named_phrase(findings, impression, SHORT.midline_phrase)),
     ):
         if clause:
             effects.append(clause)
@@ -229,7 +253,7 @@ def compact_impression(text: str) -> str:
     for raw in text.splitlines():
         stripped = SHORT.clean_inline(raw)
         if re.match(r"^\d+\.\s+", stripped):
-            items.append(SHORT.clip_words(stripped, 28))
+            items.append(clip_complete(stripped, 28))
         if len(items) == 2:
             break
     if items:
@@ -239,7 +263,7 @@ def compact_impression(text: str) -> str:
 
 def compact_type(text: str) -> str:
     cleaned = SHORT.clean_inline(text.replace("\n", " "))
-    sentence = SHORT.clip_words(cleaned, 40) if cleaned else "Not stated in the named report."
+    sentence = clip_complete(cleaned, 40) if cleaned else "Not stated in the named report."
     if "radiologic impression" not in sentence.lower():
         sentence = (
             sentence.rstrip(".")
@@ -265,8 +289,8 @@ def compact_characterization(report_text: str, findings: str) -> str:
         if len(bits) == 2:
             break
     if bits:
-        return SHORT.clip_words(". ".join(bits) + ".", 40)
-    return SHORT.clip_words(findings, 40)
+        return clip_complete(". ".join(bits) + ".", 40)
+    return clip_complete(findings, 40)
 
 
 def compact_grade(text: str) -> str:
@@ -283,9 +307,16 @@ def compact_grade(text: str) -> str:
     chosen = (preferred or fallback or parts or [
         "Radiological grade cannot be reliably estimated from the available imaging data."
     ])[0]
-    chosen = SHORT.clip_words(chosen, 45)
+    chosen = clip_complete(chosen, 45)
     if "who" not in chosen.lower():
-        chosen = chosen.rstrip(".") + ". WHO grade withheld."
+        chosen = chosen.rstrip(".") + ". A numeric WHO CNS grade is not assigned from imaging."
+    else:
+        chosen = re.sub(
+            r"WHO grade withheld\.?",
+            "A numeric WHO CNS grade is not assigned from imaging.",
+            chosen,
+            flags=re.I,
+        )
     return chosen
 
 
@@ -443,7 +474,7 @@ def compact_any_other(text: str) -> str:
             follow = next((item for item in raw_lines[index + 1 :] if item), "")
             if follow:
                 line = f"{line.rstrip(':')}: {follow}"
-        lines.append("- " + SHORT.clip_words(line, 32))
+        lines.append("- " + clip_complete(line, 32))
         if len(lines) == 2:
             break
     return "\n".join(lines) if lines else first_sentence(text, 28)
@@ -455,7 +486,7 @@ def compact_checklist(text: str) -> str:
         stripped = raw.strip()
         if stripped.startswith("- ["):
             body = re.sub(r"^- \[[ xX]\]\s*", "", stripped)
-            items.append("- [ ] " + SHORT.clip_words(SHORT.clean_inline(body), 28))
+            items.append("- [ ] " + clip_complete(SHORT.clean_inline(body), 28))
         if len(items) == 4:
             break
     return "\n".join(items) if items else "- [ ] Confirm the concise Findings against the full named report."

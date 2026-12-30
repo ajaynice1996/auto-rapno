@@ -10,7 +10,7 @@ T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), an
 There is an expansile mass centered in the posterior fossa within the brainstem. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is nodular enhancement, and cystic or necrotic components are present. There is no significant surrounding edema, there is mass effect on the fourth ventricle, hydrocephalus is present, there is no hemorrhage, and there is no midline shift.
 
 ## 3. Impression
-1. Large expansile, infiltrative posterior fossa mass centered in the brainstem (pons, with midbrain and medullary extension) and left-predominant cerebellar hemisphere, containing a central cavitation, exhibiting predominantly non-enhancing.
+1. Large expansile, infiltrative posterior fossa mass centered in the brainstem (pons, with midbrain and medullary extension) and left-predominant cerebellar hemisphere, containing a central cavitation.
 2. Severe mass effect with fourth ventricle effacement and aqueductal compression leading to secondary obstructive supratentorial hydrocephalus.
 
 ## 4. Type
@@ -20,7 +20,7 @@ Infiltrative brainstem / diffuse midline tumor spectrum (radiologic impression, 
 Deep posterior fossa / brainstem-centered (pons, midbrain, medulla) with left-predominant cerebellar extension. Poorly marginated, diffusely infiltrative.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. WHO grade withheld.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

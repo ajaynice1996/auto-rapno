@@ -20,7 +20,7 @@ Right temporal intra-axial neoplasm (radiologic impression, not histopathologic 
 Cortical-subcortical and deep white matter of the right temporal lobe. Irregular peripheral enhancement with perilesional edema boundaries.
 
 ## 6. Grade
-Radiological grade cannot be estimated based on imaging features alone. WHO grade withheld.
+Radiological grade cannot be estimated based on imaging features alone. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

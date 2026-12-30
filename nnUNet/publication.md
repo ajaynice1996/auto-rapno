@@ -1,12 +1,28 @@
 # Automated pediatric brain-tumor MRI reporting
 
-This file contains draft Methods and Results text for the reporting section of the manuscript. Segmentation-model training and mask-fusion methods are assumed to be already written. The reporting pipeline described here starts from the fused tumor mask and the four co-registered MRI sequences.
+This file contains draft theory, Methods, and Results text for the reporting section of the manuscript. Segmentation-model training and mask-fusion methods are assumed to be already written. The reporting pipeline described here starts from the tumor mask and the four co-registered MRI sequences.
 
-The current intended tumor-mask source for reporting is the class-specific ensemble:
+The intended tumor-mask source for reporting is the class-specific ensemble:
 
 `nnUNet_results/Dataset202_BraTS/class_ensembles/<subject>.nii.gz`
 
 Labels are 0 = background, 1 = enhancing tumor (ET), 2 = non-enhancing tumor (NET), 3 = cystic/necrotic component (CC), and 4 = perilesional edema (ED). Tumor core (TC) is the union of labels 1–3. Whole tumor (WT) is the union of labels 1–4.
+
+The current reporting evaluation uses 15 completed named reports through BraTSPED_00065, together with the matching concise all-section reports. Mask sources in that 15-case set are mixed and are reported separately.
+
+---
+
+## Theoretical framework
+
+Pediatric brain-tumor MRI reporting requires a reviewable draft that states lesion site and laterality, sequence-specific signal, enhancement after comparison of native and post-contrast T1, cystic or necrotic appearance, edema, mass effect, hydrocephalus, hemorrhage, and midline shift. The same draft must keep model-derived tumor compartments separate from imaging interpretation. ET, NET, CC, and ED are segmentation labels. They support quantitative reporting. They do not establish histology, WHO grade, or molecular subtype.
+
+The reporting problem is therefore a grounded synthesis task. The language model receives four co-registered sequences (T1n, T1c, T2w, and T2-FLAIR), segmentation overlays, anatomical parcellation, and a structured case summary. Age, sex, symptoms, clinical history, pathology, molecular results, and the radiologist report are withheld. The intended product is a RAPNO-oriented research draft for later radiologist review.
+
+Two design constraints follow from that theory. Imaging claims must be traceable to the supplied MRI, and numerical claims must be copied from the structured case summary. The draft must also remain conservative where the supplied data cannot support a clinical conclusion. Enhancement alone is insufficient for a high-grade statement, because pediatric tumors such as pilocytic astrocytoma can enhance intensely and remain low grade. Anatomical overlap is spatial correspondence after alignment. It is spatial correspondence, not proof of invasion.
+
+A second theoretical question is report form. A long structured draft can preserve evidence, measurements, and review items. A radiologist Findings paragraph is shorter and closer to clinical reading style. The pipeline therefore keeps the full named report unchanged and writes a second all-section report whose Findings are condensed locally from that named report. The concise report tests whether the same clinical content can be carried at a length comparable to the radiologist Findings.
+
+Evaluation follows the same theory. Because the generated drafts and the radiologist reports differ in length and section structure, n-gram overlap is a secondary measure. The primary endpoints are structured clinical comparisons that can be recomputed from Findings and Impression: laterality, anatomical location, feature polarity, exact volume copying, reporting constraints, and a local checker. These automated scores are a feasibility screen. They do not replace a blinded radiologist reader study.
 
 ---
 
@@ -16,7 +32,7 @@ Labels are 0 = background, 1 = enhancing tumor (ET), 2 = non-enhancing tumor (NE
 
 After tumor segmentation, each case was converted into a structured, image-grounded reporting package and submitted to a two-stage large language model (LLM) workflow. The workflow was designed to produce a RAPNO-oriented research draft for later radiologist review. It was not designed to issue a clinical diagnosis, WHO grade, molecular subtype, or treatment recommendation.
 
-The reporting pipeline had six computational stages:
+The reporting pipeline had seven computational stages:
 
 1. Brain parcellation of the native T1-weighted image with SynthSeg.
 2. Alignment check of the T1 image, tumor mask, and SynthSeg map.
@@ -24,6 +40,7 @@ The reporting pipeline had six computational stages:
 4. Combined tumor–anatomy visualization.
 5. Preparation of original MRI panels, segmentation overlays, and a structured case summary.
 6. Two-stage Gemini report generation, local report checking, and optional correction.
+7. Local condensation of the named report into a concise all-section report and PDF.
 
 No age, sex, symptoms, clinical history, pathology, or molecular results were supplied. The LLM was instructed not to invent these items.
 
@@ -41,7 +58,7 @@ Tumor–anatomy overlap was computed on the native T1 grid. For each tumor compo
 - `percent_tumor_in_anatomy`, the fraction of that tumor component overlapping an anatomical region;
 - `percent_anatomy_occupied`, the fraction of the anatomical region overlapped by the tumor component.
 
-These quantities were treated as spatial correspondence after alignment. They were not treated as proof of invasion, infiltration, tissue destruction, or tumor origin.
+These quantities were treated as spatial correspondence after alignment. They were treated as spatial correspondence, not as proof of invasion, infiltration, tissue destruction, or tumor origin.
 
 A location–laterality block was then derived from the WT mask. Laterality used the tumor centroid relative to the volume midline: a negative offset from the midline was patient left. Anterior–posterior and superior–inferior positions were derived from the native orientation. The block also stored the top WT SynthSeg regions and hemisphere overlap volumes. This block was supplied to the LLM as the authoritative spatial reference, to be confirmed on the burned-in MRI orientation markers.
 
@@ -249,6 +266,12 @@ After synthesis, a local selection file (`04_report_selection.md`) copied the pu
 
 The complete synthesized report, including QC and Limitations, was retained in `{subject}_report.md`. The Stage 1 interpretation was retained in `{subject}_interpretation.md`.
 
+### Concise all-section report
+
+After the named report existed, a local condenser wrote a second report, `{subject}_concise.md`, and a PDF. The named report was left unchanged. The concise report kept the same 11 sections. Findings were rewritten as a radiology-style paragraph condensed from the named report. Volumes and leading anatomical overlaps were taken from the prepared case summary when available. This step did not call Gemini and did not use the radiologist report.
+
+The concise report is a second review product. It is closer in Findings length to a radiologist paragraph. It can omit statements that remain in the named report, so both products were scored.
+
 ### Local report checker
 
 After each synthesized report, a local checker ran without calling the LLM. It compared the report with the case summary and recorded warnings for:
@@ -260,26 +283,30 @@ After each synthesized report, a local checker ran without calling the LLM. It c
 - a high-grade statement without documented necrosis, edema, and margins;
 - a missing segmentation-source field.
 
-The checker wrote `{subject}_report_qc.json`.
+Checker warnings were recomputed for the 15-case evaluation after generated QC JSON files had been removed from the cleaned report folders.
 
-### Evaluation design: what was given
+### Evaluation design
 
-Evaluation used two sources. Neither source was used as hidden generation input.
+Fifteen completed named reports through BraTSPED_00065 were scored:
 
-1. **Local checker output.** This used only the generated report and the structured case summary.
-2. **Original radiologist reports.** When a matching `.docx` report was present under `image_2_report/REPORTS/`, it was read only after generation. The evaluation extracted laterality mentions and a predefined set of location keywords, then compared them with the generated Findings and Impression.
+`BraTSPED_00002`, `00003`, `00005`, `00010`, `00017`, `00028`, `00029`, `00032`, `00039`, `00046`, `00048`, `00052`, `00055`, `00064`, and `00065`.
 
-The reference-report comparison recorded:
+BraTSPED_00082 was excluded because generation did not finish cleanly. The matching radiologist `.docx` report was read only after generation. The same evaluator scored the named report and the concise report.
 
-- dominant laterality in the reference report and in the generated report;
-- location keywords present in each text;
-- shared location keywords;
-- severe errors, defined as a left/right mismatch or no shared major site term;
-- an overall severity of `acceptable` or `severe`.
+Clinical comparison used Findings and Impression. Laterality was the dominant side by counts of left, right, and midline. A left/right reversal was counted separately. Location used a closed synonym set. Imaging features were enhancement, edema, cyst or necrosis, mass effect, hydrocephalus, hemorrhage, and midline shift. Each feature was labeled present, absent, uncertain, or not mentioned, using negation-aware sentence matching. Radiologist-feature recall counted only features stated as present or absent by the radiologist and required the same generated polarity. Volume fidelity required exact copying of ET, NET, CC, ED, TC, and WT. ROUGE measured wording overlap and was treated as secondary.
+
+The 15 reports did not all use the same tumor-mask source:
+
+| Mask source | Cases |
+|---|---|
+| Unrecorded earlier masks | 00002, 00003 |
+| Earlier prediction folder | 00005, 00010 |
+| Class ensemble | 00029, 00032, 00039 |
+| `labelsTr` | 00017, 00028, 00046, 00048, 00052, 00055, 00064, 00065 |
+
+These groups are reported separately. The 15 reports should not be pooled as one segmentation pathway.
 
 This automated comparison is a screening check. It is not a substitute for blinded radiologist scoring of report completeness, factual accuracy, or clinical usefulness.
-
-A separate vocabulary-comparison file recorded which optional section terms appeared in the generated report. Absence of a vocabulary term was not treated as a report error.
 
 ---
 
@@ -295,113 +322,53 @@ The reporting pipeline produced, for each processed subject:
 - a combined tumor–anatomy figure;
 - original MRI panels and segmentation overlays;
 - a structured case summary and image inventory;
-- Stage 1 interpretation, full synthesized report, named selected report, checker JSON, and vocabulary comparison.
+- Stage 1 interpretation, full synthesized report, named selected report, concise all-section report, and concise PDF.
 
-At the time of writing, named research-draft reports had been generated for nine validation subjects:
+Named and concise reports were available for the 15 validation subjects listed above. Only BraTSPED_00029, 00032, and 00039 currently have named reports generated from the final class-ensemble masks. The remaining reports used previously available or `labelsTr` mask sources and are therefore reported separately from the ensemble-based cases.
 
-`BraTSPED_00002`, `00003`, `00005`, `00010`, `00017`, `00028`, `00029`, `00032`, and `00039`.
+### Named-report evaluation
 
-`BraTSPED_00046` had complete ensemble-based reporting inputs and a passed dry run, but report generation stopped after a Gemini free-tier daily quota error. The remaining validation cases had not yet completed named-report generation.
+All 15 named reports contained the 11 selected sections and copied all 90 tumor-component volumes exactly. Mean length was 1,085 words, compared with 161 words in the radiologist reports. Mean Findings length was 289 words, compared with 54 words.
 
-The nine completed reports did not all use the same tumor-mask source. This is important for interpretation of the current reporting results:
+Lexical overlap was low, as expected for a long structured draft compared with a short radiologist paragraph. Mean Findings ROUGE-1 F1 was 0.230, ROUGE-2 F1 was 0.073, and ROUGE-L F1 was 0.136. Impression ROUGE-L F1 was 0.099. Shared-section ROUGE-L F1 was 0.144.
 
-| Subject | Mask source used for the generated report | Image set used | Checker warnings | Reference-report screen |
-|---|---|---|---|---|
-| BraTSPED_00002 | not recorded in the case summary | not recorded | 1 | acceptable |
-| BraTSPED_00003 | not recorded in the case summary | not recorded | 2 | acceptable |
-| BraTSPED_00005 | earlier prediction folder | full, 34 images | 1 | acceptable |
-| BraTSPED_00010 | earlier prediction folder | full, 34 images | 0 | acceptable |
-| BraTSPED_00017 | reference `labelsTr` mask | auto, finished on fast, 10 images | 0 | acceptable |
-| BraTSPED_00028 | reference `labelsTr` mask | fast, 10 images | 0 | acceptable |
-| BraTSPED_00029 | class ensemble | auto, finished on fast, 10 images | 0 | acceptable |
-| BraTSPED_00032 | class ensemble | auto, finished on fast, 10 images | 0 | acceptable |
-| BraTSPED_00039 | class ensemble | auto, fell back to full, 35 images | 1 | acceptable |
+Clinical agreement was higher than the lexical scores. Location-keyword recall was 0.927, precision was 0.538, and F1 was 0.669. The lower precision reflects additional adjacent sites named in the longer generated Findings. Laterality matched in 10 of 15 cases by the word-count rule, and in 10 of 12 cases in which the radiologist stated a side. No case reversed left and right. Three radiologist brainstem reports (00055, 00064, 00065) never used left, right, or midline, while the generated drafts used midline. BraTSPED_00010 and BraTSPED_00052 remain laterality review items. For 00052, generated Findings place the mass 8.76 mm to the right, while the radiologist described left middle cerebellar peduncle and left cerebellar extension.
 
-Only `BraTSPED_00029`, `00032`, and `00039` currently have named reports generated from the final class-ensemble masks. Earlier reports remain useful as pipeline demonstrations, but they should not be pooled with the ensemble-based reports as if the mask source were identical.
+Radiologist-feature recall was 0.775. When both reports stated a feature as present or absent, polarity agreed in 0.859 of those co-mentioned features. Mass effect and midline shift were recovered in every radiologist-stated case. Enhancement recall was 0.933, cyst or necrosis 0.769, hemorrhage 0.692, edema 0.625, and hydrocephalus 0.444. Hydrocephalus was the least consistently recovered feature.
+
+The local checker passed in 11 of 15 named reports. Warnings remained for a missing segmentation-source field in 00002 and 00003, higher-grade wording without the required grade features in 00003 and 00005, and anterior/posterior wording in 00039. Named drafts withheld a WHO grade in 14 of 15 cases. BraTSPED_00048 mentioned WHO grade only in a caveat that enhancement alone does not establish grade.
+
+Grade statements were intentionally more conservative than the radiologist reports. All 15 radiologist reports assigned a grade or grade range. Directional agreement occurred in 4 of 15 named reports (00002, 00003, 00028, 00032). Ten generated reports left grade unestimated while the radiologist assigned high grade. BraTSPED_00005 used higher-grade wording while the radiologist favored WHO 1–2.
+
+### Concise-report evaluation
+
+All 15 concise reports also contained the 11 sections and copied all 90 volumes exactly. Mean length was 459 words. Mean concise Findings length was 58 words, close to the radiologist Findings mean of 54 words.
+
+Because the concise Findings are closer in length and wording to the radiologist paragraphs, lexical and location scores rose. Findings ROUGE-1 F1 was 0.395, ROUGE-2 F1 was 0.145, and ROUGE-L F1 was 0.279. Location precision rose to 0.642, recall was 0.827, and F1 was 0.714. Laterality was unchanged at 10 of 15, with no left/right reversal.
+
+Feature recall fell to 0.718, and co-mention agreement fell to 0.797. Mass-effect recall fell from 1.000 to 0.833, edema from 0.625 to 0.500, and hemorrhage from 0.692 to 0.615. Hydrocephalus recall remained 0.444. The drop occurred because shortening removed some named-report statements. BraTSPED_00002 lost the named mass-effect statement. BraTSPED_00029 lost edema, mass effect, and hemorrhage from the shortened Findings and Impression.
+
+The checker passed in 9 of 15 concise reports. The automated constraint score for WHO-grade withholding was 0 because every concise Grade section contains the phrase “WHO grade withheld.” That phrase is a withholding statement. No concise report assigned a numeric WHO grade.
+
+### Subgroup results
+
+The first nine named reports retained laterality agreement in 8 of 9 cases, location F1 0.674, feature recall 0.750, and checker pass 5 of 9. The six later drafts among 00046–00065 had location F1 0.662, feature recall 0.815, and checker pass 6 of 6. Their laterality score was 2 of 6 by the word-count rule, largely because three radiologist reports left the side unstated.
+
+The eight `labelsTr` named reports had laterality agreement in 4 of 8 cases, location F1 0.655, feature recall 0.784, and checker pass 8 of 8.
+
+The three class-ensemble named reports had laterality accuracy 1.000, location F1 0.724, feature recall 0.933, and checker pass 2 of 3. BraTSPED_00032 remained the closest content match. BraTSPED_00039 remained a hydrocephalus disagreement: the generated report described obstructive hydrocephalus, whereas the radiologist report stated that significant supratentorial hydrocephalus was absent.
 
 ### Ensemble-based reporting cases
 
 The three reports generated from the class-ensemble masks illustrate the intended reporting pathway.
 
-**BraTSPED_00029.** WT volume was 11.904 mL. ET was 4.288 mL, NET 6.381 mL, CC 1.235 mL, and ED 0.000 mL. The location block assigned a left-sided, anterior lesion. The named report described a solid-cystic mass centered in the left thalamus, with thick peripheral and nodular enhancement around a non-enhancing core. Auto mode used the fast 10-image set. After one correction, the checker passed. The reference-report screen was acceptable, with shared location terms including thalamus/thalamic and ventricle, and compatible left laterality.
+**BraTSPED_00029.** WT volume was 11.904 mL. ET was 4.288 mL, NET 6.381 mL, CC 1.235 mL, and ED 0.000 mL. The named report described a solid-cystic mass centered in the left thalamus, with thick peripheral and nodular enhancement around a non-enhancing core. Laterality agreed. Feature recall was 1.000. On content read, generated hemorrhage and mild edema still differed from the radiologist report. The concise report dropped edema, mass effect, and hemorrhage.
 
-**BraTSPED_00032.** WT volume was 64.837 mL. ET was 7.391 mL, NET 50.126 mL, CC 0.059 mL, and ED 7.261 mL. The location block assigned a right-sided lesion. The named report described a thick-walled rim-enhancing mass in the right parieto-occipital white matter, with surrounding edema and local ventricular compression. Auto mode used the fast 10-image set, and the checker passed on the first synthesized report. The reference-report screen was acceptable, with shared terms occipital and ventricle, and compatible right laterality.
+**BraTSPED_00032.** WT volume was 64.837 mL. ET was 7.391 mL, NET 50.126 mL, CC 0.059 mL, and ED 7.261 mL. The named report described a thick-walled rim-enhancing mass in the right parieto-occipital white matter, with surrounding edema and local ventricular compression. Laterality agreed, location F1 was 0.800, and every radiologist-stated Findings feature was recovered with the same polarity.
 
-**BraTSPED_00039.** WT volume was 56.699 mL. ET was 0.617 mL, NET 53.200 mL, CC 2.882 mL, and ED 0.000 mL. The location block assigned a midline lesion. The named report described an expansile posterior-fossa mass centered in the brainstem, with left-predominant cerebellar extension, fourth-ventricle effacement, and obstructive hydrocephalus. Auto mode started on the fast set, corrected the report, and then fell back to the full 35-image set because a checker warning remained. The final checker still recorded one anterior/posterior warning: the location block was anterior, while the report described a posterior-fossa mass. The reference-report screen remained acceptable, with shared terms brainstem, cerebellum, and pons.
+**BraTSPED_00039.** WT volume was 56.699 mL. ET was 0.617 mL, NET 53.200 mL, CC 2.882 mL, and ED 0.000 mL. The named report described an expansile posterior-fossa mass centered in the brainstem, with left-predominant cerebellar extension, fourth-ventricle effacement, and obstructive hydrocephalus. The checker recorded one anterior/posterior warning: the location block was anterior, while the report described a posterior-fossa mass. The generated report omitted vermis and left pulvinar, and hydrocephalus differed from the radiologist report.
 
-These three cases show that the reporting package can carry sequence images, overlays, volumes, and anatomical context into a structured draft, while still leaving residual spatial-wording issues for human review.
-
-### Checker results across completed reports
-
-Among the nine named reports, five had no checker warnings (`00010`, `00017`, `00028`, `00029`, `00032`). Four had one or two warnings:
-
-- `00002`: missing segmentation-source field;
-- `00003`: high-grade wording without the required grade features, and missing segmentation-source field;
-- `00005`: high-grade wording without the required grade features;
-- `00039`: anterior/posterior wording relative to the location block.
-
-The grade warnings are consistent with the reporting rule that enhancement, mass effect, or hydrocephalus alone are not enough for a high-grade statement. The `00039` warning shows that posterior-fossa anatomy can conflict with a centroid-based anterior/posterior label and should be reviewed on the images.
-
-### Reference-report evaluation
-
-For all nine completed reports, a matching radiologist `.docx` report was available and was used only as an evaluation key. In every case, the automated screen classified the generated report as `acceptable`: there was no left/right reversal and at least one major site term was shared with the reference report.
-
-Laterality agreement was compatible for `00002`, `00003`, `00005`, `00017`, `00028`, `00029`, `00032`, and `00039`. For `00010`, the generated report was left-dominant, while the reference report used midline wording and did not mention left. The automated screen still classified the case as acceptable because it did not meet the severe-error definition.
-
-Shared location terms were case-dependent. Examples include:
-
-- `00005`: chiasm, hypothalamus, suprasellar region, thalamus, ventricle;
-- `00017`: temporal lobe, ventricle;
-- `00028`: occipital lobe, ventricle;
-- `00029`: thalamus, ventricle;
-- `00032`: occipital lobe, ventricle;
-- `00039`: brainstem, cerebellum, pons.
-
-This evaluation does **not** establish that the generated reports are clinically equivalent to the radiologist reports. Keyword overlap can miss errors in enhancement pattern, edema extent, ventricular compression, or differential diagnosis. A formal reader study is still required before any clinical claim.
-
-### What the generated reports contain
-
-The named reports follow the selected RAPNO-oriented research-draft format. Each report includes the supplied sequences, image-based findings, a numbered impression, a provisional radiologic type, characterization, a constrained grade statement, exact model-derived volumes, anatomical overlap, a short summary, additional caveats, and a review checklist. The reports repeatedly state that they are automated drafts requiring qualified radiologist review, and that type or grade statements are imaging impressions rather than histopathologic diagnoses.
-
-The reports also preserve the numerical values from the case summary. For example, the ensemble-based `00032` report lists ET 7.391 mL, NET 50.126 mL, CC 0.059 mL, ED 7.261 mL, TC 57.576 mL, and WT 64.837 mL, matching the structured summary and the ensemble mask.
-
-### Current limitations of the reporting results
-
-The reporting results should be interpreted with the following limits:
-
-- Only nine named reports have been generated, and only three of those currently use the final class-ensemble masks.
-- Demographics, clinical history, DWI/ADC, and SWI/T2* were not supplied, so cellularity, microhemorrhage, and clinical context could not be assessed.
-- Fast-mode reports see about 10 images. Coronal and sagittal findings are limited mainly to the T1c multiplanar figure and the anatomy figure unless full mode is used.
-- Anatomical overlap can be affected by mass effect, registration error, and SynthSeg error. Some atlas labels near the midline or skull base may not match the MRI site and require review.
-- The automated reference-report screen checks laterality and location keywords only.
-- LLM outputs remain stochastic research drafts. They are not a clinical reporting system.
-
-### What the reporting results test
-
-The reporting result tests whether a case that has already been converted into images, overlays, and a structured JSON summary can be written as a sectioned research draft that a radiologist can review. The comparison is between the generated named report and the original radiologist report for the same subject. The radiologist report was withheld during generation and was read only afterward. Agreement is therefore a post hoc feasibility comparison, not a blinded reader study and not proof that the draft is clinically equivalent to expert reporting.
-
-### Quantitative comparison with radiologist reports
-
-Nine generated named reports were compared with the nine matching radiologist reports. Every generated report contained all 11 selected sections. Every radiologist report contained the seven narrative sections Findings, Impression, Type, Characterization, Grade, Summary, and Any other. The radiologist reports did not contain an examination inventory, an ET/NET/CC/ED volume table, an anatomical-overlap section, or a review checklist. Those four generated sections are additional structured outputs and cannot be scored as recall against the radiologist text.
-
-The generated reports were substantially longer. Mean word counts were 1,084 words for a named generated report and 172 words for the matching radiologist report. Section-level means are shown below.
-
-| Section | Mean generated words | Mean radiologist words | Generated reports containing the section | Radiologist reports containing the section |
-|---|---:|---:|---:|---:|
-| Findings | 275 | 59 | 9/9 | 9/9 |
-| Impression | 85 | 14 | 9/9 | 9/9 |
-| Type | 14 | 5 | 9/9 | 9/9 |
-| Characterization | 76 | 19 | 9/9 | 9/9 |
-| Grade | 51 | 9 | 9/9 | 9/9 |
-| Summary | 41 | 23 | 9/9 | 9/9 |
-| Any other | 65 | 25 | 9/9 | 9/9 |
-| Quantitative measurements | present | absent | 9/9 | 0/9 |
-| Anatomical overlap | present | absent | 9/9 | 0/9 |
-| Review checklist | present | absent | 9/9 | 0/9 |
-
-Findings location-keyword recall averaged 0.92 and precision averaged 0.56. Recall was 1.00 in seven cases, 0.75 in BraTSPED_00039, and 0.50 in BraTSPED_00010. The lower precision means the longer generated Findings named additional sites, such as ventricle, adjacent lobe, or brainstem, beyond the shorter radiologist Findings. Dominant laterality agreed in 8 of 9 cases. The exception was BraTSPED_00010, where the generated report was left-dominant and the radiologist report used midline wording. No case had a left/right reversal. All six component volumes in the generated quantitative table matched the JSON case summary in all 9 reports (54/54 values). The local checker had no warnings in 5 of 9 reports.
-
-Grade statements were not directly comparable. All 9 radiologist reports assigned a radiologic grade or grade range. The generated reports were instructed not to assign a WHO grade and to leave grade unestimated unless necrosis, marked edema, and aggressive margins were all visible. Under that rule, 4 generated reports gave a directional lower- or higher-grade imaging impression that matched the radiologist direction (00002, 00003, 00028, 00032), 4 left grade unestimated when the radiologist assigned high grade (00010, 00017, 00029, 00039), and 1 suggested higher-grade features when the radiologist favored a lower-grade range (00005).
+These three cases show that the reporting package can carry sequence images, overlays, volumes, and anatomical context into a structured draft, while still leaving residual spatial-wording and ventricular-effect issues for human review.
 
 ### Findings comparison for the three ensemble-based reports
 
@@ -413,29 +380,47 @@ The three reports generated from the final class-ensemble masks were read sectio
 | 00032 | Both: right parieto-occipital | Both: peripheral and nodular enhancement | Both: central necrotic or cystic component | Both present; generated described extensive FLAIR abnormality, radiologist described mild edema | Both: compression of the right occipital horn | Generated: no obstructive hydrocephalus. Radiologist: not stated | Both: no convincing intralesional hemorrhage | Both: higher-grade imaging impression; radiologist stated WHO IV |
 | 00039 | Shared: pons, brainstem, left cerebellum. Generated omitted vermis and left pulvinar | Generated: predominantly non-enhancing with a tiny mural focus. Radiologist: heterogeneous enhancement | Both: internal non-enhancing or cavitary component | Generated discussed edema as 0.0 mL. Radiologist did not state edema | Generated: fourth-ventricle effacement. Radiologist: expansion and cisternal distortion | Generated: obstructive hydrocephalus. Radiologist: no significant supratentorial hydrocephalus | Both: no definite hemorrhage | Generated: unestimated. Radiologist: WHO 4 |
 
-### Example case: BraTSPED_00032 Findings
+### Example case: BraTSPED_00032
 
-BraTSPED_00032 is the cleanest current ensemble example: the checker passed, laterality agreed, and the principal Findings elements agreed. The generated Findings contained 323 words and the radiologist Findings contained 55 words. The table below keeps one section only.
+BraTSPED_00032 is the cleanest current ensemble example: laterality agreed, location F1 was 0.800, and every radiologist-stated Findings feature was recovered with the same polarity. The named Findings contained 314 words, the concise Findings contained 59 words, and the radiologist Findings contained 52 words.
 
-| Findings element | Radiologist report | Generated report |
-|---|---|---|
-| Site and laterality | Heterogeneous expansile intra-axial lesion in the right parieto-occipital region | Solitary thick-walled mass centered in the deep white matter of the right parieto-occipital region; centroid offset +26.31 mm to the right of midline |
-| Composition | Mixed solid and cystic components, with central necrotic cystic areas | Thick irregular nodular peripheral wall surrounding a central fluid-intensity necrotic or cystic core |
-| Enhancement | Peripheral and nodular internal enhancement | Thick circumferential rim-like enhancement with lobulated nodular borders; central cavity non-enhancing after T1n–T1c comparison |
-| Signal | Not separately itemized | T1n-hypointense core; T2-hyperintense cavity; incomplete FLAIR suppression |
-| Edema | Mild surrounding vasogenic edema | Extensive perilesional FLAIR hyperintensity in the right parietal and occipital white matter |
-| Mass effect | Compression and near-complete obliteration of the right occipital horn | Compression and mild effacement of the occipital horn and posterior body of the right lateral ventricle |
-| Hydrocephalus and midline shift | Not stated | No trapped horn or overt obstructive hydrocephalus; septum pellucidum centered without significant shift |
-| Hemorrhage | No convincing intralesional hemorrhage | No macrohemorrhage on T1n; microhemorrhage not assessable because SWI/T2* was not supplied |
-| Quantitative volumes | Not reported | ET 7.391 mL, NET 50.126 mL, CC 0.059 mL, ED 7.261 mL, TC 57.576 mL, WT 64.837 mL |
+| Findings element | Radiologist report | Named report | Concise report |
+|---|---|---|---|
+| Site and laterality | Heterogeneous expansile intra-axial lesion in the right parieto-occipital region | Solitary thick-walled mass centered in the deep white matter of the right parieto-occipital region; centroid offset +26.31 mm to the right of midline | Solitary thick-walled mass centered in the deep white matter of the right parieto-occipital region |
+| Composition | Mixed solid and cystic components, with central necrotic cystic areas | Thick irregular nodular peripheral wall surrounding a central fluid-intensity necrotic or cystic core | Cystic or necrotic components present |
+| Enhancement | Peripheral and nodular internal enhancement | Thick circumferential rim-like enhancement after T1n–T1c comparison; central cavity non-enhancing | Rim enhancement |
+| Edema | Mild surrounding vasogenic edema | Extensive perilesional FLAIR hyperintensity in the right parietal and occipital white matter | Surrounding edema present |
+| Mass effect | Compression and near-complete obliteration of the right occipital horn | Compression and mild effacement of the occipital horn and posterior body of the right lateral ventricle | Ventricular mass effect |
+| Hydrocephalus and midline shift | Not stated | No overt obstructive hydrocephalus; septum pellucidum centered without significant shift | No hydrocephalus; no midline shift |
+| Hemorrhage | No convincing intralesional hemorrhage | No macrohemorrhage on T1n; microhemorrhage not assessable because SWI/T2* was not supplied | No hemorrhage |
+| Quantitative volumes | Not reported | ET 7.391 mL, NET 50.126 mL, CC 0.059 mL, ED 7.261 mL, TC 57.576 mL, WT 64.837 mL | Same six volumes |
 
-The generated Impression for this case favored a pediatric high-grade neuroepithelial neoplasm. The radiologist Impression was “pediatric high-grade glioma,” and the radiologist Grade was WHO Grade IV as a radiologic impression. The generated Grade stated a higher-grade imaging estimate and explicitly withheld a WHO grade.
+The generated Impression favored a pediatric high-grade neuroepithelial neoplasm. The radiologist Impression was “pediatric high-grade glioma,” and the radiologist Grade was WHO Grade IV as a radiologic impression. The generated Grade stated a higher-grade imaging estimate and withheld a WHO grade.
 
-### Suggested manuscript wording for the reporting result
+### Priority review cases
 
-A concise Results paragraph consistent with the current evidence is:
+- `00005`: grade direction disagrees with the radiologist.
+- `00010`: missed hemorrhage, cyst, and hydrocephalus.
+- `00052`: generated laterality against radiologist left cerebellar extension, and missed thalamic involvement.
+- `00003`: internal laterality conflict between Stage 1 and atlas overlap.
+- `00065`: generated hydrocephalus against radiologist no hydrocephalus.
+- `00029` concise: edema, mass effect, and hemorrhage dropped from the shortened Findings.
 
-> Nine automated research drafts were compared with the matching radiologist reports after generation, without using those reports as model input. Every draft contained the 11 required sections. Mean length was 1,084 words, compared with 172 words in the radiologist reports. Findings location-keyword recall averaged 0.92 and dominant laterality agreed in 8 of 9 cases, with no left/right reversal. All 54 reported tumor-component volumes matched the structured case summary. In the three class-ensemble drafts, the principal site was reproduced, while enhancement pattern, edema extent, hemorrhage, and hydrocephalus still differed in individual cases. Grade statements were intentionally more conservative than the radiologist reports and were not assigned a WHO grade. These results support feasibility of structured draft generation and do not establish clinical equivalence to expert reporting.
+### Current limitations of the reporting results
+
+The reporting results should be interpreted with the following limits:
+
+- Fifteen named reports have been generated, and only three of those currently use the final class-ensemble masks.
+- Demographics, clinical history, DWI/ADC, and SWI/T2* were not supplied, so cellularity, microhemorrhage, and clinical context could not be assessed.
+- Fast-mode reports see about 10 images. Coronal and sagittal findings are limited mainly to the T1c multiplanar figure and the anatomy figure unless full mode is used.
+- Anatomical overlap can be affected by mass effect, registration error, and SynthSeg error. Some atlas labels near the midline or skull base may not match the MRI site and require review.
+- Automated laterality uses word counts. Keyword features can miss paraphrases and negated statements.
+- Named drafts are longer and more structured than the radiologist reports. Concise drafts are closer in length, but they can omit stated named-report findings.
+- LLM outputs remain stochastic research drafts. They are not a clinical reporting system.
+
+### What the reporting results test
+
+The reporting result tests whether a case that has already been converted into images, overlays, and a structured JSON summary can be written as a sectioned research draft that a radiologist can review. The comparison is between the generated report and the original radiologist report for the same subject. The radiologist report was withheld during generation and was read only afterward. Agreement is therefore a post hoc feasibility comparison, not a blinded reader study and not proof that the draft is clinically equivalent to expert reporting.
 
 ---
 
@@ -460,24 +445,35 @@ A concise Results paragraph consistent with the current evidence is:
 
 ### Evaluation inputs
 
-- Generated report text
+- Named report `{subject}.md`
+- Concise report `{subject}_concise.md`
 - Structured case summary
 - Radiologist `.docx` report, used only after generation
-- Optional vocabulary list, used only to record term overlap
 
-### Evaluation outputs
+### Current kept report outputs
 
-- `{subject}_report_qc.json`
-- `{subject}_vocabulary_comparison.md`
-- Named report `{subject}.md`
-- Full report `{subject}_report.md`
 - Stage 1 interpretation `{subject}_interpretation.md`
+- Full report `{subject}_report.md`
+- Named report `{subject}.md`
+- Concise report `{subject}_concise.md`
+- Concise PDF `{subject}_concise.pdf`
+
+### Evaluation files
+
+- `evaluation_summary_15.json`
+- `evaluation_summary_15_concise.json`
+- `evaluation_content_15.json`
+- `report_comparison_15.md`
 
 ---
 
 ## Manuscript-ready Methods paragraphs
 
 The paragraphs below are written for direct insertion into the paper. They keep the same content as the detailed sections above, but in continuous publication prose.
+
+### Reporting theory
+
+Pediatric brain-tumor MRI reporting was treated as a grounded synthesis task. A reviewable draft had to state lesion site and laterality, sequence-specific signal, enhancement after T1n–T1c comparison, cystic or necrotic appearance, edema, mass effect, hydrocephalus, hemorrhage, and midline shift, while keeping model-derived ET, NET, CC, and ED volumes separate from imaging interpretation. The language model received the four co-registered sequences, segmentation overlays, anatomical parcellation, and a structured case summary. Age, sex, symptoms, clinical history, pathology, molecular results, and the radiologist report were withheld. The intended product was a RAPNO-oriented research draft for later radiologist review. Enhancement alone was insufficient for a high-grade statement. Anatomical overlap was described as spatial correspondence after alignment.
 
 ### JSON construction
 
@@ -497,7 +493,7 @@ Report generation used a two-stage interpretation scheme. In Stage 1, the langua
 
 In Stage 2, the model synthesized a complete research-draft report from the Stage 1 interpretation, the structured JSON case file, and the same location–laterality block. Optional section vocabularies were supplied for Findings, Impression, Type, Characterization, Grade, Summary, and Any other. A listed term could be used only when it accurately described the case. The vocabulary was wording support and was not treated as evidence or as a diagnosis source. The radiologist reference report was withheld during generation.
 
-The synthesized report contained 13 headings. The named report used for review retained 11 of those sections: Examination and available data, Findings, Impression, Type, Characterization, Grade, Tumor segmentation and quantitative measurements, Anatomical distribution / spatial overlap, Summary, Any other, and Review checklist. Image, segmentation, and anatomical QC, and Limitations and data discrepancies, remained in the complete synthesized report. Table 1 lists what the language model was given and what it was asked to interpret in each named-report section.
+The synthesized report contained 13 headings. The named report used for review retained 11 of those sections: Examination and available data, Findings, Impression, Type, Characterization, Grade, Tumor segmentation and quantitative measurements, Anatomical distribution / spatial overlap, Summary, Any other, and Review checklist. Image, segmentation, and anatomical QC, and Limitations and data discrepancies, remained in the complete synthesized report. After the named report was written, a local condenser produced a second all-section report with a concise Findings paragraph and a PDF. The condenser did not call the language model. Table 1 lists what the language model was given and what it was asked to interpret in each named-report section.
 
 **Table 1. Language-model inputs and interpretation tasks for each named-report section.**
 
@@ -538,11 +534,11 @@ After synthesis, the named report kept the 11 sections in Table 1. The complete 
 
 ### Evaluation metrics
 
-Generated reports were scored after generation. The radiologist report was withheld from the language model and used only as an evaluation key. Because the generated drafts and the radiologist reports differ in length and section structure, word counts and keyword screens were not used as the primary endpoints. The primary endpoints were structured clinical metrics that can be recomputed from the report text.
+Generated reports were scored after generation. The radiologist report was withheld from the language model and used only as an evaluation key. Because the generated drafts and the radiologist reports differ in length and section structure, word counts and keyword screens were not used as the primary endpoints. The primary endpoints were structured clinical metrics that can be recomputed from the report text. Both the named report and the concise report were scored.
 
 Section completeness was the fraction of the 11 named-report sections that were present. Lexical overlap was measured with ROUGE-1, ROUGE-2, and ROUGE-L F1 between generated and radiologist Findings, and with ROUGE-L F1 for Impression and for the seven shared narrative sections. ROUGE was treated as a secondary measure, because a longer structured draft can have low n-gram overlap with a short radiologist paragraph even when the clinical content agrees.
 
-Laterality accuracy was the fraction of cases in which the dominant side in generated Findings and Impression matched the radiologist Findings and Impression. A left/right reversal was counted separately. Location was scored on a closed set of anatomical concepts with synonym expansion, including thalamus/thalamic/thalami, cerebellum/cerebellar, and ventricle/ventricular. Location precision, recall, and F1 were computed per case and then averaged.
+Laterality accuracy was the fraction of cases in which the dominant side in generated Findings and Impression matched the radiologist Findings and Impression. A left/right reversal was counted separately. Cases in which the radiologist report did not state left, right, or midline were also reported separately. Location was scored on a closed set of anatomical concepts with synonym expansion, including thalamus/thalamic/thalami, cerebellum/cerebellar, and ventricle/ventricular. Location precision, recall, and F1 were computed per case and then averaged.
 
 Imaging features were enhancement, edema, cyst or necrosis, mass effect, hydrocephalus, hemorrhage, and midline shift. Each feature was labeled present, absent, uncertain, or not mentioned, using negation-aware sentence matching. Radiologist-feature recall was the fraction of features stated as present or absent by the radiologist that the generated report recovered with the same polarity. Feature agreement was the fraction of features mentioned by both reports that had the same polarity. Volume fidelity was the fraction of ET, NET, CC, ED, TC, and WT values copied exactly from the JSON case file. Constraint compliance required a research-draft label, a radiologic-impression label in Type, all named sections, exact volumes, and no generated WHO grade. These automated metrics are reproducible text comparisons. They are not a blinded radiologist reader study.
 
@@ -552,84 +548,88 @@ Imaging features were enhancement, edema, cyst or necrosis, mass effect, hydroce
 
 ### Reporting outputs
 
-The reporting pipeline produced, for each processed subject, a SynthSeg anatomical map, an alignment check, tumor–anatomy overlap measurements, original MRI panels, segmentation overlays, a structured JSON case file, and a two-stage research-draft report. Named reports were available for nine validation subjects: BraTSPED_00002, 00003, 00005, 00010, 00017, 00028, 00029, 00032, and 00039. Of these, BraTSPED_00029, 00032, and 00039 were generated from the final class-ensemble masks. The earlier reports used previously available mask sources and are therefore reported separately from the ensemble-based cases. BraTSPED_00046 had complete ensemble-based inputs, but report generation stopped after a daily language-model quota limit.
+The reporting pipeline produced, for each processed subject, a SynthSeg anatomical map, an alignment check, tumor–anatomy overlap measurements, original MRI panels, segmentation overlays, a structured JSON case file, a two-stage research-draft report, and a concise all-section report. Named and concise reports were available for 15 validation subjects: BraTSPED_00002, 00003, 00005, 00010, 00017, 00028, 00029, 00032, 00039, 00046, 00048, 00052, 00055, 00064, and 00065. Of these, BraTSPED_00029, 00032, and 00039 were generated from the final class-ensemble masks. The other reports used previously available or `labelsTr` mask sources and are therefore reported separately from the ensemble-based cases. BraTSPED_00082 was excluded because generation did not finish cleanly.
 
 ### Ensemble-based draft reports
 
-In the three ensemble-based cases, the named reports reproduced the JSON volumes exactly and described the principal MRI site. BraTSPED_00029 had a whole-tumor volume of 11.904 mL, with ET 4.288 mL, NET 6.381 mL, CC 1.235 mL, and no measured edema. The draft described a left thalamic solid-cystic mass with peripheral and nodular enhancement. BraTSPED_00032 had a whole-tumor volume of 64.837 mL, with ET 7.391 mL, NET 50.126 mL, CC 0.059 mL, and ED 7.261 mL. The draft described a right parieto-occipital rim-enhancing mass with surrounding edema. BraTSPED_00039 had a whole-tumor volume of 56.699 mL, with ET 0.617 mL, NET 53.200 mL, CC 2.882 mL, and no measured edema. The draft described a brainstem-centered posterior-fossa mass with cerebellar extension and obstructive hydrocephalus. Auto mode completed BraTSPED_00029 and BraTSPED_00032 on the fast image set. BraTSPED_00039 required fallback to the full image set after a residual checker warning.
+In the three ensemble-based cases, the named reports reproduced the JSON volumes exactly and described the principal MRI site. BraTSPED_00029 had a whole-tumor volume of 11.904 mL, with ET 4.288 mL, NET 6.381 mL, CC 1.235 mL, and no measured edema. The draft described a left thalamic solid-cystic mass with peripheral and nodular enhancement. BraTSPED_00032 had a whole-tumor volume of 64.837 mL, with ET 7.391 mL, NET 50.126 mL, CC 0.059 mL, and ED 7.261 mL. The draft described a right parieto-occipital rim-enhancing mass with surrounding edema. BraTSPED_00039 had a whole-tumor volume of 56.699 mL, with ET 0.617 mL, NET 53.200 mL, CC 2.882 mL, and no measured edema. The draft described a brainstem-centered posterior-fossa mass with cerebellar extension and obstructive hydrocephalus.
 
 ### Automated evaluation metrics
 
-Nine generated named reports were scored against the matching radiologist reports. All 9 drafts contained the 11 required sections, copied all 54 tumor-component volumes exactly, and met the reporting constraints, including withholding of a WHO grade. The local checker passed in 5 of 9 reports.
+Fifteen generated named reports were scored against the matching radiologist reports. All 15 drafts contained the 11 required sections and copied all 90 tumor-component volumes exactly. Mean named-report length was 1,085 words, compared with 161 words in the radiologist reports. The local checker passed in 11 of 15 reports. Named drafts withheld a WHO grade in 14 of 15 cases.
 
-Lexical overlap was low, as expected for a long structured draft compared with a short radiologist paragraph. Mean Findings ROUGE-1 F1 was 0.255, ROUGE-2 F1 was 0.082, and ROUGE-L F1 was 0.149. Impression ROUGE-L F1 was 0.093, and ROUGE-L F1 across the seven shared narrative sections was 0.147.
+Lexical overlap was low, as expected for a long structured draft compared with a short radiologist paragraph. Mean Findings ROUGE-1 F1 was 0.230, ROUGE-2 F1 was 0.073, and ROUGE-L F1 was 0.136. Impression ROUGE-L F1 was 0.099, and ROUGE-L F1 across the seven shared narrative sections was 0.144.
 
-The clinical metrics were higher than the lexical scores. Laterality accuracy was 0.889 (8/9), with no left/right reversal. The single laterality disagreement was BraTSPED_00010, where the generated report was left-dominant and the radiologist report used midline wording. Mean location recall was 0.952, precision was 0.538, and F1 was 0.674. The lower precision reflects additional adjacent sites named in the longer generated Findings.
+The clinical metrics were higher than the lexical scores. Laterality accuracy was 0.667 by the word-count rule (10/15), and 10/12 when the radiologist stated a side, with no left/right reversal. Mean location recall was 0.927, precision was 0.538, and F1 was 0.669. The lower precision reflects additional adjacent sites named in the longer generated Findings.
 
-Radiologist-feature recall was 0.750. When both reports stated a feature as present or absent, polarity agreed in 0.892 of those co-mentioned features. Enhancement and mass effect were recovered in all radiologist-stated cases. Edema recall was 5/6, cyst or necrosis recall was 5/7, hydrocephalus recall was 3/7, and hemorrhage recall was 3/7. The hemorrhage misses included cases in which the radiologist reported hemorrhage and the generated report, which had no SWI/T2* images, stated that macroscopic hemorrhage was not seen.
+Radiologist-feature recall was 0.775. When both reports stated a feature as present or absent, polarity agreed in 0.859 of those co-mentioned features. Mass effect was recovered in every radiologist-stated case. Enhancement recall was 14/15, cyst or necrosis 10/13, hemorrhage 9/13, edema 5/8, and hydrocephalus 4/9.
+
+The 15 concise reports kept all 11 sections and all 90 volumes. Mean concise Findings length was 58 words, close to the radiologist Findings mean of 54 words. Findings ROUGE-1 F1 rose to 0.395 and location F1 rose to 0.714. Feature recall fell to 0.718 because shortening removed some named-report statements. Hydrocephalus recall remained 0.444 in both products.
 
 In the three class-ensemble reports, laterality accuracy was 1.000, location F1 was 0.724, radiologist-feature recall was 0.933, and feature agreement was 0.933. BraTSPED_00032 recovered every radiologist-stated Findings feature with the same polarity. BraTSPED_00039 remained the main ensemble disagreement: the generated report described obstructive hydrocephalus, whereas the radiologist report stated that significant supratentorial hydrocephalus was absent.
 
 **Table 3. Report-evaluation metrics against radiologist reports.**
 
-| Metric | All 9 reports | Class-ensemble reports, n = 3 |
-|---|---:|---:|
-| Section completeness | 1.000 | 1.000 |
-| Findings ROUGE-1 F1 | 0.255 | 0.219 |
-| Findings ROUGE-2 F1 | 0.082 | 0.073 |
-| Findings ROUGE-L F1 | 0.149 | 0.136 |
-| Impression ROUGE-L F1 | 0.093 | 0.117 |
-| Shared-section ROUGE-L F1 | 0.147 | 0.155 |
-| Laterality accuracy | 0.889 | 1.000 |
-| Left/right reversals | 0 | 0 |
-| Location precision | 0.538 | 0.635 |
-| Location recall | 0.952 | 0.857 |
-| Location F1 | 0.674 | 0.724 |
-| Radiologist-feature recall | 0.750 | 0.933 |
-| Feature agreement when both mentioned | 0.892 | 0.933 |
-| Volume exact-match rate | 1.000 | 1.000 |
-| Constraint compliance | 1.000 | 1.000 |
-| Checker pass rate | 0.556 | 0.667 |
+| Metric | Named reports, n = 15 | Concise reports, n = 15 | Class-ensemble named reports, n = 3 |
+|---|---:|---:|---:|
+| Section completeness | 1.000 | 1.000 | 1.000 |
+| Mean report words | 1,085 | 459 | — |
+| Mean Findings words | 289 | 58 | — |
+| Findings ROUGE-1 F1 | 0.230 | 0.395 | 0.219 |
+| Findings ROUGE-2 F1 | 0.073 | 0.145 | 0.073 |
+| Findings ROUGE-L F1 | 0.136 | 0.279 | 0.136 |
+| Impression ROUGE-L F1 | 0.099 | 0.112 | 0.117 |
+| Shared-section ROUGE-L F1 | 0.144 | 0.219 | 0.155 |
+| Laterality accuracy, word-count rule | 0.667 | 0.667 | 1.000 |
+| Laterality accuracy when a side was stated | 10/12 | 10/12 | 3/3 |
+| Left/right reversals | 0 | 0 | 0 |
+| Location precision | 0.538 | 0.642 | 0.635 |
+| Location recall | 0.927 | 0.827 | 0.857 |
+| Location F1 | 0.669 | 0.714 | 0.724 |
+| Radiologist-feature recall | 0.775 | 0.718 | 0.933 |
+| Feature agreement when both mentioned | 0.859 | 0.797 | 0.933 |
+| Volume exact-match rate | 1.000 | 1.000 | 1.000 |
+| Checker pass rate | 0.733 | 0.600 | 0.667 |
 
-**Table 4. Feature-level recovery of radiologist-stated Findings.**
+**Table 4. Feature-level recovery of radiologist-stated Findings in 15 cases.**
 
-| Feature | Radiologist stated | Recovered with same polarity | Recall | Agreement when both mentioned |
-|---|---:|---:|---:|---:|
-| Enhancement | 9 | 9 | 1.000 | 1.000 |
-| Edema | 6 | 5 | 0.833 | 0.833 |
-| Cyst or necrosis | 7 | 5 | 0.714 | 1.000 |
-| Mass effect | 7 | 7 | 1.000 | 1.000 |
-| Hydrocephalus | 7 | 3 | 0.429 | 0.750 |
-| Hemorrhage | 7 | 3 | 0.429 | 0.600 |
-| Midline shift | 1 | 1 | 1.000 | 1.000 |
+| Feature | Radiologist stated | Named recovered | Named recall | Concise recovered | Concise recall |
+|---|---:|---:|---:|---:|---:|
+| Enhancement | 15 | 14 | 0.933 | 14 | 0.933 |
+| Mass effect | 12 | 12 | 1.000 | 10 | 0.833 |
+| Cyst or necrosis | 13 | 10 | 0.769 | 10 | 0.769 |
+| Hemorrhage | 13 | 9 | 0.692 | 8 | 0.615 |
+| Edema | 8 | 5 | 0.625 | 4 | 0.500 |
+| Hydrocephalus | 9 | 4 | 0.444 | 4 | 0.444 |
+| Midline shift | 1 | 1 | 1.000 | 1 | 1.000 |
 
 ### Results summary paragraph
 
-Nine automated research drafts were compared with the matching radiologist reports after generation, without using those reports as model input. Every draft contained the 11 required sections and copied all tumor-component volumes exactly. Lexical overlap was low (Findings ROUGE-L F1 0.149), which is expected because the drafts are longer and more structured than the radiologist paragraphs. Clinical agreement was higher: laterality accuracy was 0.889 with no left/right reversal, location F1 was 0.674, radiologist-feature recall was 0.750, and feature polarity agreed in 0.892 of co-mentioned features. Enhancement and mass effect were recovered in every radiologist-stated case, whereas hydrocephalus and hemorrhage were less consistently recovered. These metrics support feasibility of structured draft generation and do not establish clinical equivalence to expert reporting.
+Fifteen automated research drafts were compared with the matching radiologist reports after generation, without using those reports as model input. Every named draft contained the 11 required sections and copied all tumor-component volumes exactly. Mean named-report length was 1,085 words, compared with 161 words in the radiologist reports. Location F1 was 0.669, radiologist-feature recall was 0.775, and no report reversed left and right. A second concise all-section report, written locally from the named draft, reduced mean Findings length from 289 words to 58 words, close to the radiologist Findings mean of 54 words, and increased Findings ROUGE-1 F1 from 0.230 to 0.395. Concise feature recall was 0.718, because shortening removed some named-report statements. Hydrocephalus remained the least consistently recovered feature in both products. These metrics support feasibility of structured draft generation and do not establish clinical equivalence to expert reporting.
 
 ### Example report in tabular form: BraTSPED_00032
 
-The paragraph above reports cohort-level metrics. Table 5 shows one class-ensemble report, BraTSPED_00032, section by section. This case was chosen because the checker passed, laterality agreed, all six volumes matched the case summary, and every radiologist-stated Findings feature was recovered with the same polarity. The table is an illustration of report content. It is not a substitute for the cohort metrics in Tables 3 and 4.
+The paragraph above reports cohort-level metrics. Table 5 shows one class-ensemble report, BraTSPED_00032, section by section. This case was chosen because laterality agreed, all six volumes matched the case summary, and every radiologist-stated Findings feature was recovered with the same polarity. The table is an illustration of report content. It is not a substitute for the cohort metrics in Tables 3 and 4.
 
-For this case, Findings ROUGE-L F1 was 0.143, location F1 was 0.800, laterality agreed, radiologist-feature recall was 1.000, and volume exact match was 6/6.
+For this case, named Findings ROUGE-L F1 was 0.143, location F1 was 0.800, laterality agreed, radiologist-feature recall was 1.000, and volume exact match was 6/6. The concise Findings recovered the same radiologist-stated features.
 
 **Table 5. BraTSPED_00032 generated report compared with the radiologist report.**
 
-| Report section | Radiologist report | Generated report | Agreement note |
-|---|---|---|---|
-| Examination and available data | Not listed as a separate section | T1n, T1c, T2w, and T2-FLAIR supplied | Generated report adds the sequence inventory |
-| Findings: site and laterality | Right parieto-occipital intra-axial lesion | Right parieto-occipital deep white-matter mass; centroid +26.31 mm to the right of midline | Agree |
-| Findings: composition | Mixed solid and cystic components; central necrotic cystic areas | Thick nodular peripheral wall around a central necrotic or cystic core | Agree |
-| Findings: enhancement | Peripheral and nodular internal enhancement | Thick circumferential rim-like enhancement after T1n–T1c comparison; central cavity non-enhancing | Agree on enhancement; generated wording is more specific |
-| Findings: edema | Mild surrounding vasogenic edema | Extensive perilesional FLAIR hyperintensity in the right parietal and occipital white matter | Both present; generated describes greater extent |
-| Findings: mass effect | Compression and near-complete obliteration of the right occipital horn | Compression and mild effacement of the right occipital horn and posterior ventricular body | Both present; generated describes milder ventricular effect |
-| Findings: hemorrhage | No convincing intralesional hemorrhage | No macrohemorrhage on T1n; microhemorrhage not assessable without SWI/T2* | Agree on macroscopic hemorrhage |
-| Impression | Imaging features highly suggestive of a pediatric high-grade glioma | Right parieto-occipital rim-enhancing mass with necrosis, edema, and occipital-horn compression; differential includes pediatric high-grade glioma | Agree on principal diagnosis direction |
-| Type | Intra-axial supratentorial infiltrative glial tumor | High-grade neuroepithelial/glial neoplasm spectrum, labeled as radiologic impression | Both provisional; generated type is more specific |
-| Characterization | Large heterogeneous solid-cystic mass with necrosis, peripheral and nodular enhancement, infiltrative margins, and marked ventricular compression | Right parieto-occipital location; solid-cystic/necrotic architecture; thick peripheral enhancement; edema and occipital-horn effacement | Agree |
-| Grade | WHO Grade IV, radiologic impression | Higher-grade imaging estimate; WHO grade withheld | Direction agrees; generated report does not assign a WHO grade |
-| Quantitative measurements | Not reported | ET 7.391 mL, NET 50.126 mL, CC 0.059 mL, ED 7.261 mL, TC 57.576 mL, WT 64.837 mL | Generated report adds exact mask-derived volumes |
-| Anatomical overlap | Not reported | Leading WT overlap with right cerebral white matter, 8.946 mL | Generated report adds atlas overlap; left entorhinal and lingual labels require review |
-| Summary | Right parieto-occipital enhancing solid-cystic mass with necrosis and ventricular compression, consistent with pediatric high-grade glioma | Right parieto-occipital rim-enhancing necrotic mass with edema and occipital-horn compression; favors high-grade pediatric neuroepithelial neoplasm | Agree |
-| Any other | Possible glioblastoma, diffuse hemispheric glioma, or high-grade astrocytoma; molecular correlation recommended | Differential includes high-grade glioma, embryonal tumor, or abscess; tissue and molecular correlation recommended | Both request tissue diagnosis; generated report does not assert molecular results |
-| Review checklist | Not reported | Verify laterality, DWI/ADC, SWI/T2*, spine screening, and mask boundaries | Generated report adds review items |
+| Report section | Radiologist report | Named report | Concise report | Agreement note |
+|---|---|---|---|---|
+| Examination and available data | Not listed as a separate section | T1n, T1c, T2w, and T2-FLAIR supplied | Same four sequences | Generated reports add the sequence inventory |
+| Findings: site and laterality | Right parieto-occipital intra-axial lesion | Right parieto-occipital deep white-matter mass; centroid +26.31 mm to the right of midline | Right parieto-occipital deep white-matter mass | Agree |
+| Findings: composition | Mixed solid and cystic components; central necrotic cystic areas | Thick nodular peripheral wall around a central necrotic or cystic core | Cystic or necrotic components present | Agree |
+| Findings: enhancement | Peripheral and nodular internal enhancement | Thick circumferential rim-like enhancement after T1n–T1c comparison; central cavity non-enhancing | Rim enhancement | Agree on enhancement; named wording is more specific |
+| Findings: edema | Mild surrounding vasogenic edema | Extensive perilesional FLAIR hyperintensity in the right parietal and occipital white matter | Surrounding edema present | Both present; named report describes greater extent |
+| Findings: mass effect | Compression and near-complete obliteration of the right occipital horn | Compression and mild effacement of the right occipital horn and posterior ventricular body | Ventricular mass effect | Both present; named report describes milder ventricular effect |
+| Findings: hemorrhage | No convincing intralesional hemorrhage | No macrohemorrhage on T1n; microhemorrhage not assessable without SWI/T2* | No hemorrhage | Agree on macroscopic hemorrhage |
+| Impression | Imaging features highly suggestive of a pediatric high-grade glioma | Right parieto-occipital rim-enhancing mass with necrosis, edema, and occipital-horn compression; differential includes pediatric high-grade glioma | Same principal impression, shortened | Agree on principal diagnosis direction |
+| Type | Intra-axial supratentorial infiltrative glial tumor | High-grade neuroepithelial/glial neoplasm spectrum, labeled as radiologic impression | Same provisional type | Both provisional; generated type is more specific |
+| Characterization | Large heterogeneous solid-cystic mass with necrosis, peripheral and nodular enhancement, infiltrative margins, and marked ventricular compression | Right parieto-occipital location; solid-cystic/necrotic architecture; thick peripheral enhancement; edema and occipital-horn effacement | Right parieto-occipital location; solid-cystic/necrotic architecture | Agree |
+| Grade | WHO Grade IV, radiologic impression | Higher-grade imaging estimate; WHO grade withheld | Higher-grade imaging estimate; WHO grade withheld | Direction agrees; generated reports do not assign a WHO grade |
+| Quantitative measurements | Not reported | ET 7.391 mL, NET 50.126 mL, CC 0.059 mL, ED 7.261 mL, TC 57.576 mL, WT 64.837 mL | Same six volumes | Generated reports add exact mask-derived volumes |
+| Anatomical overlap | Not reported | Leading WT overlap with right cerebral white matter, 8.946 mL | Same leading overlap | Generated reports add atlas overlap; left entorhinal and lingual labels require review |
+| Summary | Right parieto-occipital enhancing solid-cystic mass with necrosis and ventricular compression, consistent with pediatric high-grade glioma | Right parieto-occipital rim-enhancing necrotic mass with edema and occipital-horn compression; favors high-grade pediatric neuroepithelial neoplasm | Same principal summary | Agree |
+| Any other | Possible glioblastoma, diffuse hemispheric glioma, or high-grade astrocytoma; molecular correlation recommended | Differential includes high-grade glioma, embryonal tumor, or abscess; tissue and molecular correlation recommended | Same differential direction | Both request tissue diagnosis; generated reports do not assert molecular results |
+| Review checklist | Not reported | Verify laterality, DWI/ADC, SWI/T2*, spine screening, and mask boundaries | Verify laterality, DWI/ADC, SWI/T2*, and spine screening | Generated reports add review items |

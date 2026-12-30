@@ -10,17 +10,17 @@ T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), an
 There is a large, expansile mass centered in the pons / brainstem, centered slightly to the right of midline. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. There is no significant surrounding edema, there is mass effect on the fourth ventricle, there is no hemorrhage, and there is no midline shift.
 
 ## 3. Impression
-1. Large, expansile, non-enhancing T2/FLAIR-hyperintense intrinsic pontine mass with midbrain and upper medullary extension, causing effacement of the fourth ventricle and prepontine cistern with mild obstructive supratentorial ventricular.
+1. Large, expansile, non-enhancing T2/FLAIR-hyperintense intrinsic pontine mass with midbrain and upper medullary extension.
 2. The overall imaging features represent a pontine-centered diffuse intrinsic pontine mass (provisional radiologic impression; not a histopathologic or molecular diagnosis).
 
 ## 4. Type
 Pontine-centered diffusely infiltrative brainstem lesion (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Expansile, solid, non-enhancing, T2/FLAIR-hyperintense intrinsic brainstem mass occupying >50% of the pontine diameter, extending into the midbrain and upper medulla, effacing the fourth ventricle, encasing the basilar artery anteriorly, and causing mild secondary aqueductal narrowing without visible necrosis or surrounding.
+Expansile, solid, non-enhancing, T2/FLAIR-hyperintense intrinsic brainstem mass occupying >50% of the pontine diameter, extending into the midbrain and upper medulla, effacing the fourth ventricle, encasing the basilar artery anteriorly.
 
 ## 6. Grade
-Radiological grade cannot be estimated as necrosis, marked edema, and aggressive margins are not visible on the provided imaging. WHO grade withheld.
+Radiological grade cannot be estimated as necrosis, marked edema, and aggressive margins are not visible on the provided imaging. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

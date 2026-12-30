@@ -7,11 +7,11 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A mass is centered within the left thalamus, with spatial extent into the left thalamo-capsular junction and adjacent left cerebral white matter. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. There is no significant surrounding edema, there is mass effect on the third ventricle, there is no hydrocephalus, there is no hemorrhage, and there is no midline shift.
+A mass is centered within the left thalamus, with spatial extent into the left thalamo-capsular junction and adjacent left cerebral white matter. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is minimal, there is mass effect on the third ventricle, there is no hydrocephalus, there is no hemorrhage, and there is no midline shift.
 
 ## 3. Impression
-1. Well-circumscribed, solid-cystic mass centered in the left thalamus displaying a thick, irregular peripheral ring and nodular pattern of enhancement surrounding a central non-enhancing/cystic cavity, with minimal to.
-2. In a pediatric presentation, differential diagnoses for a deep midline/thalamic solid-cystic ring-enhancing lesion include diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma, or other pediatric glial/glioneuronal neoplasms.
+1. Well-circumscribed, solid-cystic mass centered in the left thalamus displaying a thick, irregular peripheral ring and nodular pattern of enhancement surrounding a central non-enhancing/cystic cavity.
+2. In a pediatric presentation, differential diagnoses for a deep midline/thalamic solid-cystic ring-enhancing lesion include diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma.
 
 ## 4. Type
 Thalamic solid-cystic, peripheral ring-enhancing mass (radiologic impression, not histopathologic diagnosis).
@@ -20,7 +20,7 @@ Thalamic solid-cystic, peripheral ring-enhancing mass (radiologic impression, no
 Deep-seated, centered in the left thalamus / left thalamo-capsular region. Well-demarcated outer margins.
 
 ## 6. Grade
-Radiological grade cannot be estimated. WHO grade withheld.
+Radiological grade cannot be estimated. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

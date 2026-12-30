@@ -20,7 +20,7 @@ Expansile brainstem (pontine) glioma spectrum (radiologic impression, not histop
 Intrinsic deep-seated pontine mass featuring expansile morphology, diffuse T2/FLAIR hyperintensity, central fluid-intensity necrotic/cystic core, discrete peripheral rim enhancement, absence of separate perilesional vasogenic edema, and local posterior fossa mass effect effacing the fourth ventricle and prepontine cistern.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. WHO grade withheld.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

@@ -20,7 +20,7 @@ Pediatric-type deep cerebral intra-axial high-grade glioma spectrum / solid-necr
 Deep subcortical / cerebral white matter (left-sided dominant, extending to temporal lobe, insula, and thalamus). Irregularly marginated enhancing wall with ill-defined peritumoral edema boundaries.
 
 ## 6. Grade
-The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). WHO grade withheld.
+The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

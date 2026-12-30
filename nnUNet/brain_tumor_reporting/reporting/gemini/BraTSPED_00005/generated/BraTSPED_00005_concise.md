@@ -20,7 +20,7 @@ Intraventricular / suprasellar hyperenhancing midline mass (radiologic impressio
 Deep midline, third ventricular / hypothalamic-chiasmatic region, abutting bilateral thalami. Expansile mass with relatively defined gross anatomical boundaries within the ventricular system.
 
 ## 6. Grade
-The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). WHO grade withheld.
+The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |

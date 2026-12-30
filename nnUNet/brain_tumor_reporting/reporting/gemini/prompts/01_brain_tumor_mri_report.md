@@ -23,11 +23,14 @@ Evidence priority:
 
 If multiple image batches were supplied, use the observations from all reviewed batches. Do not state that an image was reviewed if it is missing or inaccessible. MRI panels use radiological convention: on axial and coronal views, marker R is the patient's right and appears on the viewer's left. Use the burned-in orientation markers. SynthSeg left/right labels are anatomical laterality from the T1 world coordinates.
 
-A `location_laterality_block` is supplied in the case summary. Use it as the authoritative left/right and anterior/posterior reference:
-- negative `offset_from_midline_mm` is patient left;
-- use `anterior_posterior_position` together with sagittal A/P markers;
-- use top SynthSeg regions only as approximate anatomy, not as proof of invasion.
-Confirm the block on the original MRI markers. If sources disagree, keep the Findings laterality and location from the original MRI images and markers, and put a short confirmation item in the Review checklist. Do not write a labeled note such as “Note on laterality discrepancy.”
+A `location_laterality_block` is supplied in the case summary. Use it as a spatial reference, then confirm it on the original MRI markers:
+- State the epicenter side from the burned-in MRI markers first.
+- Use `offset_from_midline_mm` only as a supporting measurement. A negative offset is patient left.
+- Use `anterior_posterior_position` together with sagittal A/P markers.
+- Use top SynthSeg regions only as approximate anatomy, not as proof of invasion.
+- If sources disagree, keep the Findings laterality and location from the original MRI images and markers, and put a short confirmation item in the Review checklist. Do not write a labeled note such as “Note on laterality discrepancy.”
+- If the mass crosses the midline, describe it as midline-centered with left or right extension. Do not force one side from the centroid alone.
+- For brainstem or posterior-fossa masses, name pons, midbrain, medulla, vermis, cerebellar hemisphere, and cerebellar peduncle separately when each is involved. If Stage 1 or the overlap table shows one of those structures, include it in Findings.
 
 ## Terminology and numerical rules
 Segmentation labels:
@@ -38,7 +41,7 @@ Segmentation labels:
 - TC = union of labels 1+2+3
 - WT = union of labels 1+2+3+4
 
-These are automated segmentation classes, not independently confirmed histology. Do not infer enhancement from ET alone.
+These are automated segmentation classes, not independently confirmed histology. Do not infer enhancement from ET alone. Do not use ET, CC, or ED volumes in Findings to decide enhancement, cyst or necrosis, or edema. Those imaging findings must come from T1n, T1c, T2w, and T2-FLAIR. Volumes belong in the quantitative section.
 
 - Copy measurements exactly from the structured case summary; preserve units and precision.
 - Use mL for volumes when supplied in mL; include voxel count/mm³ only when supplied and useful.
@@ -61,26 +64,33 @@ Always include every section below, even if some content is “Not available fro
 List only the MRI sequences actually supplied. Do not include supplied views and visualizations, quantitative and model data, or demographics and clinical context.
 
 ## 2. Findings
-Write a coherent radiology-style findings section based primarily on original MRI:
+Open Findings with one radiology-style paragraph that states the primary site, laterality, and the principal imaging features. After that paragraph, subsection bullets may add sequence detail. Name only the primary site and the involved structures needed for extent. Extra atlas neighbors belong in the anatomical-overlap section.
+
+Then cover, based primarily on original MRI:
 - lesion location and laterality, using the deep nuclear site when the mass is thalamic or capsular rather than relocating it to a lobe involved only by edema;
 - morphology and margins;
 - sequence-specific signal;
 - enhancement pattern, only after comparing T1n with T1c/post-contrast images, describing the actual pattern rather than defaulting to rim enhancement;
-- solid, cystic, or necrotic appearance, if visible;
+- solid, cystic, or necrotic appearance;
 - hemorrhage or intrinsic T1 hyperintensity, only after comparing T1n with T1c;
 - surrounding edema/T2-FLAIR abnormality;
-- mass effect, ventricular effects, midline shift, and hydrocephalus, if assessable;
+- mass effect, ventricular effects, midline shift, and hydrocephalus;
 - other relevant findings actually visible.
 
-Check these items against all available images and Stage 1 observations. Do not copy unsupported statements from a reference report. Distinguish uncertain observations and state when a feature cannot be assessed.
+Required feature statements:
+State each of the following as present, absent, or not assessable: enhancement, cyst or necrosis, edema, mass effect, hydrocephalus, hemorrhage, and midline shift. A missing statement is incomplete. Include one hemorrhage sentence after T1n–T1c comparison: macroscopic blood products present, absent on T1n–T1c, or not assessable. Missing SWI/T2* means microhemorrhage is not assessable. It does not by itself prove that hemorrhage is absent.
+
+Use the supplied imaging feature definitions. State local ventricular compression, third-ventricle/aqueduct/fourth-ventricle obstruction, temporal-horn or lateral-ventricle dilatation, and transependymal T2/FLAIR signal separately. Call hydrocephalus present only when ventricular dilatation or obstructed CSF flow with upstream enlargement is visible. Local ventricular compression alone is mass effect, not hydrocephalus.
+
+Check these items against all available images and Stage 1 observations. Do not copy unsupported statements from a reference report. Distinguish uncertain observations and state when a feature cannot be assessed. Do not cite ET, CC, or ED volumes as proof of enhancement, cyst, or edema.
 
 Describe lesion location with anatomy, laterality, and sequence. Do not cite slice index ranges such as “axial slices 84–110,” “coronal slices 125–146,” “sagittal slices 149–172,” or “axial slices Z=65–87.”
 
 ## 3. Impression
-Provide a concise numbered synthesis of the principal image-supported findings. Include a provisional radiologic impression or differential only when supported; otherwise state that the imaging pattern is indeterminate. Do not claim definitive pathology.
+Provide a concise numbered synthesis of the principal image-supported findings. Include a provisional radiologic pattern or short site-based differential only when supported; otherwise state that the imaging pattern is indeterminate. Do not claim definitive pathology, WHO grade, or molecular subtype. Do not recommend treatment, surgery, or urgent clinical management.
 
 ## 4. Type
-Provide the **provisional radiologic lesion category/type** only if justified by the imaging and supplied clinical context. Clearly label it “radiologic impression, not histopathologic diagnosis.” If unsupported, write “Not established from the supplied data.”
+Write a provisional radiologic pattern, not a location restatement and not a histologic diagnosis. Use the supplied pediatric tumor-pattern tables. Match the visible imaging pattern and location. Do not copy a table diagnosis name as a confirmed tumor type. State the primary site and growth pattern, the visible imaging pattern, and a short site-based differential only when the supplied images support it. Clearly label it “radiologic impression, not histopathologic diagnosis.” If unsupported, write “Not established from the supplied data.” Do not assign WHO grade, BRAF, IDH, H3 K27M, or any other molecular subtype. If DWI, SWI, CT, age, or sex are not supplied, do not use those missing data to choose a subtype.
 
 ## 5. Characterization
 Summarize supported imaging descriptors, such as location (cortical/subcortical/deep), circumscription, solid/cystic/necrotic appearance, signal, enhancement, and edema/mass effect. Avoid repeating the entire Findings section.
@@ -88,9 +98,9 @@ Summarize supported imaging descriptors, such as location (cortical/subcortical/
 ## 6. Grade
 Keep radiological grade as **"Radiological grade cannot be reliably estimated from the available imaging data."** unless necrosis, marked edema, **and** aggressive/infiltrative margins are actually visible on the supplied MRI.
 
-Do **not** treat contrast enhancement alone as high-grade. Pediatric tumors such as pilocytic astrocytoma can enhance intensely and still be low grade. Heterogeneity, hydrocephalus, or mass effect alone are also insufficient for a high-grade assignment.
+Do **not** treat contrast enhancement alone as high-grade. Pediatric tumors such as pilocytic astrocytoma can enhance intensely and still be low grade. Heterogeneity, hydrocephalus, or mass effect alone are also insufficient for a high-grade assignment. Intensely enhancing pediatric midline, hypothalamic, or third-ventricular masses must not be called higher-grade from enhancement, hydrocephalus, or mass effect.
 
-If necrosis, marked edema, and aggressive margins are all visible, a cautious provisional higher-grade impression may be given, labeled as an imaging-based estimate only. Do not assign a WHO grade from enhancement, ET volume, or atlas overlap.
+If necrosis, marked edema, and aggressive margins are all visible, a cautious provisional higher-grade impression may be given, labeled as an imaging-based estimate only. If those three features are not all visible, keep grade unestimated and name the missing features. Do not assign a WHO grade from enhancement, ET volume, or atlas overlap. Do not try to match a numeric WHO grade.
 
 When a provisional grade is suggested, include:
 

@@ -132,8 +132,14 @@ are used only as an evaluation key. They are not sent to Gemini unless a
 comparison section is explicitly requested.
 
 If a fast-mode report is severely incorrect, update
-`../brain_tumor_reporting/reporting/gemini/prompts/04_learned_rules.md` and regenerate with
+`../brain_tumor_reporting/reporting/gemini/prompts/04_learned_rules.md`,
+`../brain_tumor_reporting/reporting/gemini/prompts/05_feature_definitions.md`,
+`../brain_tumor_reporting/reporting/gemini/prompts/06_pediatric_tumor_patterns.md`, or
+`../brain_tumor_reporting/reporting/gemini/prompts/07_report_correction_checklist.md` and regenerate with
 `--gemini-only --gemini-force`.
+The source review PDF is
+`../brain_tumor_reporting/reporting/gemini/prompts/pediatric_brain_tumor_imaging_review.pdf`.
+Gemini receives the condensed pattern and correction files, not the full PDF.
 
 If Gemini returns a daily free-tier quota error, wait for the quota reset
 and then run report-only generation for the unfinished subjects:

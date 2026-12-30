@@ -10,8 +10,8 @@ T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), an
 A solitary, thick-walled mass centered in the deep white matter of the right parieto-occipital region is present. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is present, there is ventricular mass effect, there is no hydrocephalus, there is no hemorrhage, and there is no midline shift.
 
 ## 3. Impression
-1. Large, solitary, thick-walled rim-enhancing right parieto-occipital mass with central necrosis/cystic degeneration, surrounding vasogenic edema, and localized compression of the right lateral ventricle occipital horn without significant midline.
-2. Differential diagnosis primarily includes a pediatric high-grade neuroepithelial/glial neoplasm (such as a pediatric-type diffuse high-grade glioma) or high-grade embryonal tumor with central necrotic degeneration. Non-neoplastic etiology (e.g.
+1. Large, solitary, thick-walled rim-enhancing right parieto-occipital mass with central necrosis/cystic degeneration, surrounding vasogenic edema.
+2. Differential diagnosis primarily includes a pediatric high-grade neuroepithelial/glial neoplasm (such as a pediatric-type diffuse high-grade glioma) or high-grade embryonal tumor with central necrotic degeneration.
 
 ## 4. Type
 Provisional radiologic impression, not histopathologic diagnosis: High-grade neuroepithelial/glial neoplasm spectrum (e.g., pediatric-type high-grade glioma) favored based on imaging features.
@@ -20,7 +20,7 @@ Provisional radiologic impression, not histopathologic diagnosis: High-grade neu
 Deep and subcortical white matter of the right parieto-occipital lobe. Architecture: Solid-cystic/necrotic with a thick, nodular peripheral rim and fluid-intensity non-enhancing central cavity.
 
 ## 6. Grade
-The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). WHO grade withheld.
+The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
