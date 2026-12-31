@@ -722,6 +722,24 @@ def hydrocephalus_mentions(text: str) -> tuple[bool, bool]:
     return present, absent
 
 
+def enhancement_mentions(text: str) -> tuple[bool, bool]:
+    lowered = text.lower()
+    present = bool(
+        re.search(
+            r"contrast enhancement present|"
+            r"there is (?:rim|nodular|focal|heterogeneous|minimal) enhancement",
+            lowered,
+        )
+    )
+    absent = bool(
+        re.search(
+            r"there is no contrast enhancement|no contrast enhancement",
+            lowered,
+        )
+    )
+    return present, absent
+
+
 def validate_concise_report(subject: str, named_text: str, concise_text: str) -> None:
     if re.search(r"concise research draft", concise_text, re.I):
         raise RuntimeError(f"{subject} concise report still uses the concise research draft title")
@@ -755,6 +773,29 @@ def validate_concise_report(subject: str, named_text: str, concise_text: str) ->
         if absent and not present:
             raise RuntimeError(
                 f"{subject} concise Findings inverted hydrocephalus: named report says present"
+            )
+
+    named_enhancement = named_phrase(
+        named_findings, named_impression, SHORT.enhancement_phrase
+    )
+    enhancement_present, enhancement_absent = enhancement_mentions(concise_findings)
+    if named_enhancement == "no contrast enhancement":
+        if enhancement_present:
+            raise RuntimeError(
+                f"{subject} concise Findings inverted enhancement: named report says absent"
+            )
+        if not enhancement_absent:
+            raise RuntimeError(
+                f"{subject} concise Findings omitted named enhancement absence"
+            )
+    elif named_enhancement and "not stated" not in named_enhancement:
+        if not enhancement_present:
+            raise RuntimeError(
+                f"{subject} concise Findings omitted named enhancement presence"
+            )
+        if enhancement_absent and not enhancement_present:
+            raise RuntimeError(
+                f"{subject} concise Findings inverted enhancement: named report says present"
             )
 
     if re.search(r"there is no [^.]{0,48},\s*there is no", concise_findings, re.I):

@@ -20,14 +20,16 @@ The case may be supplied as multiple image batches (for example, a larger set an
 5. QC visualizations: technical quality context only.
 
 ## Authoritative location and laterality
-A location/laterality block may be supplied with this request. Use it as a spatial reference, then confirm it on the original MRI:
+A location/laterality block may be supplied with this request. Lock location to the original MRI first, then to the top overlap regions:
 - State the epicenter side from the burned-in R/L/A/P markers first.
 - Use `side` and `offset_from_midline_mm` only as supporting measurements. A negative offset from the volume midline is patient **left**.
 - `anterior_posterior_position` and sagittal A/P markers: use these for anterior versus posterior.
-- `top_wt_synthseg_regions` and hemisphere overlap volumes: approximate atlas context only.
+- `top_wt_synthseg_regions` and hemisphere overlap volumes: required anatomy check after the MRI. Overlap is not proof of invasion.
+- Separate epicenter from extent. Name the structure that contains the bulk of the mass first, then the additional involved structures.
+- If top overlap is brainstem or cerebellum, keep an intra-axial posterior-fossa epicenter. Do not call the mass extra-axial or CPA unless a CSF cleft is visible.
 - If the centroid side and the MRI markers disagree, keep the MRI-marker observation and flag the disagreement for review.
 - If the mass crosses the midline, describe it as midline-centered with left or right extension. Do not force one side from the centroid alone.
-- For brainstem or posterior-fossa masses, name pons, midbrain, medulla, vermis, cerebellar hemisphere, and cerebellar peduncle separately when each is involved.
+- For brainstem or posterior-fossa masses, name pons, midbrain, medulla, vermis, cerebellar hemisphere, and cerebellar peduncle separately when each is involved. Do not default a brainstem mass to pons.
 - Copy volumes only from the structured case summary. Do not use voxel counts printed on overlay image headers.
 - Do not use ET, CC, or ED volumes to decide enhancement, cyst or necrosis, or edema. Those findings must come from T1n, T1c, T2w, and T2-FLAIR.
 
@@ -41,17 +43,17 @@ Review each available sequence independently:
 For each sequence, describe only what can be seen. Where applicable, assess:
 - lesion location, laterality, cortical/subcortical or deep-gray relationship, and apparent boundaries. If the mass is centered in thalamus, basal ganglia, or capsule, name that deep site even if edema extends into a lobe;
 - signal relative to nearby brain tissue;
-- enhancement pattern **only after comparing T1n with T1c** (e.g., none, homogeneous, heterogeneous, peripheral, nodular, serpiginous, or indeterminate). Do not default every enhancing mass to rim enhancement. Do not call a T1-bright focus enhancing unless it is brighter or newly conspicuous on T1c relative to T1n;
-- cystic, necrotic, or solid-appearing components only when visually supported;
+- enhancement pattern **only after comparing T1n with T1c** (e.g., none, homogeneous, heterogeneous, peripheral, nodular, serpiginous, septal, punctate, or indeterminate). Treat subtle, faint, punctate, patchy, and septal enhancement as present. Do not default every enhancing mass to rim enhancement. Do not call a T1-bright focus enhancing unless it is brighter or newly conspicuous on T1c relative to T1n;
+- cystic, necrotic, or solid-appearing components only when visually supported. Call cyst or necrosis present when T2/FLAIR shows a cavity, even if CC volume is 0.0 mL;
 - surrounding T2/FLAIR abnormality and whether it appears edema-like, while acknowledging uncertainty;
 - mass effect, ventricular compression/displacement, midline shift, and hydrocephalus, only if visible;
-- hemorrhage: compare T1n and T1c. Intrinsic T1 hyperintensity on T1n that does not increase on T1c may represent blood products. Do not diagnose hemorrhage from enhancement, ET overlays, or T2 signal alone;
+- hemorrhage: compare T1n and T1c, and inspect T2w/T2-FLAIR. Intrinsic T1 hyperintensity on T1n that does not increase on T1c may represent blood products. Macroscopic hemorrhage remains assessable when SWI is missing. Do not diagnose hemorrhage from enhancement or ET overlays alone;
 - image quality, motion, artifacts, incomplete coverage, and limitations.
 
 Required feature statements:
-For every case, state each of the following as present, absent, or not assessable: enhancement, cyst or necrosis, edema, mass effect, hydrocephalus, hemorrhage, and midline shift. A missing statement is incomplete. If a feature cannot be assessed, write “not assessable on the supplied images” rather than omitting it or asserting absence. Include one hemorrhage sentence after comparing T1n with T1c: macroscopic blood products present, absent on T1n–T1c, or not assessable. Missing SWI/T2* means microhemorrhage is not assessable. It does not by itself prove that hemorrhage is absent.
+For every case, state each of the following as present, absent, or not assessable: enhancement, cyst or necrosis, edema, mass effect, hydrocephalus, hemorrhage, and midline shift. A missing statement is incomplete. If a feature cannot be assessed, write “not assessable on the supplied images” rather than omitting it or asserting absence. Include one hemorrhage sentence after comparing T1n with T1c: macroscopic blood products present, absent on T1n–T1c, or not assessable. Missing SWI/T2* means microhemorrhage is not assessable. Macroscopic hemorrhage remains assessable on T1n, T1c, T2w, and T2-FLAIR.
 
-Use the supplied imaging feature definitions. State local ventricular compression, third-ventricle/aqueduct/fourth-ventricle obstruction, temporal-horn or lateral-ventricle dilatation, and transependymal T2/FLAIR signal separately. Call hydrocephalus present only when ventricular dilatation or obstructed CSF flow with upstream enlargement is visible. Local ventricular compression alone is mass effect, not hydrocephalus.
+Use the supplied imaging feature definitions. State local ventricular compression, third-ventricle/aqueduct/fourth-ventricle obstruction, temporal-horn or lateral-ventricle dilatation, and transependymal T2/FLAIR signal separately. Call hydrocephalus present only when upstream ventricular dilatation is visible. Local ventricular compression or fourth-ventricle effacement alone is mass effect, not hydrocephalus.
 
 ## Segmentation and anatomical interpretation
 - ET, NET, CC, ED, TC, and WT are computational labels, not pathology.

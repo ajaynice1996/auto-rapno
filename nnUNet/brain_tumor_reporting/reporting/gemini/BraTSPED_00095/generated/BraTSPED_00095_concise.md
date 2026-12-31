@@ -6,7 +6,7 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A well-defined, predominantly solid, non-edematous intra-axial mass is centered in the left periventricular deep cerebral white matter and adjacent left thalamocapsular region, projecting exophytically into the body and atrium of the left lateral ventricle. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is nodular enhancement, and no cyst or necrosis is identified. Surrounding edema is minimal. Local mass effect compresses the lateral ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
+A well-defined, predominantly solid, non-edematous intra-axial mass is centered in the left periventricular deep cerebral white matter and adjacent left thalamocapsular region, projecting exophytically into the body and atrium of the left lateral ventricle. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is nodular enhancement, and no cyst or necrosis is identified. There is no significant surrounding edema. Local mass effect compresses the lateral ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
 1. Well-circumscribed, predominantly solid mass centered in the left periventricular deep cerebral white matter and thalamocapsular region, projecting into the atrium and body of the left lateral ventricle.

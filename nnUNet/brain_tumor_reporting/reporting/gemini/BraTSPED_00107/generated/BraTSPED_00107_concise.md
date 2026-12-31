@@ -3,20 +3,20 @@
 **Source:** Condensed from BraTSPED_00107.md. The full named report is unchanged.
 
 ## 1. Examination and available data
-T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
+T1-weighted native (T1n), post-contrast T1-weighted (T1c), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A diffuse, expansile, midline-centered mass is identified within the brainstem, with its primary epicenter in the pons, demonstrating direct extension into the midbrain superiorly, medulla inferiorly, bilateral middle cerebellar peduncles laterally, and the anterior vermis and bilateral cerebellar hemispheres posteriorly, with rostral involvement of the diencephalon. The lesion is T2/FLAIR hyperintense, contrast enhancement present, and no cyst or necrosis is identified. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift. Hydrocephalus is present.
+The mass is a large, expansile, midline-centered intra-axial lesion located predominantly within the brainstem, with its primary epicenter involving the pons and midbrain. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is focal enhancement, and no cyst or necrosis is identified. Surrounding edema is minimal. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift. Hydrocephalus is present.
 
 ## 3. Impression
-1. Expansile, diffusely infiltrative midline brainstem mass centered in the pons with contiguous spread into the midbrain, medulla, bilateral middle cerebellar peduncles, anterior vermis, cerebellar hemispheres, and diencephalon.
-2. Predominantly non-enhancing mass with sparse internal punctate enhancement, lacking cystic or necrotic cavitation and separable peritumoral vasogenic edema.
+1. Large, expansile, midline-centered intra-axial brainstem mass centered in the pons and midbrain, extending into the medulla, bilateral cerebellar peduncles, and ventral diencephalon/thalami.
+2. Predominantly non-enhancing expansile lesion with diffuse T2-FLAIR hyperintensity and subtle, faint, punctate internal contrast enhancement on T1c.
 
 ## 4. Type
-Diffuse pontine enlargement, diffuse T2/FLAIR hyperintensity, marked mass effect, minimal internal punctate enhancement, and lack of central necrosis (radiologic impression, not histopathologic diagnosis).
+Expansile midline intra-axial brainstem solid mass with diffuse T2-FLAIR hyperintensity, faint punctate internal enhancement, fourth-ventricle effacement, and severe obstructive hydrocephalus (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Midline deep brainstem mass (pontine-centered) with expansile and infiltrative boundaries, T1 hypointensity, T2/FLAIR hyperintensity, sparse internal punctate enhancement, solid architecture without necrosis or cyst formation, absent separable peritumoral edema, and severe mass effect causing aqueductal/fourth ventricular obstruction and secondary hydrocephalus.
+Deep brainstem (pons and midbrain epicenter), intra-axial, midline-centered with extension into upper medulla, cerebellar peduncles, and ventral diencephalon. Ill-defined, diffusely expansile and infiltrative boundaries.
 
 ## 6. Grade
 Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
@@ -40,14 +40,14 @@ Whole tumor (WT) size: 83.0 x 69.0 x 55.0 mm (8.30 x 6.90 x 5.50 cm) (L x W x D)
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-Expansile midline brainstem mass centered in the pons with extent into the midbrain, medulla, cerebellar peduncles, vermis, and diencephalon, showing sparse punctate enhancement, severe mass effect on the fourth ventricle/aqueduct, and obstructive hydrocephalus.
+Expansile midline intra-axial brainstem mass (pons and midbrain epicenter) with diffuse T2-FLAIR hyperintensity, faint punctate enhancement, fourth-ventricle effacement, and severe obstructive hydrocephalus, matching a diffuse midline brainstem glioma imaging pattern.
 
 ## 10. Any other
-- Differential diagnoses: Diffuse midline glioma pattern; low-grade brainstem glioma differential is less favored given the degree of diffuse expansile pontine enlargement.
-- Correlation recommended: Histopathological evaluation and molecular diagnostic testing (including H3 status) are required.
+- Differential considerations: Diffuse midline glioma / diffuse intrinsic pontine glioma (primary consideration); infiltrative low-grade brainstem neuroepithelial tumor (secondary/unlikely consideration).
+- Clinical/molecular correlation: Histopathological and molecular profiling (including H3 K27 status) is required for definitive diagnostic classification.
 
 ## 11. Review checklist
-- [ ] Confirm presence and severity of obstructive hydrocephalus and requirement for CSF diversion.
-- [ ] Verify the rostral extent of involvement into the diencephalon/thalamic structures.
-- [ ] Verify caudal extension into the medulla.
-- [ ] Confirm basilar artery displacement and degree of encasement ventrally against the clivus.
+- [ ] Confirm faint internal punctate T1c enhancement versus dilated intrinsic venous structures in the expanded brainstem.
+- [ ] Verify severity of aqueductal obstruction and obstructive hydrocephalus for clinical management review.
+- [ ] Assess inferior caudal extent of tumor signal into the lower medulla and cervical cord junction.
+- [ ] Confirm lateral extension into the middle cerebellar peduncles bilaterally.

@@ -5,65 +5,75 @@
 ---
 
 ## 1. Examination and available data
-- T1-weighted native pre-contrast (T1n): axial series
-- T1-weighted post-contrast (T1c): axial series and multiplanar (axial, coronal, sagittal) series
-- T2-weighted (T2w): axial series (matched comparison)
-- T2-weighted fluid-attenuated inversion recovery (T2-FLAIR / T2f): axial series
+Supplied MRI sequences:
+- Non-contrast T1-weighted axial (T1n)
+- Post-contrast T1-weighted multiplanar (T1c)
+- T2-weighted axial (T2w)
+- T2-FLAIR axial (T2f)
+
+Unsupplied sequences:
+- Gradient echo (GRE) / Susceptibility Weighted Imaging (SWI)
+- Diffusion Weighted Imaging (DWI) / Apparent Diffusion Coefficient (ADC)
+- Perfusion-weighted imaging (DSC / ASL)
+- MR Spectroscopy (MRS)
 
 ---
 
 ## 2. Findings
-An expansile, infiltrative brainstem mass is centered within the pons, demonstrating mild rightward extension (centroid offset 5.35 mm right of midline), diffuse T1 hypointensity, and prominent T2/T2-FLAIR hyperintensity without focal contrast enhancement, necrosis, or macroscopic hemorrhage. The mass extends superiorly into the midbrain tegmentum and pontomesencephalic junction, caudally into the rostral medulla, and dorsolaterally along the right middle cerebellar peduncle into the adjacent right cerebellar white matter, with dorsal displacement against the anterior vermis and anterior flattening of the basilar artery against the clivus.
+Large, diffusely expansile intra-axial mass located anteriorly within the posterior fossa, centered in the brainstem (pons) with right-sided predominance (centroid offset 5.35 mm patient right, anterior-posterior position: anterior), extending superiorly into the midbrain (tegmentum, cerebral peduncles) and right ventral diencephalon, inferiorly to the pontomedullary junction, and laterally into the right middle cerebellar peduncle, right cerebellar white matter, and right cerebellar cortex. The mass demonstrates overall intrinsic T1 hypointensity, T2 hyperintensity, and T2-FLAIR hyperintensity, with ventral expansion effacing the prepontine cistern and dorsal mass effect causing narrowing and partial compression of the fourth ventricle. On comparison of pre-contrast T1 (T1n) with post-contrast T1 (T1c), enhancement is subtle and minimal, limited to a tiny faint focus at the superior right pontomesencephalic/diencephalic junction, with the remainder of the mass being non-enhancing. There is no evidence of a cystic cavity or internal necrosis, macroscopic blood products on pre-contrast T1-weighted images, surrounding vasogenic edema halo in the cerebral hemispheres, or supratentorial midline shift. Upstream lateral and third ventricular dilatation is absent.
 
-- **Primary site and extent:**
-  - **Pons:** Diffusely expanded and infiltrated by the mass.
-  - **Midbrain:** Involved by superior extension into the midbrain tegmentum and right ventral diencephalon / pontomesencephalic junction.
-  - **Medulla:** Involved by caudal extension into the rostral medulla oblongata.
-  - **Cerebellar peduncle:** Involved by direct dorsolateral extension along the right middle cerebellar peduncle.
-  - **Cerebellar hemisphere:** Infiltrative signal extension into the right deep cerebellar white matter.
-  - **Vermis:** Effaced dorsally along its anterior surface without a discrete expansile vermian component.
-- **Morphology and margins:** Expansile growth pattern with ill-defined, infiltrative margins along all brainstem-cerebellar junctions.
-- **Signal characteristics:** Diffusely T1 hypointense relative to surrounding brainstem parenchyma, with diffusely bright, confluent T2 and T2-FLAIR hyperintensity.
-- **Enhancement pattern:** Contrast enhancement is absent on visual comparison between pre-contrast T1n and post-contrast T1c images.
-- **Cyst or necrosis:** Absent. The mass is solid throughout without fluid-filled cystic cavities or necrotic foci.
-- **Edema:** Surrounding vasogenic edema is absent or not assessable separately from the intrinsic infiltrative T2/FLAIR hyperintensity of the pontine tumor mass.
-- **Hemorrhage:** Macroscopic blood products are absent on T1n–T1c comparison; microhemorrhage is not assessable due to the absence of susceptibility-weighted sequences (SWI/T2*).
-- **Mass effect:** Present. Pronounced regional mass effect secondary to pontine expansion effaces the prepontine and perimesencephalic cisterns and flattens the basilar artery against the clivus.
-- **Required separate ventricular statements:**
-  - *Local ventricular compression:* Present, with severe slit-like effacement of the fourth ventricle.
-  - *CSF-pathway obstruction:* Present, with high-grade compression of the fourth ventricle and distal cerebral aqueduct.
-  - *Temporal-horn or lateral-ventricle dilatation:* Absent. The supratentorial lateral ventricles and temporal horns are normal in caliber.
-  - *Transependymal T2/FLAIR signal:* Absent around the lateral ventricles.
-- **Hydrocephalus:** Absent. Dilatation of the lateral or third ventricles, temporal horn enlargement, and transependymal CSF resorption are not visible on the supplied imaging planes despite local fourth ventricular compression.
-- **Midline shift:** Absent. Supratentorial midline structures (septum pellucidum and third ventricle) remain strictly on the anatomical midline without lateral displacement.
+Sequence-specific and structural details:
+- **Lesion location and laterality:** Intra-axial anterior posterior fossa mass, epicenter within the pons with right-sided extension (position: anterior). Superior extension involves the midbrain tegmentum and right ventral diencephalon; caudal extension reaches the pontomedullary junction/upper medulla; lateral extension involves the right middle cerebellar peduncle, right cerebellar white matter, and right cerebellar cortex.
+- **Morphology and margins:** Diffusely infiltrative, ill-defined margins expanding the brainstem parenchyma and broadening the pons.
+- **Signal characteristics:** Diffusely hypointense relative to surrounding brain parenchyma on T1n; markedly hyperintense on T2w and T2-FLAIR.
+- **Enhancement pattern:** Comparing T1n with T1c, subtle focal enhancement is present at the superior right pontomesencephalic margin. The primary expansile pontine mass exhibits no significant contrast enhancement.
+- **Solid, cystic, or necrotic components:** Cyst or necrosis is absent. The lesion is entirely solid and infiltrative without internal fluid cavities or necrotic fluid-fluid levels.
+- **Hemorrhage:** Macroscopic blood products are absent on T1n–T1c comparison, with no intrinsic T1 hyperintensity visible prior to contrast administration. Microhemorrhage cannot be assessed due to the absence of SWI/T2* sequences.
+- **Edema:** Peritumoral vasogenic edema halo is absent. T2-FLAIR hyperintensity reflects the intrinsic expansile lesion itself.
+- **Mass effect:** Present. Expansile mass effect flattens the prepontine cistern, interpeduncular cistern, and perimesencephalic cisterns, with dorsal compression of the fourth ventricle.
+- **Ventricular effects and hydrocephalus:** Local fourth-ventricle compression and narrowing are present as mass effect. Third-ventricle and aqueductal obstruction with upstream ventricular enlargement are absent. Lateral ventricle and temporal horn dilatation are absent. Transependymal T2-FLAIR hyperintensity is absent. Hydrocephalus is absent.
+- **Midline shift:** Absent. Supratentorial midline structures (septum pellucidum and third ventricle) remain aligned at the midline.
+
+Required feature summary:
+- **Enhancement:** Present (subtle, faint focus at superior right pontomesencephalic junction).
+- **Cyst or necrosis:** Absent.
+- **Edema:** Absent.
+- **Mass effect:** Present.
+- **Hydrocephalus:** Absent.
+- **Hemorrhage:** Macroscopic blood products absent on T1n–T1c; microhemorrhage not assessable.
+- **Midline shift:** Absent.
 
 ---
 
 ## 3. Impression
-1. Expansile, non-enhancing, infiltrative pontine-centered brainstem mass extending into the midbrain, rostral medulla, and right middle cerebellar peduncle, producing pronounced local mass effect and fourth ventricular effacement without supratentorial hydrocephalus or midline shift.
-2. The imaging findings demonstrate a diffuse intrinsic pontine / diffuse midline glioma pattern (radiologic impression; not a histopathologic diagnosis). Definitive diagnosis, histological grade, and molecular profile require pathology and molecular evaluation.
+1. Large, diffusely expansile intra-axial anterior brainstem mass centered in the pons with right-sided extension into the midbrain, right middle cerebellar peduncle, right cerebellar white matter/cortex, and right ventral diencephalon.
+2. Signal characteristics demonstrate diffuse T1 hypointensity and T2/FLAIR hyperintensity, predominantly non-enhancing with a tiny faint focal enhancement at the superior right pontomesencephalic apex when comparing T1n with T1c.
+3. Absence of internal cyst/necrosis, vasogenic edema halo, macroscopic hemorrhage, supratentorial midline shift, or upstream hydrocephalus.
+4. Radiological grade cannot be estimated as frank necrosis, marked edema, and aggressive circumscribed margins are not clearly established on this exam.
 
 ---
 
 ## 4. Type
 
-Diffuse intrinsic pontine / diffuse midline glioma pattern (radiologic impression, not histopathologic diagnosis). 
-The lesion presents as a diffusely enlarged pontine mass with ill-defined infiltrative boundaries, uniform T1 hypointensity, intense T2/FLAIR hyperintensity, basilar artery displacement, and complete lack of contrast enhancement. Differential considerations for this anatomical pattern include diffuse midline neuroepithelial tumors or low-grade infiltrative brainstem astrocytomas.
+**Provisional radiologic pattern (radiologic impression, not histopathologic diagnosis):**
+Primary brainstem (pontine-centered) diffusely expansile intra-axial mass with right-sided peduncular and midbrain extension, predominantly non-enhancing with subtle focal enhancement, matching a **diffuse midline glioma / diffuse intrinsic pontine glioma pattern**. Differential considerations include low-grade brainstem glioma (such as pilocytic or diffuse low-grade astrocytoma).
 
 ---
 
 ## 5. Characterization
-- **Location:** Brainstem (pontine-centered, right-predominant extension into the midbrain, medulla, and right middle cerebellar peduncle).
-- **Circumscription:** Infiltrative, ill-defined margins.
-- **Solid/Cystic/Necrotic:** Entirely solid; non-cystic and non-necrotic.
-- **Signal:** Native T1 hypointense, T2 and T2-FLAIR hyperintense.
-- **Enhancement:** Non-enhancing.
-- **Edema and mass effect:** Severe regional mass effect with fourth ventricular compression; vasogenic edema inseparable from primary tumor infiltration.
+- **Location:** Intra-axial posterior fossa, centered in the pons with rightward extension (midbrain tegmentum, right middle cerebellar peduncle, right cerebellar hemisphere, right ventral diencephalon).
+- **Margins:** Ill-defined, diffusely infiltrative.
+- **Solid vs. Cystic/Necrotic:** Solid, expansile, non-necrotic, non-cystic.
+- **Signal Intensity:** T1 hypointense, T2 hyperintense, T2-FLAIR hyperintense.
+- **Enhancement:** Predominantly non-enhancing; subtle, faint focus at superior margin.
+- **Edema & Mass Effect:** No separate vasogenic edema halo. Prominent mass effect with prepontine cistern obliteration and fourth ventricle narrowing, without hydrocephalus or supratentorial midline shift.
 
 ---
 
 ## 6. Grade
-Radiological grade cannot be estimated. Necrosis, marked edema, and aggressive margins are absent on the provided imaging sequences.
+Radiological grade cannot be reliably estimated from the available imaging data.
+
+*Reasoning:* Necrosis, marked vasogenic edema, and aggressive infiltrative cortical breakdown margins are not all present together; specifically, internal necrosis and peritumoral vasogenic edema are absent. Contrast enhancement alone, or subtle focal enhancement in a predominantly non-enhancing lesion, cannot be used to establish a high WHO grade. Definitive WHO grading requires histopathological examination and molecular testing.
 
 ---
 
@@ -75,45 +85,46 @@ Radiological grade cannot be estimated. Necrosis, marked edema, and aggressive m
 
 | Component | Volume (mL) | Voxel Count | Units |
 | :--- | :--- | :--- | :--- |
-| ET (Label 1) | 0.024 | 24 | ML |
-| NET (Label 2) | 34.948 | 34948 | ML |
-| CC (Label 3) | 0.0 | 0 | ML |
-| ED (Label 4) | 0.0 | 0 | ML |
-| **TC (ET + NET + CC)** | 34.972 | 34972 | ML |
-| **WT (ET + NET + CC + ED)** | 34.972 | 34972 | ML |
+| ET | 0.024 | 24 | ML / voxels |
+| NET | 34.948 | 34,948 | ML / voxels |
+| CC | 0.000 | 0 | ML / voxels |
+| ED | 0.000 | 0 | ML / voxels |
+| **TC (ET + NET + CC)** | 34.972 | 34,972 | ML / voxels |
+| **WT (ET + NET + CC + ED)** | 34.972 | 34,972 | ML / voxels |
 
 Whole tumor (WT) size: 61.0 x 54.0 x 40.0 mm (6.10 x 5.40 x 4.00 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
-*Note: CC and ED components were measured as 0.0 mL.*
+*Note: CC and ED components were measured at 0.0 mL on automated segmentation.*
 
 ---
 
 ## 8. Anatomical distribution / spatial overlap
-- **Brain-stem:** 21.833 mL of tumor overlap (62.43% of total tumor volume), spatially occupying 67.69% of the segmented brainstem anatomical volume.
-- **Right cerebellum white matter:** 4.230 mL of tumor overlap (12.10% of total tumor volume), occupying 26.83% of right cerebellar white matter volume.
-- **CSF:** 3.843 mL of tumor overlap (10.99% of total tumor volume), corresponding to cisternal and fourth ventricular effacement.
-- **Right cerebellum cortex:** 1.575 mL of tumor overlap (4.50% of total tumor volume), occupying 2.72% of right cerebellar cortex.
-- **Right ventral diencephalon (DC):** 1.338 mL of tumor overlap (3.83% of total tumor volume), occupying 29.10% of right ventral diencephalic volume.
+Top anatomical region spatial overlaps derived from standard atlas alignment (voxel overlap does not equal tissue invasion):
+- **Brain-stem:** 21.833 mL (62.43% of tumor volume; 67.69% of anatomical region occupied)
+- **Right cerebellum white matter:** 4.230 mL (12.10% of tumor volume; 26.83% of anatomical region occupied)
+- **CSF (cisternal/ventricular effacement):** 3.843 mL (10.99% of tumor volume; 1.82% of anatomical region occupied)
+- **Right cerebellum cortex:** 1.575 mL (4.50% of tumor volume; 2.72% of anatomical region occupied)
+- **Right ventral DC (diencephalon):** 1.338 mL (3.83% of tumor volume; 29.10% of anatomical region occupied)
 
-*Note: Spatial overlap reflects voxel-wise anatomical correspondence on the reference coordinate grid and does not constitute histopathological proof of invasion or tissue destruction.*
+Hemispheric volume breakdown: Right hemisphere overlap 7.167 mL, left hemisphere overlap 1.279 mL, non-lateralized structure overlap (brainstem/cisterns) 26.236 mL.
 
 ---
 
 ## 9. Summary
-Expansile, non-enhancing infiltrative mass centered in the pons with right-sided midbrain, medullary, and middle cerebellar peduncle extension, causing fourth ventricular compression without supratentorial hydrocephalus. Whole tumor (WT) size: 61.0 x 54.0 x 40.0 mm (6.10 x 5.40 x 4.00 cm) (L x W x D).
+Diffusely expansile, pontine-centered intra-axial mass extending into the right midbrain, right middle cerebellar peduncle, and right ventral diencephalon, exhibiting T1 hypointensity, T2/FLAIR hyperintensity, faint focal enhancement, mass effect on the fourth ventricle without hydrocephalus, and absence of necrosis or edema halo. 
+Whole tumor (WT) size: 61.0 x 54.0 x 40.0 mm (6.10 x 5.40 x 4.00 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
 ## 10. Any other
-- **Differential considerations:** Diffuse intrinsic pontine glioma pattern / diffuse midline glioma spectrum; less likely low-grade brainstem astrocytoma.
-- **Reference-report comparison:** Not applicable (no external radiologist reference report supplied).
-- **Correlation requested:** Histopathologic examination and molecular testing (e.g., H3 histone mutation status) are required for definitive classification.
-- **Caveats:** Absence of microhemorrhage or diffusion restriction cannot be confirmed due to missing SWI and DWI sequences.
+- **Differential considerations:** Diffuse midline glioma, diffuse pontine astrocytoma, low-grade brainstem astrocytoma.
+- **Reference-report comparison:** Not assessable (no radiologist reference report supplied).
+- **Recommendations:** Correlation with tissue histopathology, immunohistochemistry, and molecular profiling (including H3 K27 status) is recommended for definitive classification.
 
 ---
 
 ## 11. Review checklist
-- [ ] Confirm absence of subtle punctate enhancement on high-resolution volumetric post-contrast T1-weighted images.
-- [ ] Verify anatomical involvement across the right middle cerebellar peduncle, midbrain tegmentum, and rostral medulla.
-- [ ] Monitor cerebral aqueduct and fourth ventricle outflow for occult or developing obstructive hydrocephalus on complete sagittal views.
-- [ ] Confirm that the tiny 24-voxel ET segment reflects segmentation noise rather than true focal enhancement.
+- [ ] Confirm subtle faint enhancement focus at the superior right pontomesencephalic margin versus non-enhancing status.
+- [ ] Verify posterior-fossa extent across the pontomesencephalic junction, right middle cerebellar peduncle, and upper medulla.
+- [ ] Confirm absence of hydrocephalus despite local fourth ventricular compression.
+- [ ] Verify absence of supratentorial midline shift and absence of supratentorial vasogenic edema.

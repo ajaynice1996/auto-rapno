@@ -1337,9 +1337,13 @@ def format_location_block(summary):
 
     return (
         "# AUTHORITATIVE LOCATION AND LATERALITY\n\n"
-        "Use this block for left/right and anterior/posterior. "
-        "Confirm it on the original MRI using the burned-in markers. "
-        "Copy volumes only from the structured case summary.\n\n"
+        "Lock location to the original MRI markers first, then to the "
+        "top overlap regions. Separate epicenter from extent. "
+        "The opening Findings paragraph must name the same side. "
+        "For a brainstem mass, name pons, midbrain, or medulla from "
+        "the MRI rather than defaulting to pons. Confirm left/right "
+        "and anterior/posterior on the burned-in markers. Copy "
+        "volumes only from the structured case summary.\n\n"
         "```json\n"
         + json.dumps(block, indent=2, ensure_ascii=False)
         + "\n```\n"
@@ -1827,12 +1831,14 @@ MOLECULAR_WORDING = re.compile(
 )
 WARNING_SECTION_MAP = (
     ("Laterality check", ("Findings", "Impression")),
+    ("Location check", ("Findings", "Impression")),
     ("Anterior/posterior check", ("Findings", "Impression")),
     ("Feature check", ("Findings", "Impression")),
     ("Hemorrhage check", ("Findings",)),
+    ("Cyst check", ("Findings",)),
     ("Hydrocephalus check", ("Findings", "Impression")),
     ("Volume-as-finding check", ("Findings",)),
-    ("Enhancement check", ("Findings",)),
+    ("Enhancement check", ("Findings", "Impression", "Type", "Characterization", "Grade")),
     ("Grade check", ("Grade",)),
     ("Impression check", ("Impression",)),
     ("Volume check", ("Tumor segmentation and quantitative measurements",)),
@@ -2362,6 +2368,228 @@ def mentioned_locations(text):
     return [keyword for keyword in LOCATION_KEYWORDS if keyword in lowered]
 
 
+SKIP_OVERLAP_REGIONS = {
+    "csf",
+    "left lateral ventricle",
+    "right lateral ventricle",
+    "3rd ventricle",
+    "4th ventricle",
+    "left inferior lateral ventricle",
+    "right inferior lateral ventricle",
+}
+
+
+def overlap_region_keywords(region_name):
+    name = (region_name or "").lower()
+    keywords = []
+    mapping = (
+        ("brain-stem", ("brainstem", "brain stem", "pons", "pontine", "midbrain", "medulla")),
+        ("brainstem", ("brainstem", "brain stem", "pons", "pontine", "midbrain", "medulla")),
+        ("cerebellum", ("cerebell",)),
+        ("thalamus", ("thalam",)),
+        ("putamen", ("putamen", "basal ganglia", "deep nuclear", "ganglio")),
+        ("pallidum", ("pallid", "basal ganglia", "deep nuclear")),
+        ("caudate", ("caudate", "basal ganglia", "deep nuclear")),
+        ("hippocampus", ("hippocamp", "mesial temporal", "temporal")),
+        ("amygdala", ("amygdala", "mesial temporal", "temporal")),
+        ("fusiform", ("fusiform", "temporal", "temporo")),
+        ("lingual", ("lingual", "occipital", "temporo")),
+        ("parahippocampal", ("parahippocamp", "mesial temporal", "temporal")),
+        ("cerebral white matter", ("white matter", "hemisphere", "frontal", "parietal", "temporal", "occipital", "centrum")),
+        ("ventricle", ("ventric",)),
+        ("precentral", ("precentral", "frontal", "motor")),
+        ("postcentral", ("postcentral", "parietal")),
+        ("superiorfrontal", ("frontal",)),
+        ("rostralmiddlefrontal", ("frontal",)),
+        ("caudalmiddlefrontal", ("frontal",)),
+        ("superiorparietal", ("parietal",)),
+        ("inferiorparietal", ("parietal",)),
+        ("precuneus", ("precuneus", "parietal")),
+        ("cuneus", ("cuneus", "occipital")),
+        ("insula", ("insula",)),
+    )
+    for needle, words in mapping:
+        if needle in name.replace("-", "").replace("_", "") or needle in name:
+            keywords.extend(words)
+    if name.startswith("ctx-lh-") or name.startswith("ctx-rh-"):
+        cortex = name.split("-", 2)[-1]
+        keywords.append(cortex.replace("-", " "))
+        if "temporal" in cortex:
+            keywords.append("temporal")
+        if "frontal" in cortex:
+            keywords.append("frontal")
+        if "parietal" in cortex:
+            keywords.append("parietal")
+        if "occipital" in cortex:
+            keywords.append("occipital")
+    return tuple(dict.fromkeys(keywords))
+
+
+def top_overlap_regions(summary):
+    block = summary.get("location_laterality_block") or {}
+    regions = block.get("top_wt_synthseg_regions") or []
+    names = []
+    for row in regions:
+        name = (row.get("anatomy_label_name") or "").strip()
+        if name and name.lower() not in SKIP_OVERLAP_REGIONS:
+            names.append(name)
+    return names
+
+
+def findings_opening(findings):
+    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", findings or "") if part.strip()]
+    return paragraphs[0] if paragraphs else (findings or "")
+
+
+def _plain_clinical_text(text):
+    return re.sub(r"[*_`]", "", text or "").lower()
+
+
+def _clinical_sentences(text):
+    return [
+        part.strip()
+        for part in re.split(
+            r"(?<=[.!?])\s+|;\s+|,\s+but\s+",
+            _plain_clinical_text(text),
+        )
+        if part.strip()
+    ]
+
+
+def _sentence_negates_enhancement(sentence):
+    return bool(
+        re.search(
+            r"\b(no|not|without|absent|negative for)\b.{0,80}enhanc|"
+            r"enhanc.{0,48}\b(absent|not present|not identified|not seen|not observed)\b|"
+            r"does not enhance|non-enhancing mass",
+            sentence,
+        )
+    )
+
+
+def findings_enhancement_state(findings):
+    present = False
+    absent = False
+    subtle_present = False
+    subtle_pattern = (
+        r"\b(subtle|faint|punctate|patchy|septal)\b.{0,40}enhanc|"
+        r"enhanc.{0,40}\b(subtle|faint|punctate|patchy|septal)\b|"
+        r"\bminimal\b(?!\s+(?:to|or)\s+no).{0,40}enhanc|"
+        r"enhanc.{0,40}\bminimal\b(?!\s+(?:to|or)\s+no)"
+    )
+    present_pattern = (
+        r"enhancement is present|enhancement: present|contrast enhancement present|"
+        r"(?<![\w-])enhancing\b|"
+        r"enhancement is visible|contrast enhancement is visible"
+    )
+    for sentence in _clinical_sentences(findings):
+        if "enhanc" not in sentence:
+            continue
+        negated = _sentence_negates_enhancement(sentence)
+        if negated:
+            absent = True
+            continue
+        if re.search(present_pattern, sentence) or re.search(subtle_pattern, sentence):
+            present = True
+        if re.search(subtle_pattern, sentence):
+            subtle_present = True
+    return {
+        "present": present,
+        "absent": absent,
+        "subtle_present": subtle_present,
+    }
+
+
+def hydrocephalus_stated_present(clinical_text):
+    for sentence in re.split(r"(?<=[.!?])\s+", clinical_text):
+        if not re.search(r"hydrocephal", sentence, re.I):
+            continue
+        if re.search(
+            r"\b(no|not|without|absent|negative for)\b.{0,48}hydrocephal|"
+            r"hydrocephal.{0,48}\b(absent|not present|not identified|not seen)\b",
+            sentence,
+            re.I,
+        ):
+            continue
+        return True
+    return False
+
+
+def hydrocephalus_stated_absent(clinical_text):
+    for sentence in re.split(r"(?<=[.!?])\s+", clinical_text):
+        if not re.search(r"hydrocephal", sentence, re.I):
+            continue
+        if re.search(
+            r"\b(no|not|without|absent|negative for)\b.{0,48}hydrocephal|"
+            r"hydrocephal.{0,48}\b(absent|not present|not identified|not seen)\b",
+            sentence,
+            re.I,
+        ):
+            return True
+    return False
+
+
+def ventricular_dilatation_stated_present(clinical_text):
+    for sentence in re.split(r"(?<=[.!?])\s+", clinical_text):
+        if not re.search(
+            r"ventriculomegal|"
+            r"ventric\w*.{0,24}(?:dilat|enlarg)|"
+            r"(?:dilat|enlarg)\w*.{0,24}ventric|"
+            r"temporal horns?.{0,24}(?:dilat|enlarg|expan)|"
+            r"(?:dilat|enlarg|expan)\w*.{0,24}temporal horns?|"
+            r"transependymal|trapped",
+            sentence,
+            re.I,
+        ):
+            continue
+        if re.search(
+            r"\b(no|not|without|absent|non-dilated|normal in (?:size|caliber))\b",
+            sentence,
+            re.I,
+        ):
+            continue
+        return True
+    return False
+
+
+def macroscopic_hemorrhage_unassessable_for_missing_swi(clinical_text):
+    for sentence in re.split(r"(?<=[.!?])\s+", clinical_text):
+        lowered = sentence.lower()
+        if not re.search(r"swi|t2\*", lowered):
+            continue
+        if not re.search(
+            r"not assessable|cannot be assessed|cannot be fully assessed",
+            lowered,
+        ):
+            continue
+        if re.search(
+            r"macroscopic (?:h[ae]morrhage|blood products?) (?:is |are )?"
+            r"(?:not assessable|cannot be assessed|cannot be fully assessed)",
+            lowered,
+        ):
+            return True
+        if re.search(
+            r"(?<!micro)h[ae]morrhage is not assessable",
+            lowered,
+        ) and "micro" not in lowered and "macroscopic" not in lowered:
+            return True
+    return False
+
+
+def findings_describe_cavity_present(findings):
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", findings or ""):
+        if not re.search(
+            r"\b(cavity|necrotic core|fluid-like|cystic cavity|necrotic cavity)\b",
+            sentence,
+            re.I,
+        ):
+            continue
+        if re.search(r"\b(no|not|without|absent|absence of)\b", sentence, re.I):
+            continue
+        return True
+    return False
+
+
 def dominant_side(side_counts):
     left = side_counts.get("left", 0)
     right = side_counts.get("right", 0)
@@ -2418,6 +2646,79 @@ def check_generated_report(report_text, summary, subject, output_dir):
             "Laterality check: report mentions left more often than right, "
             "while the location block is right."
         )
+    opening = findings_opening(findings).lower()
+    if expected_side == "left" and "left" not in opening:
+        warnings.append(
+            "Laterality check: opening Findings paragraph does not name left, "
+            "while the location block is left."
+        )
+    if expected_side == "right" and "right" not in opening:
+        warnings.append(
+            "Laterality check: opening Findings paragraph does not name right, "
+            "while the location block is right."
+        )
+    if expected_side == "midline" and "midline" not in opening and "pons" not in opening:
+        warnings.append(
+            "Laterality check: opening Findings paragraph does not name a "
+            "midline or pontine epicenter, while the location block is midline."
+        )
+
+    findings_lower = findings.lower()
+    overlap_names = top_overlap_regions(summary)
+    matched_overlap = False
+    for region_name in overlap_names[:3]:
+        keywords = overlap_region_keywords(region_name)
+        if keywords and any(keyword in findings_lower for keyword in keywords):
+            matched_overlap = True
+            break
+    if overlap_names and not matched_overlap:
+        warnings.append(
+            "Location check: Findings do not mention the top overlap regions: "
+            + ", ".join(overlap_names[:3])
+            + ". Lock location to the MRI and those overlap regions."
+        )
+    if not re.search(r"\b(centered|epicenter|epicentre|primary site)\b", findings, re.I):
+        warnings.append(
+            "Location check: Findings do not name an epicenter. "
+            "Separate epicenter from extent."
+        )
+    posterior_overlap = any(
+        re.search(r"brain-?stem|cerebellum", name, re.I) for name in overlap_names
+    )
+    if posterior_overlap and re.search(
+        r"extra-axial|cerebellopontine|\bCPA\b", findings, re.I
+    ):
+        warnings.append(
+            "Location check: top overlap is brainstem or cerebellum, but "
+            "Findings use extra-axial or CPA wording. Keep an intra-axial "
+            "posterior-fossa epicenter unless a CSF cleft is visible."
+        )
+    brainstem_overlap = any(
+        re.search(r"brain-?stem", name, re.I) for name in overlap_names
+    )
+    if brainstem_overlap and not re.search(
+        r"\b(pons|pontine|midbrain|mesencephal|medulla|medullary)\b",
+        findings,
+        re.I,
+    ):
+        warnings.append(
+            "Location check: top overlap is brainstem, but Findings do "
+            "not name pons, midbrain, or medulla. Do not default a "
+            "brainstem mass to an unspecified brainstem site."
+        )
+    deep_overlap = any(
+        re.search(r"thalamus|putamen|pallidum|caudate", name, re.I)
+        for name in overlap_names
+    )
+    if deep_overlap and not re.search(
+        r"thalam|basal ganglia|putamen|caudate|capsule|deep nuclear|ganglio",
+        findings,
+        re.I,
+    ):
+        warnings.append(
+            "Location check: top overlap is deep nuclear, but Findings do "
+            "not keep a thalamic, basal-ganglia, or capsular epicenter."
+        )
 
     location_lines = [
         line.lower()
@@ -2425,8 +2726,11 @@ def check_generated_report(report_text, summary, subject, output_dir):
         if re.search(r"location|laterality|centered|centre|site", line, re.I)
     ]
     lesion_location_text = "\n".join(location_lines) or location_text.lower()
-    has_anterior = re.search(r"\banterior\b", lesion_location_text) is not None
-    has_posterior = re.search(r"\bposterior\b", lesion_location_text) is not None
+    ap_text = re.sub(r"posterior fossa", " ", lesion_location_text)
+    ap_text = re.sub(r"posterior(?:ly)? displacement", " ", ap_text)
+    ap_text = re.sub(r"anterior(?:ly)? displacement", " ", ap_text)
+    has_anterior = re.search(r"\banterior\b", ap_text) is not None
+    has_posterior = re.search(r"\bposterior\b", ap_text) is not None
     if expected_ap == "anterior" and has_posterior and not has_anterior:
         warnings.append(
             "Anterior/posterior check: location block is anterior, "
@@ -2467,6 +2771,34 @@ def check_generated_report(report_text, summary, subject, output_dir):
     if "enhanc" in enhancement_text and "t1c" not in enhancement_text and "post-contrast" not in enhancement_text and "postcontrast" not in enhancement_text:
         warnings.append(
             "Enhancement check: report discusses enhancement without citing T1c or post-contrast images."
+        )
+    findings_enhancement = _plain_clinical_text(findings)
+    enhancement_state = findings_enhancement_state(findings)
+    subtle_enhancement = enhancement_state["subtle_present"]
+    enhancement_absent = enhancement_state["absent"]
+    enhancement_present = enhancement_state["present"]
+    if subtle_enhancement and enhancement_absent and not re.search(
+        r"predominantly non-enhancing|mostly non-enhancing|with .{0,40}enhanc|"
+        r"enhancement is present|enhancement: present",
+        findings_enhancement,
+    ):
+        warnings.append(
+            "Enhancement check: Findings describe subtle, punctate, or septal "
+            "enhancement but also call enhancement absent. Treat subtle "
+            "enhancement as present."
+        )
+    impression_enhancement = _plain_clinical_text(impression)
+    if enhancement_present and re.search(
+        r"non-enhancing|enhancement is absent|no (?:contrast )?enhancement",
+        impression_enhancement,
+    ) and not re.search(
+        r"subtle|faint|punctate|patchy|septal|enhancement is present|"
+        r"focal .{0,20}enhancement|with .{0,40}enhanc",
+        impression_enhancement,
+    ):
+        warnings.append(
+            "Enhancement check: Findings describe enhancement as present, "
+            "but Impression still calls the mass non-enhancing."
         )
 
     grade_text = extract_section(report_text, 6, "Grade").lower()
@@ -2512,7 +2844,7 @@ def check_generated_report(report_text, summary, subject, output_dir):
         ("cyst or necrosis", r"\bcyst|\bnecro|\bcavit|\bsolid\b"),
         ("edema", r"edema|oedema|vasogenic"),
         ("mass effect", r"mass effect|compress|effac|obliterat"),
-        ("hydrocephalus", r"hydrocephal|ventriculomegal"),
+        ("hydrocephalus", r"hydrocephal"),
         ("hemorrhage", r"h[ae]morrh|blood product|macrohemorrhage"),
         ("midline shift", r"midline shift|septal shift|subfalcine|hemispheric shift"),
     )
@@ -2529,30 +2861,66 @@ def check_generated_report(report_text, summary, subject, output_dir):
                 "Hemorrhage check: hemorrhage is discussed without citing "
                 "T1n or T1c comparison."
             )
+    if macroscopic_hemorrhage_unassessable_for_missing_swi(clinical_text):
+        warnings.append(
+            "Hemorrhage check: macroscopic hemorrhage is called not "
+            "assessable because SWI is missing. Assess macroscopic "
+            "hemorrhage on T1n, T1c, T2w, and T2-FLAIR."
+        )
 
-    hydrocephalus_present = False
-    for sentence in re.split(r"(?<=[.!?])\s+", clinical_text):
-        if not re.search(r"hydrocephal", sentence, re.I):
-            continue
-        if re.search(
-            r"\b(no|not|without|absent|negative for)\b.{0,48}hydrocephal|"
-            r"hydrocephal.{0,48}\b(absent|not present|not identified|not seen)\b",
-            sentence,
-            re.I,
-        ):
-            continue
-        hydrocephalus_present = True
-        break
-    if hydrocephalus_present and not re.search(
-        r"dilat|enlarg|ventriculomegal|obstruct|temporal horn|"
+    cc_volume = ((volumes.get("CC") or {}).get("volume_ml"))
+    cyst_absent = re.search(
+        r"cyst or necrosis[:\s]+absent|cyst or necrosis is absent|"
+        r"no (?:cyst|necrosis|cystic)|cystic.{0,20}absent",
+        clinical_text,
+        re.I,
+    )
+    if re.search(
+        r"(cyst|necrosis).{0,60}(CC volume|cystic cavity volume).{0,20}0|"
+        r"(CC volume|cystic cavity volume).{0,40}0.{0,40}(cyst|necrosis).{0,20}absent|"
+        r"CC volume.{0,80}(confirm|prove|indicat).{0,40}(absence|absent|no).{0,30}"
+        r"(cyst|necros|cavit)",
+        report_text,
+        re.I,
+    ):
+        warnings.append(
+            "Cyst check: cyst or necrosis is decided from CC volume. "
+            "Call cyst or necrosis from T2/FLAIR cavities even if CC volume is 0."
+        )
+    if (
+        cc_volume is not None
+        and float(cc_volume) >= 1.0
+        and cyst_absent
+    ):
+        warnings.append(
+            "Cyst check: case-summary CC volume is at least 1.0 mL, but "
+            "Findings say cyst or necrosis is absent. Recheck T2/FLAIR cavities."
+        )
+    if findings_describe_cavity_present(findings) and cyst_absent:
+        warnings.append(
+            "Cyst check: Findings describe a cavity or cystic/necrotic "
+            "appearance but also say cyst or necrosis is absent."
+        )
+
+    hydrocephalus_present = hydrocephalus_stated_present(clinical_text)
+    hydrocephalus_absent = hydrocephalus_stated_absent(clinical_text)
+    dilatation_present = ventricular_dilatation_stated_present(clinical_text)
+    if hydrocephalus_present and not dilatation_present and not re.search(
+        r"dilat|enlarg|ventriculomegal|temporal horn|"
         r"transependymal|trapped",
         clinical_text,
         re.I,
     ):
         warnings.append(
             "Hydrocephalus check: hydrocephalus is stated as present "
-            "without ventricular dilatation, obstruction, or a trapped "
-            "ventricle. Local compression alone is mass effect."
+            "without upstream ventricular dilatation. Local compression "
+            "or fourth-ventricle effacement alone is mass effect."
+        )
+    if hydrocephalus_absent and dilatation_present:
+        warnings.append(
+            "Hydrocephalus check: ventricular dilatation is described, "
+            "but hydrocephalus is called absent. Call hydrocephalus "
+            "present when upstream ventricular dilatation is visible."
         )
 
     if re.search(

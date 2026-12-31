@@ -111,8 +111,9 @@ generated/<subject>_concise.pdf
 
 This step does not call Gemini. It condenses the generated named report only.
 The condenser keeps named-report polarity, including hydrocephalus present or
-absent, lists only supplied sequences, writes one radiology-style Findings
-paragraph, and keeps Type to the first named Type line. The pipeline then
+absent and contrast enhancement present or absent, lists only supplied
+sequences, writes one radiology-style Findings paragraph, and keeps Type to the
+first named Type line. The pipeline then
 checks the concise Findings against the named report and fails if those rules
 are broken. After the concise report is written, the pipeline removes other
 generated report extras such as short Findings, compact figures, QC JSON, and
@@ -141,6 +142,19 @@ If a fast-mode report is severely incorrect, update
 `../brain_tumor_reporting/reporting/gemini/prompts/06_pediatric_tumor_patterns.md`, or
 `../brain_tumor_reporting/reporting/gemini/prompts/07_report_correction_checklist.md` and regenerate with
 `--gemini-only --gemini-force`.
+The local checker now also flags location that ignores the top overlap
+regions, extra-axial or CPA wording for a brainstem/cerebellar mass,
+a brainstem mass that does not name pons, midbrain, or medulla,
+subtle enhancement called absent, cyst or necrosis decided from CC volume,
+macroscopic hemorrhage called unassessable because SWI is missing,
+hydrocephalus called without upstream ventricular dilatation,
+hydrocephalus called absent when ventricular dilatation is described, and
+an Impression that still calls the mass non-enhancing after Findings
+describe enhancement as present. Enhancement correction rewrites
+Findings, Impression, Type, Characterization, and Grade together.
+The anterior/posterior check ignores “posterior fossa” and
+posterior displacement of a ventricle.
+Those warnings are clinical and can trigger correction on future generation.
 The source review PDF is
 `../brain_tumor_reporting/reporting/gemini/prompts/pediatric_brain_tumor_imaging_review.pdf`.
 Gemini receives the condensed pattern and correction files, not the full PDF.

@@ -9,6 +9,10 @@ These figures are the manuscript set.
 
 Figure 4 is not regenerated here. The anatomy figures already exist in `brain_tumor_reporting/outputs/visualization`.
 
+The 41-case generated-versus-radiology comparison is saved as `generated_vs_radiology_comparison.md`, `generated_vs_radiology_comparison.csv`, and `generated_vs_radiology_comparison.png`. Radiology reports were used only as evaluation keys.
+
+The through-00083 versus after-00083 accuracy split is saved as `generated_vs_radiology_after_00083.md`, `generated_vs_radiology_after_00083.csv`, and `generated_vs_radiology_after_00083.png`.
+
 DSC values are computed against `labelsTr` for the 52 validation subjects in `VAL.TXT`. Both-empty classes receive DSC 1.0. Class-ensemble scores and overlays use `nnUNet_results/Dataset202_BraTS/best_class_ensemble`.
 
 BraTSPED_00002 has a named report but no fold-2 model predictions, so it is not included in the subject check figures.

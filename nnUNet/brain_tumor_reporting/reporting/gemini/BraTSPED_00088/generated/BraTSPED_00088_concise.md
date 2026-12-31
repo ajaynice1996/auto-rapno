@@ -6,7 +6,7 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A large, expansile, solid-cystic mass is centered in the right deep nuclear gray structures, measuring with a centroid offset of 15.43 mm to the right of midline based on burned-in orientation markers. The lesion is T2/FLAIR hyperintense and T1 hypointense, contrast enhancement present, and cystic or necrotic components are present. Surrounding edema is minimal. Local mass effect compresses the third ventricle, and there is no hemorrhage. Hydrocephalus is present, and midline shift is present.
+A large, expansile, solid-cystic mass is centered in the right deep nuclear gray structures, measuring with a centroid offset of 15.43 mm to the right of midline based on burned-in orientation markers. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is minimal. Local mass effect compresses the third ventricle, and there is no hemorrhage. Hydrocephalus is present, and midline shift is present.
 
 ## 3. Impression
 1. Large expansile right deep nuclear (thalamo-capsular and caudate) mass containing a central non-enhancing necrotic/cystic cavity and thick peripheral rim enhancement.

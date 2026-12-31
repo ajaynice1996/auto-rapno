@@ -13,27 +13,46 @@ diagnoses.
 - If a feature cannot be assessed, write "not assessable on the supplied
   images" rather than asserting absence.
 
-## Location
-- Name the primary site from the original MRI and the top SynthSeg regions.
-- If tumor-core overlap is concentrated in thalamus, putamen, pallidum, or
-  internal capsule, describe a deep nuclear / thalamo-capsular location.
-  Do not relocate that mass to the temporal lobe only because edema or WT
-  overlap extends into temporal white matter.
+## Location and laterality
+- Lock location to the original MRI first, then to the top overlap regions.
+  Overlap is spatial correspondence, not invasion, but it is the required
+  anatomy check after the MRI markers.
+- Separate epicenter from extent. First name the structure that contains
+  the bulk of the mass. Then name only the additional structures needed
+  for extent.
+- If tumor-core or top overlap is concentrated in thalamus, putamen,
+  pallidum, caudate, or internal capsule, keep a deep nuclear /
+  thalamo-capsular epicenter. Do not relocate that mass to a lobe involved
+  only by edema or white-matter extension.
+- If top overlap is brainstem or cerebellum, keep an intra-axial posterior
+  fossa epicenter. Do not call the mass extra-axial or CPA unless a CSF
+  cleft separates it from the brainstem and cerebellum.
+- If top overlap includes hippocampus, fusiform, lingual, or
+  parahippocampal cortex, keep a mesial temporal / temporo-occipital
+  epicenter rather than relocating the mass to the thalami.
 - State the epicenter side from the burned-in MRI markers first. Use the
   centroid offset only as a supporting measurement.
+- The opening Findings paragraph must name the same side as the MRI
+  markers and the location block.
 - If the mass crosses the midline, describe it as midline-centered with left
   or right extension. Do not force one side from the centroid alone.
 - For posterior fossa cases, state vermis, cerebellar hemisphere, cerebellar
   peduncle, pons, midbrain, and medulla separately when each is involved.
+- Do not default a brainstem mass to pons. Name pons, midbrain, or medulla
+  from the MRI.
 - Keep left/right from the MRI markers. If the location block disagrees,
   keep the MRI-marker observation and request review in the checklist.
+- Do not write a laterality-discrepancy note.
 - Open Findings with one radiology-style paragraph that states the primary
-  site, laterality, and principal imaging features. Name only the primary
-  site and the involved structures needed for extent.
+  site, laterality, epicenter, extent, and principal imaging features.
 
 ## Enhancement
 - Describe the actual T1n-versus-T1c pattern: none, homogeneous, heterogeneous
   nodular/solid, serpiginous, or peripheral/rim.
+- Treat subtle, faint, punctate, patchy, and septal enhancement as present.
+  A predominantly non-enhancing mass with any internal enhancing focus is
+  enhancement present.
+- Do not write enhancement absent if T1c shows even a small enhancing focus.
 - Do not default every enhancing mass to "thick rim enhancement."
 - Internal nodular or solid enhancement is different from a peripheral ring.
 - Do not use ET volume, including 0.0 mL, to decide whether enhancement is
@@ -41,28 +60,38 @@ diagnoses.
 
 ## Cyst, necrosis, and edema
 - Decide cyst or necrosis from the MRI appearance, not from CC volume.
+- Call cyst or necrosis present when T2 or T2-FLAIR shows a fluid-like or
+  non-enhancing cavity, even if CC volume is 0.0 mL.
+- A CC volume of 0.0 mL does not prove that cyst or necrosis is absent.
 - Decide edema from T2/FLAIR, not from ED volume.
+- Separate a perilesional edema halo from intrinsic tumor FLAIR.
 - Volumes belong in the quantitative section, not as proof of an imaging
   finding.
 
 ## Hemorrhage
 - Compare T1n with T1c before calling or excluding hemorrhage.
+- Also inspect T2w and T2-FLAIR for macroscopic blood-product heterogeneity.
 - Include one hemorrhage sentence in every report: macroscopic blood products
   present, absent on T1n-T1c, or not assessable.
 - If T1n shows intrinsic hyperintensity that does not increase on T1c, report
   possible blood products.
-- Missing SWI/T2* means microhemorrhage cannot be fully assessed. It does not
-  by itself prove that hemorrhage is absent.
+- Missing SWI/T2* means microhemorrhage cannot be fully assessed. Macroscopic
+  hemorrhage remains assessable on T1n, T1c, T2w, and T2-FLAIR.
+- Do not write macroscopic hemorrhage not assessable only because SWI is
+  missing.
 
 ## Mass effect and hydrocephalus
 - Assess ventricular compression, trapped horns, and septal shift separately.
 - State local ventricular compression, CSF-pathway obstruction, temporal-horn
   or lateral-ventricle dilatation, and transependymal T2/FLAIR signal as
   separate observations.
-- Call hydrocephalus present only when ventricular dilatation or obstructed
-  CSF flow with upstream enlargement is visible.
-- Local ventricular compression or fourth-ventricle effacement alone is mass
-  effect, not hydrocephalus.
+- Call hydrocephalus present only when upstream ventricular dilatation is
+  visible, such as enlarged lateral ventricles or temporal horns, a trapped
+  horn, or ventriculomegaly with transependymal signal.
+- Local ventricular compression, third-ventricle effacement, or
+  fourth-ventricle effacement alone is mass effect, not hydrocephalus.
+- Do not call hydrocephalus present from a large tumor or from compression
+  without upstream dilatation.
 - Do not deny hydrocephalus or midline shift unless the images support that
   negative statement.
 - Use the supplied imaging feature definitions for hydrocephalus, mass effect,

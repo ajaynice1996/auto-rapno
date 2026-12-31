@@ -23,14 +23,17 @@ Evidence priority:
 
 If multiple image batches were supplied, use the observations from all reviewed batches. Do not state that an image was reviewed if it is missing or inaccessible. MRI panels use radiological convention: on axial and coronal views, marker R is the patient's right and appears on the viewer's left. Use the burned-in orientation markers. SynthSeg left/right labels are anatomical laterality from the T1 world coordinates.
 
-A `location_laterality_block` is supplied in the case summary. Use it as a spatial reference, then confirm it on the original MRI markers:
+A `location_laterality_block` is supplied in the case summary. Lock location to the original MRI first, then to the top overlap regions:
 - State the epicenter side from the burned-in MRI markers first.
 - Use `offset_from_midline_mm` only as a supporting measurement. A negative offset is patient left.
 - Use `anterior_posterior_position` together with sagittal A/P markers.
-- Use top SynthSeg regions only as approximate anatomy, not as proof of invasion.
+- Use top SynthSeg regions as the required anatomy check after the MRI. Overlap is not proof of invasion.
+- Separate epicenter from extent. Name the structure that contains the bulk of the mass first, then the additional involved structures.
+- The opening Findings paragraph must name the same side as the MRI markers and the location block.
+- If top overlap is brainstem or cerebellum, keep an intra-axial posterior-fossa epicenter. Do not call the mass extra-axial or CPA unless a CSF cleft is visible.
 - If sources disagree, keep the Findings laterality and location from the original MRI images and markers, and put a short confirmation item in the Review checklist. Do not write a labeled note such as “Note on laterality discrepancy.”
 - If the mass crosses the midline, describe it as midline-centered with left or right extension. Do not force one side from the centroid alone.
-- For brainstem or posterior-fossa masses, name pons, midbrain, medulla, vermis, cerebellar hemisphere, and cerebellar peduncle separately when each is involved. If Stage 1 or the overlap table shows one of those structures, include it in Findings.
+- For brainstem or posterior-fossa masses, name pons, midbrain, medulla, vermis, cerebellar hemisphere, and cerebellar peduncle separately when each is involved. If Stage 1 or the overlap table shows one of those structures, include it in Findings. Do not default a brainstem mass to pons.
 
 ## Terminology and numerical rules
 Segmentation labels:
@@ -66,23 +69,23 @@ Always include every section below, even if some content is “Not available fro
 List only the MRI sequences actually supplied. Do not include supplied views and visualizations, quantitative and model data, or demographics and clinical context.
 
 ## 2. Findings
-Open Findings with one radiology-style paragraph that states the primary site, laterality, and the principal imaging features. After that paragraph, subsection bullets may add sequence detail. Name only the primary site and the involved structures needed for extent. Extra atlas neighbors belong in the anatomical-overlap section.
+Open Findings with one radiology-style paragraph that states the primary site, laterality, epicenter, extent, and the principal imaging features. After that paragraph, subsection bullets may add sequence detail. Name the epicenter first, then only the involved structures needed for extent. Extra atlas neighbors belong in the anatomical-overlap section.
 
 Then cover, based primarily on original MRI:
 - lesion location and laterality, using the deep nuclear site when the mass is thalamic or capsular rather than relocating it to a lobe involved only by edema;
 - morphology and margins;
 - sequence-specific signal;
-- enhancement pattern, only after comparing T1n with T1c/post-contrast images, describing the actual pattern rather than defaulting to rim enhancement;
-- solid, cystic, or necrotic appearance;
-- hemorrhage or intrinsic T1 hyperintensity, only after comparing T1n with T1c;
+- enhancement pattern, only after comparing T1n with T1c/post-contrast images, describing the actual pattern rather than defaulting to rim enhancement. Treat subtle, faint, punctate, patchy, and septal enhancement as present;
+- solid, cystic, or necrotic appearance. Call cyst or necrosis present when T2/FLAIR shows a cavity, even if CC volume is 0.0 mL;
+- hemorrhage or intrinsic T1 hyperintensity, only after comparing T1n with T1c and inspecting T2w/T2-FLAIR. Macroscopic hemorrhage remains assessable when SWI is missing;
 - surrounding edema/T2-FLAIR abnormality;
 - mass effect, ventricular effects, midline shift, and hydrocephalus;
 - other relevant findings actually visible.
 
 Required feature statements:
-State each of the following as present, absent, or not assessable: enhancement, cyst or necrosis, edema, mass effect, hydrocephalus, hemorrhage, and midline shift. A missing statement is incomplete. Include one hemorrhage sentence after T1n–T1c comparison: macroscopic blood products present, absent on T1n–T1c, or not assessable. Missing SWI/T2* means microhemorrhage is not assessable. It does not by itself prove that hemorrhage is absent.
+State each of the following as present, absent, or not assessable: enhancement, cyst or necrosis, edema, mass effect, hydrocephalus, hemorrhage, and midline shift. A missing statement is incomplete. Include one hemorrhage sentence after T1n–T1c comparison: macroscopic blood products present, absent on T1n–T1c, or not assessable. Missing SWI/T2* means microhemorrhage is not assessable. Macroscopic hemorrhage remains assessable on T1n, T1c, T2w, and T2-FLAIR. Do not write macroscopic hemorrhage not assessable only because SWI is missing.
 
-Use the supplied imaging feature definitions. State local ventricular compression, third-ventricle/aqueduct/fourth-ventricle obstruction, temporal-horn or lateral-ventricle dilatation, and transependymal T2/FLAIR signal separately. Call hydrocephalus present only when ventricular dilatation or obstructed CSF flow with upstream enlargement is visible. Local ventricular compression alone is mass effect, not hydrocephalus.
+Use the supplied imaging feature definitions. State local ventricular compression, third-ventricle/aqueduct/fourth-ventricle obstruction, temporal-horn or lateral-ventricle dilatation, and transependymal T2/FLAIR signal separately. Call hydrocephalus present only when upstream ventricular dilatation is visible. Local ventricular compression or fourth-ventricle effacement alone is mass effect, not hydrocephalus.
 
 Check these items against all available images and Stage 1 observations. Do not copy unsupported statements from a reference report. Distinguish uncertain observations and state when a feature cannot be assessed. Do not cite ET, CC, or ED volumes as proof of enhancement, cyst, or edema.
 

@@ -159,8 +159,20 @@ def labeled_feature_state(text: str, label: str) -> str | None:
     return None
 
 
+def drop_feature_heading(sentence: str, pattern: re.Pattern) -> str:
+    if ":" not in sentence:
+        return sentence
+    heading, remainder = sentence.split(":", 1)
+    if pattern.search(heading) and not pattern.search(remainder):
+        return remainder.strip()
+    if pattern.search(heading) and pattern.search(remainder):
+        return remainder.strip()
+    return sentence
+
+
 def sentence_polarity(sentence: str, pattern: re.Pattern) -> str | None:
     sentence = LABEL_PREFIX.sub("", sentence).strip()
+    sentence = drop_feature_heading(sentence, pattern)
     if not pattern.search(sentence):
         return None
     sentence = feature_clause(sentence, pattern)
@@ -184,7 +196,11 @@ def sentence_polarity(sentence: str, pattern: re.Pattern) -> str | None:
         matched = True
         prefix = sentence[max(0, match.start() - 90) : match.start()]
         suffix = sentence[match.end() : match.end() + 80]
-        if NEGATION.search(prefix) or re.search(r"\b(absent|absence)\b", suffix, re.I):
+        if (
+            re.search(r"non-?$", prefix, re.I)
+            or NEGATION.search(prefix)
+            or re.search(r"\b(absent|absence)\b", suffix, re.I)
+        ):
             negative = True
         else:
             positive = True
@@ -213,63 +229,132 @@ def feature_state(text: str, pattern: re.Pattern) -> str:
     return "not_mentioned"
 
 
+ENHANCEMENT_SKIP = re.compile(
+    r"vascular enhancement|dural venous|leptomeningeal|enhancing tumor volume|"
+    r"\bET\b volume|choroid plexus enhance|vascular structures .{0,40}enhance",
+    re.I,
+)
+ENHANCEMENT_ABSENT = re.compile(
+    r"non-enhancing|"
+    r"\b(?:no|without|absent|absence of|lack of|lacking|none)\b.{0,140}enhanc|"
+    r"enhanc\w*(?:\s+\S+){0,8}\s+(?:is\s+|are\s+|was\s+|were\s+)?"
+    r"(?:absent|not present|not identified|not seen|not visible)|"
+    r"enhanc\w*.{0,80}\bare absent\b|"
+    r"\benhancement\s*:\s*(?:absent|none|no)\b|"
+    r"\b(?:does|do|did) not enhance\b|"
+    r"complete lack of contrast enhancement",
+    re.I,
+)
+ENHANCEMENT_PRESENT = re.compile(
+    r"\benhancement\s*:\s*present\b|"
+    r"\benhancement is present\b|"
+    r"\benhancement present\b|"
+    r"(?<!non-)(?<!non )enhancing (?:mass|wall|rim|nodule|component|peripheral)|"
+    r"(?:rim|ring)[- ]?(?:like |enhancing )?(?:enhancement|enhancing)|"
+    r"peripheral[/\s-]*rim|"
+    r"nodular[\w/-]*(?:\s+\S+){0,4}\s+(?:enhancement|enhancing)|"
+    r"focal(?:\s+\S+){0,5}\s+(?:enhancement|enhancing)|"
+    r"punctate(?:\s+\S+){0,5}\s+(?:enhancement|enhancing)|"
+    r"patchy(?:\s+\S+){0,5}\s+(?:enhancement|enhancing)|"
+    r"heterogeneous(?:ly)?(?:\s+\S+){0,4}\s+(?:enhancement|enhancing)|"
+    r"intense(?:ly)?(?:\s+\S+){0,4}\s+(?:enhancement|enhancing)|"
+    r"(?:solid|internal|peripheral|post-contrast|contrast)\s+(?:enhancement|enhancing)|"
+    r"foci of (?:internal )?enhancement|"
+    r"enhancement foci",
+    re.I,
+)
+ENHANCEMENT_NEGATION_BEFORE = re.compile(
+    r"\b(?:no|without|absent|absence of|lack of|lacking|none)\b.{0,140}$",
+    re.I,
+)
+
+
+def enhancement_match_negated(sentence: str, match: re.Match) -> bool:
+    prefix = sentence[: match.start()]
+    suffix = sentence[match.end() :]
+    if ENHANCEMENT_NEGATION_BEFORE.search(prefix):
+        return True
+    if re.search(
+        r"^[:\s]*(?:ement|ing|ed|es|e)?\s*(?:is\s+|are\s+|was\s+|were\s+)?"
+        r"(?:absent|not present|not identified|not seen|not visible)\b",
+        suffix,
+        re.I,
+    ):
+        return True
+    token = match.group(0).lower()
+    if token.startswith("non-enhancing") or token.startswith("non enhancing"):
+        return True
+    return False
+
+
+def enhancement_pattern_bits(sentence: str) -> list[str]:
+    bits = []
+    lowered = sentence.lower()
+    if re.search(
+        r"(?:rim|ring)[- ]?(?:like |enhancing )?(?:enhancement|enhancing)|"
+        r"peripheral[/\s-]*rim|peripheral ring|"
+        r"thick.{0,12}(?:rim|ring)",
+        lowered,
+    ) and not re.search(r"\b(?:no|without|absent)\b.{0,140}(?:rim|ring)", lowered):
+        bits.append("rim")
+    if re.search(
+        r"nodular[\w/-]*(?:\s+\S+){0,4}\s+(?:enhancement|enhancing)|nodular enhancement",
+        lowered,
+    ):
+        bits.append("nodular")
+    if re.search(
+        r"(?:focal|subtle|punctate|patchy)(?:[\w/-]*)(?:\s+\S+){0,5}\s+(?:enhancement|enhancing)|"
+        r"enhancement foci|foci of (?:internal )?enhancement",
+        lowered,
+    ):
+        bits.append("focal")
+    if re.search(r"intense|near-complete|heterogeneous", lowered) and re.search(r"enhanc", lowered):
+        bits.append("heterogeneous")
+    return bits
+
+
+def enhancement_sentence_state(sentence: str) -> tuple[str | None, list[str]]:
+    if ENHANCEMENT_SKIP.search(sentence):
+        return None, []
+    if not re.search(r"enhanc", sentence, re.I):
+        return None, []
+    present_matches = [
+        match
+        for match in ENHANCEMENT_PRESENT.finditer(sentence)
+        if not enhancement_match_negated(sentence, match)
+    ]
+    absent = bool(ENHANCEMENT_ABSENT.search(sentence))
+    if present_matches:
+        bits = enhancement_pattern_bits(sentence)
+        if re.search(
+            r"predominantly non-enhancing|overwhelmingly non-enhancing|"
+            r"minimal to absent enhancement|minute, faint|sparse, faint|"
+            r"rare, faint|faint, minimal",
+            sentence,
+            re.I,
+        ) and not bits:
+            return "minimal", []
+        return "present", bits
+    if absent:
+        return "absent", []
+    return None, []
+
+
 def enhancement_phrase(text: str) -> str:
     positive = False
     negative = False
     minimal = False
     pattern_bits = []
     for sentence in sentences(text):
-        if not re.search(r"enhanc", sentence, re.I):
-            continue
-        if re.search(
-            r"vascular enhancement|dural venous|leptomeningeal|enhancing tumor volume|\bET\b volume",
-            sentence,
-            re.I,
-        ):
-            continue
-        positive_enhancement = bool(
-            re.search(
-                r"contrast enhancement|rim-enhancing|ring-enhancing|nodular enhancement|"
-                r"focal .{0,20}enhancement|intense .{0,20}enhanc|heterogeneous .{0,20}enhanc|"
-                r"enhancement is|enhancement present|enhancing mass",
-                sentence,
-                re.I,
-            )
-        )
-        negated = bool(
-            re.search(r"\b(no|without|absent)\b.{0,140}enhanc", sentence, re.I)
-            or (
-                re.search(r"non-enhancing", sentence, re.I)
-                and not positive_enhancement
-            )
-        )
-        if negated and not re.search(
-            r"\b(but|however|although)\b.{0,40}enhanc", sentence, re.I
-        ):
-            negative = True
-            continue
-        if re.search(r"predominantly non-enhancing|minimal to absent enhancement|minute, faint", sentence, re.I):
+        state, bits = enhancement_sentence_state(sentence)
+        if state == "present":
+            positive = True
+            pattern_bits.extend(bits)
+        elif state == "minimal":
             minimal = True
-        if not positive_enhancement and not re.search(r"subtle|focal|nodular|rim|ring|intense", sentence, re.I):
-            continue
-        positive = True
-        lowered = sentence.lower()
-        if re.search(
-            r"rim-enhancing|ring-enhancing|rim-like|peripheral rim|peripheral ring|"
-            r"thick.{0,12}rim|thick.{0,12}ring",
-            lowered,
-        ) and not re.search(
-            r"\b(no|without|absent)\b.{0,140}(rim|ring)",
-            lowered,
-        ):
-            pattern_bits.append("rim")
-        elif re.search(r"nodular", lowered):
-            pattern_bits.append("nodular")
-        elif re.search(r"subtle|focal", lowered):
-            pattern_bits.append("focal")
-        elif re.search(r"intense|near-complete|heterogeneous", lowered):
-            pattern_bits.append("heterogeneous")
-    if positive and (not minimal or pattern_bits):
+        elif state == "absent":
+            negative = True
+    if positive:
         if "rim" in pattern_bits:
             return "rim enhancement"
         if "nodular" in pattern_bits:
@@ -367,11 +452,39 @@ def ventricle_compressed(text: str, which: str) -> bool:
     return False
 
 
+def explicit_hydrocephalus_state(text: str) -> str | None:
+    present = False
+    absent = False
+    for sentence in sentences(text):
+        if re.search(r"hydrocephalus is present|hydrocephalus:\s*present", sentence, re.I):
+            present = True
+        if re.search(
+            r"hydrocephalus is absent|hydrocephalus:\s*absent|"
+            r"\bno (?:supratentorial )?hydrocephalus\b|"
+            r"without .{0,40}hydrocephalus",
+            sentence,
+            re.I,
+        ):
+            absent = True
+    if present and not absent:
+        return "present"
+    if absent and not present:
+        return "absent"
+    if present:
+        return "present"
+    return None
+
+
 def hydrocephalus_phrase(text: str) -> str:
     labeled = labeled_feature_state(text, "Hydrocephalus")
     if labeled == "present":
         return "hydrocephalus present"
     if labeled == "absent":
+        return "no hydrocephalus"
+    explicit = explicit_hydrocephalus_state(text)
+    if explicit == "present":
+        return "hydrocephalus present"
+    if explicit == "absent":
         return "no hydrocephalus"
     state = feature_state(text, re.compile(r"hydrocephal|ventriculomegal", re.I))
     if state == "present":
@@ -401,6 +514,25 @@ def hemorrhage_phrase(text: str) -> str:
 
 
 def midline_phrase(text: str) -> str | None:
+    explicit_present = False
+    explicit_absent = False
+    for sentence in sentences(text):
+        if re.search(r"midline shift is present", sentence, re.I) and not re.search(
+            r"\b(no|without|absent)\b.{0,48}midline shift|midline shift is absent",
+            sentence,
+            re.I,
+        ):
+            explicit_present = True
+        if re.search(
+            r"midline shift is absent|no .{0,48}midline shift",
+            sentence,
+            re.I,
+        ):
+            explicit_absent = True
+    if explicit_present and not explicit_absent:
+        return "midline shift present"
+    if explicit_absent and not explicit_present:
+        return "no midline shift"
     state = feature_state(
         text,
         re.compile(r"midline shift|hemispheric shift|septal shift", re.I),

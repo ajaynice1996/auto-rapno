@@ -38,8 +38,8 @@ Hydrocephalus is an increase in CSF volume that distends the cerebral
 ventricles because CSF cannot pass normally from its site of production into
 the systemic circulation. Ventriculomegaly means the ventricles are enlarged.
 Ventriculomegaly can be caused by hydrocephalus or by atrophy. Call
-hydrocephalus present only when the images show ventricular dilatation
-from obstruction or impaired CSF flow.
+hydrocephalus present only when the images show upstream ventricular
+dilatation from obstruction or impaired CSF flow.
 
 Call hydrocephalus present when one or more of these are visible:
 - temporal-horn or lateral-ventricle dilatation upstream of a compressed or
@@ -67,7 +67,7 @@ Do not call hydrocephalus present from:
 
 If a posterior-fossa mass compresses the fourth ventricle but the lateral
 ventricles and temporal horns are not dilated, state mass effect present and
-hydrocephalus absent, unless another dilatation or obstruction sign is visible.
+hydrocephalus absent, unless upstream ventricular dilatation is visible.
 
 ## Mass effect
 
@@ -113,8 +113,10 @@ core within a mass, often with a thick or nodular wall. A predominantly solid
 mass without a cavity is neither cystic nor necrotic.
 
 Decide cyst or necrosis from the MRI appearance. Do not use CC volume as
-proof. If a central cavity is visible, say whether it looks cystic, necrotic,
-or indeterminate.
+proof. Call cyst or necrosis present when T2 or T2-FLAIR shows a fluid-like
+or non-enhancing cavity, even if CC volume is 0.0 mL. A CC volume of 0.0 mL
+does not prove that cyst or necrosis is absent. If a central cavity is
+visible, say whether it looks cystic, necrotic, or indeterminate.
 
 ## Hemorrhage
 
@@ -123,13 +125,19 @@ hyperintensity on T1n that does not increase on T1c. Do not diagnose
 hemorrhage from enhancement, ET overlays, or T2 signal alone.
 
 On the supplied T1n, T1c, T2w, and T2-FLAIR images, report macroscopic blood
-products as present, absent on T1n-T1c, or not assessable. Missing SWI/T2*
-means microhemorrhage is not assessable. It does not prove that hemorrhage is
-absent.
+products as present, absent on T1n-T1c, or not assessable. Inspect T2w and
+T2-FLAIR for macroscopic blood-product heterogeneity as supporting evidence.
+Missing SWI/T2* means microhemorrhage is not assessable. Macroscopic
+hemorrhage remains assessable without SWI. Missing SWI does not prove that
+hemorrhage is absent, and it does not make macroscopic hemorrhage
+unassessable.
 
 ## Enhancement
 
 Enhancement is new or increased conspicuity on T1c compared with T1n. Describe
-the actual pattern: none, homogeneous, heterogeneous, nodular, serpiginous, or
-peripheral/rim. A T1-bright focus that does not increase on T1c is not
-enhancement. Do not infer enhancement from ET volume.
+the actual pattern: none, homogeneous, heterogeneous, nodular, serpiginous,
+septal, punctate, or peripheral/rim. Subtle, faint, punctate, patchy, and
+septal enhancement count as enhancement present. A predominantly
+non-enhancing mass with any enhancing focus is enhancement present. A
+T1-bright focus that does not increase on T1c is not enhancement. Do not
+infer enhancement from ET volume.

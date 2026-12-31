@@ -1,10 +1,10 @@
-# Report correction checklist from the 15-case review
+# Report correction checklist from the report review
 
 These corrections come from comparing generated reports with
-radiologist reports for BraTSPED_00002, 00003, 00005, 00010,
-00017, 00028, 00029, 00032, 00039, 00046, 00048, 00052,
-00055, 00064, and 00065. They are reporting rules, not
-case-specific diagnoses. Do not copy a radiologist report.
+radiologist reports, including the original 15-case review and
+the later reports through BraTSPED_00199. They are reporting
+rules, not case-specific diagnoses. Do not copy a radiologist
+report.
 
 Correct only what the supplied images and case summary
 support. If a feature cannot be assessed, write
@@ -18,18 +18,23 @@ support. If a feature cannot be assessed, write
   absent, or not assessable.
 - Compare T1n with T1c before calling enhancement or
   hemorrhage. Include one hemorrhage sentence.
+- Treat subtle, faint, punctate, patchy, and septal
+  enhancement as present.
 - Decide edema from T2/FLAIR, not from ED volume.
 - Decide cyst or necrosis from MRI appearance, not from CC
-  volume.
+  volume. Call cyst or necrosis present when T2/FLAIR shows
+  a cavity, even if CC volume is 0.0 mL.
+- Assess macroscopic hemorrhage on T1n, T1c, T2w, and
+  T2-FLAIR even when SWI is missing.
 - Separate intrinsic tumor T2/FLAIR signal from surrounding
   edema. Several drafts omitted mild edema or treated the
   whole T2-bright mass as edema.
 - State local ventricular compression, CSF-pathway
   obstruction, temporal-horn or lateral-ventricle dilatation,
   and transependymal signal separately.
-- Call hydrocephalus present only when dilatation or
-  obstruction with upstream enlargement is visible.
-  Compression alone is mass effect.
+- Call hydrocephalus present only when upstream ventricular
+  dilatation is visible. Compression or fourth-ventricle
+  effacement alone is mass effect.
 - Do not cite ET, CC, or ED volumes as proof of an imaging
   finding.
 - Do not cite slice index ranges.
@@ -37,12 +42,23 @@ support. If a feature cannot be assessed, write
   from the MRI markers and put review items in the checklist.
 
 ## Location and laterality
-- Use MRI markers first. Use the centroid only as support.
+- Lock location to the original MRI and the top overlap
+  regions. Use MRI markers first. Use the centroid only as
+  support.
+- Separate epicenter from extent. Name the structure that
+  contains the bulk of the mass first, then the additional
+  involved structures.
+- The opening Findings paragraph must name the same side as
+  the MRI markers and the location block.
 - If the mass crosses the midline, write midline-centered
   with left or right extension.
 - For posterior-fossa masses, name pons, midbrain, medulla,
   vermis, cerebellar hemisphere, and cerebellar peduncle
-  separately when each is involved.
+  separately when each is involved. Do not default a
+  brainstem mass to pons.
+- If top overlap is brainstem or cerebellum, keep an
+  intra-axial posterior-fossa epicenter. Do not call the mass
+  extra-axial or CPA unless a CSF cleft is visible.
 - If tumor core is thalamic or capsular, keep that deep site.
   Do not relocate the mass to a lobe involved only by edema
   or atlas overlap.
@@ -116,13 +132,20 @@ support. If a feature cannot be assessed, write
   confirmation, especially enhancement, edema, hemorrhage,
   hydrocephalus, laterality, and posterior-fossa extent.
 
-## Priority corrections seen in the 15 reports
+## Priority corrections seen in the reviewed reports
 - Missing feature statements, especially hydrocephalus,
   hemorrhage, cyst or necrosis, and edema.
 - Hydrocephalus called from compression, or omitted when
-  dilatation or obstruction was described.
-- Hemorrhage omitted, or denied without a T1n-T1c sentence.
+  upstream dilatation was visible.
+- Subtle, punctate, or septal enhancement called absent.
+- Cyst or necrosis denied because CC volume was 0.0 mL.
+- Hemorrhage omitted, denied without a T1n-T1c sentence, or
+  called unassessable only because SWI was missing.
 - Edema omitted or decided from volume.
+- Location epicenter mixed with extent, or moved away from
+  the MRI and top overlap regions.
+- Extra-axial or CPA wording for an intra-axial posterior
+  fossa mass.
 - Type left as site only, or converted into a named diagnosis.
 - Higher-grade wording on an enhancing midline mass.
 - Posterior-fossa extent incomplete.

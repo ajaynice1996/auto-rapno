@@ -72,6 +72,59 @@ class ConciseReportTests(unittest.TestCase):
             concise = CONCISE.build_concise_report(subject, named)
             CONCISE.validate_concise_report(subject, named, concise)
 
+    def test_non_enhancing_reports_keep_enhancement_absent(self):
+        for subject in (
+            "BraTSPED_00117",
+            "BraTSPED_00180",
+            "BraTSPED_00194",
+            "BraTSPED_00212",
+            "BraTSPED_00215",
+        ):
+            named = named_report(subject)
+            concise = CONCISE.build_concise_report(subject, named)
+            CONCISE.validate_concise_report(subject, named, concise)
+            findings = CONCISE.SHORT.extract_md_section(concise, 2).lower()
+            self.assertIn("there is no contrast enhancement", findings)
+            self.assertNotIn("contrast enhancement present", findings)
+            self.assertNotRegex(
+                findings,
+                r"there is (?:rim|nodular|focal|heterogeneous|minimal) enhancement",
+            )
+
+    def test_enhancing_reports_keep_enhancement_present(self):
+        expected = {
+            "BraTSPED_00088": "there is rim enhancement",
+            "BraTSPED_00107": "there is focal enhancement",
+            "BraTSPED_00115": "there is focal enhancement",
+            "BraTSPED_00142": "there is minimal enhancement",
+            "BraTSPED_00171": "there is focal enhancement",
+        }
+        for subject, phrase in expected.items():
+            named = named_report(subject)
+            concise = CONCISE.build_concise_report(subject, named)
+            CONCISE.validate_concise_report(subject, named, concise)
+            findings = CONCISE.SHORT.extract_md_section(concise, 2).lower()
+            self.assertIn(phrase, findings)
+            self.assertNotIn("there is no contrast enhancement", findings)
+
+    def test_00194_keeps_cyst_absent(self):
+        named = named_report("BraTSPED_00194")
+        concise = CONCISE.build_concise_report("BraTSPED_00194", named)
+        CONCISE.validate_concise_report("BraTSPED_00194", named, concise)
+        findings = CONCISE.SHORT.extract_md_section(concise, 2).lower()
+        self.assertIn("no cyst or necrosis", findings)
+        self.assertNotIn("cystic or necrotic components are present", findings)
+
+    def test_00231_keeps_hydrocephalus_and_midline_absent(self):
+        named = named_report("BraTSPED_00231")
+        concise = CONCISE.build_concise_report("BraTSPED_00231", named)
+        CONCISE.validate_concise_report("BraTSPED_00231", named, concise)
+        findings = CONCISE.SHORT.extract_md_section(concise, 2).lower()
+        self.assertIn("there is no hydrocephalus", findings)
+        self.assertNotIn("hydrocephalus is present", findings)
+        self.assertRegex(findings, r"there is no (?:hydrocephalus, hemorrhage, or )?midline shift")
+        self.assertNotIn("midline shift is present", findings)
+
 
 if __name__ == "__main__":
     unittest.main()
