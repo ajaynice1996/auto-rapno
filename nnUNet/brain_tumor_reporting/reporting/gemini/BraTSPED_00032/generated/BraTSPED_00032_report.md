@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00032  
+**Subject/Case ID:** BraTSPED_00032 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -34,12 +34,12 @@
 
 ## 3. Impression
 1. Large, solitary, thick-walled rim-enhancing right parieto-occipital mass with central necrosis/cystic degeneration, surrounding vasogenic edema, and localized compression of the right lateral ventricle occipital horn without significant midline shift.
-2. Differential diagnosis primarily includes a pediatric high-grade neuroepithelial/glial neoplasm (such as a pediatric-type diffuse high-grade glioma) or high-grade embryonal tumor with central necrotic degeneration. Non-neoplastic etiology (e.g., brain abscess) remains a secondary theoretical consideration requiring clinical and diffusion-weighted imaging correlation.
+2. Differential diagnosis primarily includes a high-grade neuroepithelial/glial neoplasm (such as a diffuse high-grade glioma) or high-grade embryonal tumor with central necrotic degeneration. Non-neoplastic etiology (e.g., brain abscess) remains a secondary theoretical consideration requiring clinical and diffusion-weighted imaging correlation.
 
 ---
 
 ## 4. Type
-Provisional radiologic impression, not histopathologic diagnosis: High-grade neuroepithelial/glial neoplasm spectrum (e.g., pediatric-type high-grade glioma) favored based on imaging features.
+Provisional radiologic impression, not histopathologic diagnosis: High-grade neuroepithelial/glial neoplasm spectrum (e.g., high-grade glioma) favored based on imaging features.
 
 ---
 
@@ -59,12 +59,12 @@ The radiological impression is suggestive of higher-grade tumor characteristics 
 ---
 
 ## 7. Summary
-Solitary, thick-walled rim-enhancing necrotic mass centered in the right parieto-occipital white matter with surrounding vasogenic edema and local compression of the right lateral ventricle occipital horn. Imaging findings favor a high-grade pediatric neuroepithelial neoplasm.
+Solitary, thick-walled rim-enhancing necrotic mass centered in the right parieto-occipital white matter with surrounding vasogenic edema and local compression of the right lateral ventricle occipital horn. Imaging findings favor a high-grade neuroepithelial neoplasm.
 
 ---
 
 ## 8. Any other
-- **Differential Diagnoses:** High-grade neuroepithelial/glial neoplasm (e.g., pediatric-type high-grade glioma), embryonal neoplasm with central necrotic degeneration, or atypical infectious cerebral abscess (less likely given thick nodular rim morphology).
+- **Differential Diagnoses:** High-grade neuroepithelial/glial neoplasm (e.g., high-grade glioma), embryonal neoplasm with central necrotic degeneration, or atypical infectious cerebral abscess (less likely given thick nodular rim morphology).
 - **Reference Report Comparison:** Not assessable (no reference radiologist report supplied with this dataset).
 - **Clinical/Pathology Correlation:** Histopathological biopsy/resection and molecular profiling (including IDH, H3, and BRAF status where clinically indicated) are necessary for definitive diagnosis.
 
@@ -72,18 +72,16 @@ Solitary, thick-walled rim-enhancing necrotic mass centered in the right parieto
 
 ## 9. Tumor segmentation and quantitative measurements
 
-*The measurements below are derived from automated model segmentation algorithms.*
-
 | Component Label | Volume (mL) | Voxel Count | Units |
 | :--- | :--- | :--- | :--- |
-| **ET** (Enhancing Tumor, Label 1) | 7.391 | 7,391 | mL / mm³ |
-| **NET** (Non-Enhancing Tumor, Label 2) | 50.126 | 50,126 | mL / mm³ |
-| **CC** (Cystic Component, Label 3) | 0.059 | 59 | mL / mm³ |
-| **ED** (Perilesional Edema, Label 4) | 7.261 | 7,261 | mL / mm³ |
-| **TC** (Tumor Core: ET + NET + CC) | 57.576 | 57,576 | mL / mm³ |
-| **WT** (Whole Tumor: TC + ED) | 64.837 | 64,837 | mL / mm³ |
+| **ET** (Enhancing Tumor, Label 1) | 7.391 | 7,391 | ML / mm³ |
+| **NET** (Non-Enhancing Tumor, Label 2) | 50.126 | 50,126 | ML / mm³ |
+| **CC** (Cystic Component, Label 3) | 0.059 | 59 | ML / mm³ |
+| **ED** (Perilesional Edema, Label 4) | 7.261 | 7,261 | ML / mm³ |
+| **TC (ET + NET + CC)** | 57.576 | 57,576 | ML / mm³ |
+| **WT (ET + NET + CC + ED)** | 64.837 | 64,837 | ML / mm³ |
 
-*Note: TC and WT represent composite union volumes and are not additive to their component labels.*
+Whole tumor (WT) size: 73.0 x 57.0 x 68.0 mm (7.30 x 5.70 x 6.80 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 

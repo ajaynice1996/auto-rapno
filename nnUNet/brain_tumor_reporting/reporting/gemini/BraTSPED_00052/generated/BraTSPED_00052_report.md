@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00052  
+**Subject/Case ID:** BraTSPED_00052 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -17,8 +17,8 @@ The following MRI sequences were supplied and reviewed:
 - **Location and Laterality:** There is a large, expansile mass centered in the pons / brainstem, centered slightly to the right of midline (centroid offset 8.76 mm to the right, anteriorly and inferiorly positioned). The lesion expands the pons diffusely and extends superiorly into the pontomesencephalic junction and midbrain/cerebral peduncles, inferiorly into the upper medulla, and dorsally into the fourth ventricle and middle cerebellar peduncles.
 - **Morphology and Margins:** The lesion demonstrates intrinsic, expansile growth within the brainstem with ill-defined peripheral margins extending along intrinsic fiber tracts.
 - **Sequence-Specific Signal:** 
-  - **T1n:** Diffusely hypointense to mildly isointense relative to adjacent brain parenchyma.
-  - **T2-FLAIR / T2w:** Broad, diffuse, relatively homogeneous hyperintensity involving the entire expanded pontine parenchyma and extending into the midbrain and upper medulla.
+ - **T1n:** Diffusely hypointense to mildly isointense relative to adjacent brain parenchyma.
+ - **T2-FLAIR / T2w:** Broad, diffuse, relatively homogeneous hyperintensity involving the entire expanded pontine parenchyma and extending into the midbrain and upper medulla.
 - **Enhancement Pattern:** Direct comparison between T1n and T1c sequences reveals **no definite abnormal parenchymal contrast enhancement** within the mass (enhancing tumor volume = 0.0 mL).
 - **Solid, Cystic, or Necrotic Appearance:** The tumor is solid-appearing and expansile. No macrocystic components, fluid-fluid levels, or areas of central non-enhancing necrosis are identified (cystic cavity volume = 0.0 mL).
 - **Hemorrhage:** No areas of intrinsic T1 hyperintensity are observed on T1n to suggest macrohemorrhage. Susceptibility-weighted or T2* gradient-echo sequences were not provided for detailed microhemorrhage evaluation.
@@ -69,10 +69,10 @@ Expansile, non-enhancing, T2/FLAIR-hyperintense mass centered in the pons with e
 | **NET** (Non-Enhancing Tumor, Label 2) | 48.097 | 48,097 | Present; represents solid non-enhancing tumor core |
 | **CC** (Cystic Cavity, Label 3) | 0.0 | 0 | Absent |
 | **ED** (Peritumoral Edema, Label 4) | 0.0 | 0 | Absent |
-| **TC** (Tumor Core, Labels 1+2+3) | 48.097 | 48,097 | Composite total (ET + NET + CC) |
-| **WT** (Whole Tumor, Labels 1+2+3+4) | 48.097 | 48,097 | Composite total (TC + ED) |
+| **TC (ET + NET + CC)** | 48.097 | 48,097 | ET + NET + CC |
+| **WT (ET + NET + CC + ED)** | 48.097 | 48,097 | ET + NET + CC + ED |
 
-*Note: All values are model-derived automated segmentations grid-aligned to the reference frame. TC and WT are composite totals and must not be added to component volumes.*
+Whole tumor (WT) size: 52.0 x 52.0 x 42.0 mm (5.20 x 5.20 x 4.20 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 

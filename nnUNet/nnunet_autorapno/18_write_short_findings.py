@@ -134,8 +134,36 @@ def first_location_sentence(findings: str, side: str | None = None) -> str:
     return "Intra-axial mass"
 
 
+def feature_clause(sentence: str, pattern: re.Pattern) -> str:
+    parts = re.split(r"\b(?:but|however|although)\b", sentence, flags=re.I)
+    matching = [part.strip(" ,;") for part in parts if pattern.search(part)]
+    if matching:
+        return matching[-1]
+    return sentence
+
+
+def labeled_feature_state(text: str, label: str) -> str | None:
+    pattern = re.compile(rf"^{re.escape(label)}\s*:\s*(.+)$", re.I)
+    for raw in text.splitlines():
+        line = clean_inline(raw.lstrip("-* ").strip())
+        match = pattern.match(line)
+        if not match:
+            continue
+        value = match.group(1)
+        if UNCERTAIN.search(value):
+            return "uncertain"
+        if re.search(r"\b(absent|absence|no|without|none|negative)\b", value, re.I):
+            return "absent"
+        if re.search(r"\b(present|identified|noted|seen|yes)\b", value, re.I):
+            return "present"
+    return None
+
+
 def sentence_polarity(sentence: str, pattern: re.Pattern) -> str | None:
     sentence = LABEL_PREFIX.sub("", sentence).strip()
+    if not pattern.search(sentence):
+        return None
+    sentence = feature_clause(sentence, pattern)
     if not pattern.search(sentence):
         return None
     if UNCERTAIN.search(sentence) and not re.search(
@@ -147,16 +175,15 @@ def sentence_polarity(sentence: str, pattern: re.Pattern) -> str | None:
         sentence,
         re.I,
     ) or re.search(r"\b0(?:\.0+)?\s*mL\b", sentence, re.I):
-        # A denial in the same sentence outweighs the feature keyword.
-        if not re.search(r"\b(but|however|although)\b", sentence, re.I):
-            return "absent"
+        # A denial in the feature clause outweighs the feature keyword.
+        return "absent"
     matched = False
     positive = False
     negative = False
     for match in pattern.finditer(sentence):
         matched = True
         prefix = sentence[max(0, match.start() - 90) : match.start()]
-        suffix = sentence[match.end() : match.end() + 28]
+        suffix = sentence[match.end() : match.end() + 80]
         if NEGATION.search(prefix) or re.search(r"\b(absent|absence)\b", suffix, re.I):
             negative = True
         else:
@@ -210,7 +237,7 @@ def enhancement_phrase(text: str) -> str:
             )
         )
         negated = bool(
-            re.search(r"\b(no|without|absent)\b.{0,80}enhanc", sentence, re.I)
+            re.search(r"\b(no|without|absent)\b.{0,140}enhanc", sentence, re.I)
             or (
                 re.search(r"non-enhancing", sentence, re.I)
                 and not positive_enhancement
@@ -230,6 +257,9 @@ def enhancement_phrase(text: str) -> str:
         if re.search(
             r"rim-enhancing|ring-enhancing|rim-like|peripheral rim|peripheral ring|"
             r"thick.{0,12}rim|thick.{0,12}ring",
+            lowered,
+        ) and not re.search(
+            r"\b(no|without|absent)\b.{0,140}(rim|ring)",
             lowered,
         ):
             pattern_bits.append("rim")
@@ -303,17 +333,46 @@ def mass_effect_phrase(text: str) -> str:
         re.I,
     ):
         return "mass effect not stated"
-    lowered = text.lower()
-    if "fourth ventricle" in lowered:
+    if ventricle_compressed(text, "fourth"):
         return "fourth-ventricle mass effect"
-    if "third ventricle" in lowered:
+    if ventricle_compressed(text, "third"):
         return "third-ventricle mass effect"
-    if re.search(r"lateral ventricle|occipital horn|temporal horn", lowered):
+    if ventricle_compressed(text, "lateral") or re.search(
+        r"lateral ventricle|occipital horn|temporal horn|frontal horn",
+        text,
+        re.I,
+    ):
         return "ventricular mass effect"
     return "mass effect present"
 
 
+def ventricle_compressed(text: str, which: str) -> bool:
+    names = {
+        "fourth": r"fourth[- ]ventricle",
+        "third": r"third[- ]ventricle",
+        "lateral": r"(lateral ventricle|frontal horn|temporal horn)",
+    }
+    name = names[which]
+    for sentence in sentences(text):
+        if not re.search(name, sentence, re.I):
+            continue
+        if re.search(
+            r"\b(absent|patent|not compress|no .{0,24}obstruct|remain patent)\b",
+            sentence,
+            re.I,
+        ):
+            continue
+        if re.search(r"compress|effac|displace|obstruct|indent", sentence, re.I):
+            return True
+    return False
+
+
 def hydrocephalus_phrase(text: str) -> str:
+    labeled = labeled_feature_state(text, "Hydrocephalus")
+    if labeled == "present":
+        return "hydrocephalus present"
+    if labeled == "absent":
+        return "no hydrocephalus"
     state = feature_state(text, re.compile(r"hydrocephal|ventriculomegal", re.I))
     if state == "present":
         return "hydrocephalus present"

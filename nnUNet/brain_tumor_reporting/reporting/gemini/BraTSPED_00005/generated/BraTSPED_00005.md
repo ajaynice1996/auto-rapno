@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00005  
+**Subject/Case ID:** BraTSPED_00005 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -16,10 +16,10 @@
 - **Lesion Location and Laterality:** A bulky, expansile mass is centered in the midline within the third ventricle and hypothalamic-chiasmatic / suprasellar region. Centroid coordinates demonstrate a midline position (-0.16 mm offset from midline). The lesion extends superiorly into the third ventricular cavity and abuts the bilateral thalami (left greater than right).
 - **Morphology and Margins:** The mass demonstrates expanded, lobulated contours, projecting into the third ventricle and distorting surrounding diencephalic structures.
 - **Sequence-Specific Signal:**
-  - **T1n:** Predominantly hypointense to isointense relative to adjacent cerebral cortex and deep grey matter.
-  - **T1c:** Intensely and heterogeneously enhancing throughout the main body of the lesion, with interspersed small non-enhancing areas.
-  - **T2f:** Heterogeneously hyperintense throughout the central mass. Smooth periventricular T2-FLAIR hyperintensity is present lining the enlarged lateral ventricles bilaterally.
-  - **T2w:** Mixed, predominantly hyperintense signal within the third ventricular lesion core.
+ - **T1n:** Predominantly hypointense to isointense relative to adjacent cerebral cortex and deep grey matter.
+ - **T1c:** Intensely and heterogeneously enhancing throughout the main body of the lesion, with interspersed small non-enhancing areas.
+ - **T2f:** Heterogeneously hyperintense throughout the central mass. Smooth periventricular T2-FLAIR hyperintensity is present lining the enlarged lateral ventricles bilaterally.
+ - **T2w:** Mixed, predominantly hyperintense signal within the third ventricular lesion core.
 - **Enhancement Pattern:** Strong, heterogeneous contrast enhancement is clearly demonstrated on T1c post-contrast sequences within the solid core of the mass.
 - **Solid, Cystic, or Necrotic Appearance:** Predominantly solid-enhancing mass with tiny interspersed microcystic or necrotic non-enhancing foci.
 - **Surrounding Edema / FLAIR Abnormality:** No discrete parenchymal vasogenic edema component is segmented or identified surrounding the deep nuclear structures. The periventricular T2-FLAIR hyperintensity is consistent with transependymal CSF flow secondary to elevated intraventricular pressure.
@@ -30,7 +30,7 @@
 ## 3. Impression
 1. Heterogeneous, intensely contrast-enhancing midline mass centered in the third ventricle and hypothalamic-chiasmatic region, causing severe mass effect on adjacent diencephalic structures.
 2. Severe obstructive supratentorial ventriculomegaly with marked expansion of the lateral ventricles bilaterally and periventricular T2-FLAIR hyperintensity consistent with transependymal CSF transudation.
-3. Imaging characteristics are consistent with an intraventricular/diencephalic pediatric neoplasm (e.g., pilocytic astrocytoma, diffuse midline glioma, subependymal giant cell astrocytoma, or glioneuronal tumor).
+3. Imaging characteristics are consistent with an intraventricular/diencephalic neoplasm (e.g., pilocytic astrocytoma, diffuse midline glioma, subependymal giant cell astrocytoma, or glioneuronal tumor).
 
 ---
 
@@ -49,7 +49,7 @@ Intraventricular / suprasellar hyperenhancing midline mass (radiologic impressio
 ---
 
 ## 6. Grade
-Intense heterogeneous contrast enhancement, internal microcystic non-enhancing areas, and marked structural distortion with obstructive hydrocephalus raise suspicion for an aggressive process, although certain lower-grade pediatric tumors in the hypothalamic-chiasmatic and intraventricular region (such as pilocytic astrocytoma) can also exhibit robust contrast enhancement. 
+Intense heterogeneous contrast enhancement, internal microcystic non-enhancing areas, and marked structural distortion with obstructive hydrocephalus raise suspicion for an aggressive process, although certain lower-grade tumors in the hypothalamic-chiasmatic and intraventricular region (such as pilocytic astrocytoma) can also exhibit robust contrast enhancement. 
 
 "The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). This does not establish the definitive WHO CNS grade, which requires histopathological and molecular confirmation."
 
@@ -57,18 +57,18 @@ Intense heterogeneous contrast enhancement, internal microcystic non-enhancing a
 
 ## 7. Tumor segmentation and quantitative measurements
 
-*Note: All values are model-derived automated segmentation outputs.*
-
 | Component | Label(s) | Volume (mL) | Voxel Count / Volume (mm³) |
 | :--- | :--- | :--- | :--- |
 | **Enhancing Tumor (ET)** | 1 | 13.487 | 13,487 |
 | **Non-Enhancing Tumor (NET)** | 2 | 4.903 | 4,903 |
 | **Cavity / Cystic Component (CC)** | 3 | 0.010 | 10 |
 | **Peritumoral Edema (ED)** | 4 | 0.000 | 0 |
-| **Tumor Core (TC)** | 1 + 2 + 3 | 18.400 | 18,400 |
-| **Whole Tumor (WT)** | 1 + 2 + 3 + 4 | 18.400 | 18,400 |
+| **TC (ET + NET + CC)** | 1 + 2 + 3 | 18.400 | 18,400 |
+| **WT (ET + NET + CC + ED)** | 1 + 2 + 3 + 4 | 18.400 | 18,400 |
 
-*Note: Peritumoral Edema (ED) measured volume is zero (0.0 mL). TC and WT represent composite totals and must not be added to individual component volumes.*
+*Note: Peritumoral Edema (ED) measured volume is zero (0.0 mL).*
+
+Whole tumor (WT) size: 34.0 x 26.0 x 50.0 mm (3.40 x 2.60 x 5.00 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -76,36 +76,36 @@ Intense heterogeneous contrast enhancement, internal microcystic non-enhancing a
 Top anatomical region spatial overlaps derived from standard atlas registration:
 
 - **Whole Tumor (WT) / Tumor Core (TC)** (Total volume: 18.4 mL):
-  - **CSF:** 4.429 mL overlap (24.0707% of tumor volume; occupies 1.9344% of total CSF structure volume).
-  - **Right cerebral white matter:** 2.511 mL overlap (13.6467% of tumor volume; occupies 0.8200% of structure volume).
-  - **Left thalamus:** 2.271 mL overlap (12.3424% of tumor volume; occupies 23.2875% of structure volume).
-  - **Left ventral DC:** 2.016 mL overlap (10.9565% of tumor volume; occupies 63.6766% of structure volume).
-  - **Right thalamus:** 1.041 mL overlap (5.6576% of tumor volume; occupies 42.8748% of structure volume).
+ - **CSF:** 4.429 mL overlap (24.0707% of tumor volume; occupies 1.9344% of total CSF structure volume).
+ - **Right cerebral white matter:** 2.511 mL overlap (13.6467% of tumor volume; occupies 0.8200% of structure volume).
+ - **Left thalamus:** 2.271 mL overlap (12.3424% of tumor volume; occupies 23.2875% of structure volume).
+ - **Left ventral DC:** 2.016 mL overlap (10.9565% of tumor volume; occupies 63.6766% of structure volume).
+ - **Right thalamus:** 1.041 mL overlap (5.6576% of tumor volume; occupies 42.8748% of structure volume).
 
 - **Enhancing Tumor (ET)** (Total volume: 13.487 mL):
-  - **CSF:** 3.168 mL overlap (23.4893% of ET volume; occupies 1.3836% of CSF volume).
-  - **Right cerebral white matter:** 2.105 mL overlap (15.6076% of ET volume; occupies 0.6874% of structure volume).
-  - **Left thalamus:** 1.847 mL overlap (13.6947% of ET volume; occupies 18.9397% of structure volume).
-  - **Left ventral DC:** 1.281 mL overlap (9.4980% of ET volume; occupies 40.4611% of structure volume).
-  - **Right thalamus:** 0.965 mL overlap (7.1550% of ET volume; occupies 39.7446% of structure volume).
+ - **CSF:** 3.168 mL overlap (23.4893% of ET volume; occupies 1.3836% of CSF volume).
+ - **Right cerebral white matter:** 2.105 mL overlap (15.6076% of ET volume; occupies 0.6874% of structure volume).
+ - **Left thalamus:** 1.847 mL overlap (13.6947% of ET volume; occupies 18.9397% of structure volume).
+ - **Left ventral DC:** 1.281 mL overlap (9.4980% of ET volume; occupies 40.4611% of structure volume).
+ - **Right thalamus:** 0.965 mL overlap (7.1550% of ET volume; occupies 39.7446% of structure volume).
 
 - **Non-Enhancing Tumor (NET)** (Total volume: 4.903 mL):
-  - **CSF:** 1.256 mL overlap (25.6170% of NET volume; occupies 0.5486% of CSF volume).
-  - **Left ventral DC:** 0.735 mL overlap (14.9908% of NET volume; occupies 23.2154% of structure volume).
-  - **Left thalamus:** 0.424 mL overlap (8.6478% of NET volume; occupies 4.3478% of structure volume).
-  - **Right cerebral white matter:** 0.403 mL overlap (8.2195% of NET volume; occupies 0.1316% of structure volume).
-  - **Brain-stem:** 0.223 mL overlap (4.5482% of NET volume; occupies 1.3858% of structure volume).
+ - **CSF:** 1.256 mL overlap (25.6170% of NET volume; occupies 0.5486% of CSF volume).
+ - **Left ventral DC:** 0.735 mL overlap (14.9908% of NET volume; occupies 23.2154% of structure volume).
+ - **Left thalamus:** 0.424 mL overlap (8.6478% of NET volume; occupies 4.3478% of structure volume).
+ - **Right cerebral white matter:** 0.403 mL overlap (8.2195% of NET volume; occupies 0.1316% of structure volume).
+ - **Brain-stem:** 0.223 mL overlap (4.5482% of NET volume; occupies 1.3858% of structure volume).
 
 - **Cavity / Cystic Component (CC)** (Total volume: 0.01 mL):
-  - **CSF:** 0.005 mL overlap (50.0% of CC volume; occupies 0.0022% of CSF volume).
-  - **Right cerebral white matter:** 0.003 mL overlap (30.0% of CC volume; occupies 0.0010% of structure volume).
+ - **CSF:** 0.005 mL overlap (50.0% of CC volume; occupies 0.0022% of CSF volume).
+ - **Right cerebral white matter:** 0.003 mL overlap (30.0% of CC volume; occupies 0.0010% of structure volume).
 
 *Spatial overlaps reflect geometric correspondence on standard atlas mapping and do not constitute evidence of histological invasion or tissue destruction.*
 
 ---
 
 ## 9. Summary
-Bulky, heterogeneously enhancing midline third ventricular mass causing marked obstructive hydrocephalus and bilateral thalamic mass effect. The imaging pattern represents a hyperenhancing pediatric diencephalic intraventricular lesion requiring prompt neurosurgical consultation for CSF management and diagnostic tissue sampling.
+Bulky, heterogeneously enhancing midline third ventricular mass causing marked obstructive hydrocephalus and bilateral thalamic mass effect. The imaging pattern represents a hyperenhancing diencephalic intraventricular lesion requiring prompt neurosurgical consultation for CSF management and diagnostic tissue sampling.
 
 ---
 

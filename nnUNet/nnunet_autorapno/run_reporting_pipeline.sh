@@ -613,6 +613,8 @@ verify_concise_report() {
     exit 1
   fi
   log "Verified concise report PDF: $pdf_path"
+  "$python_cmd" "$SCRIPT_DIR/19_write_concise_report.py" --check --subject "$subject_id"
+  log "Verified concise report wording: $md_path"
 }
 
 # ---------------------------------------------------------------------
@@ -716,6 +718,28 @@ fi
 
 if [[ "$skip_gemini" == true ]]; then
   log "Skipping Gemini stage by request (--skip-gemini)."
+  concise_subjects=()
+  for s in "${selected_subjects[@]}"; do
+    if [[ -s "$gemini_root/$s/generated/${s}.md" ]]; then
+      concise_subjects+=("$s")
+    else
+      log "Skipping concise report for $s; named report is not present."
+    fi
+  done
+  if [[ ${#concise_subjects[@]} -gt 0 ]]; then
+    if [[ ${#concise_subjects[@]} -eq 1 ]]; then
+      concise_args=(--subject "${concise_subjects[0]}")
+    else
+      concise_args=(--subjects "${concise_subjects[@]}")
+    fi
+    run_stage "09_19_write_concise_report" \
+      "$python_cmd" "$SCRIPT_DIR/19_write_concise_report.py" \
+      "${concise_args[@]}"
+    for s in "${concise_subjects[@]}"; do
+      verify_concise_report "$s"
+      clean_generated_extras "$s"
+    done
+  fi
   log "All preceding pipeline stages completed successfully."
   exit 0
 fi

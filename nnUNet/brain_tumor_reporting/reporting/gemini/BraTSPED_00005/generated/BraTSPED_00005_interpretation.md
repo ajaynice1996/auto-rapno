@@ -3,55 +3,55 @@
 The provided dataset for subject **BraTSPED_00005** includes multi-sequence, multiplanar MRI images and computational segmentation overlays:
 
 1. **Original Unsegmented MRI Datasets**:
-   - **T1-weighted Pre-contrast (T1n)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
-   - **T1-weighted Post-contrast (T1c)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
-   - **T2-weighted FLAIR (T2f)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
-   - **T2-weighted (T2w)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
-   - **Matched Axial Comparison**: Multi-sequence side-by-side alignment across Z-levels.
+ - **T1-weighted Pre-contrast (T1n)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
+ - **T1-weighted Post-contrast (T1c)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
+ - **T2-weighted FLAIR (T2f)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
+ - **T2-weighted (T2w)**: Axial, coronal, sagittal collages, and a 3x3 multiplanar grid.
+ - **Matched Axial Comparison**: Multi-sequence side-by-side alignment across Z-levels.
 
 2. **Segmentation Overlay Datasets**:
-   - **Enhancing Tumor (ET)**: Axial overlays across T1n, T1c, T2f, T2w, and T1c multiplanar grid (12,095 voxels, ~13.487 mL).
-   - **Non-Enhancing Tumor (NET)**: Axial overlays across T1n, T1c, T2f, T2w, and T1c multiplanar grid (1,327 voxels, ~4.903 mL in metadata / 1,327 voxels in header).
-   - **Whole Tumor (WT)**: Axial overlays across T1n, T1c, T2f, T2w, and T1c multiplanar grid (17,239 voxels, ~18.400 mL).
-   - **Cavity / Cystic Component (CC)**: Axial and multiplanar T1c overlays (3,817 voxels).
+ - **Enhancing Tumor (ET)**: Axial overlays across T1n, T1c, T2f, T2w, and T1c multiplanar grid (12,095 voxels, ~13.487 mL).
+ - **Non-Enhancing Tumor (NET)**: Axial overlays across T1n, T1c, T2f, T2w, and T1c multiplanar grid (1,327 voxels, ~4.903 mL in metadata / 1,327 voxels in header).
+ - **Whole Tumor (WT)**: Axial overlays across T1n, T1c, T2f, T2w, and T1c multiplanar grid (17,239 voxels, ~18.400 mL).
+ - **Cavity / Cystic Component (CC)**: Axial and multiplanar T1c overlays (3,817 voxels).
 
 ---
 
 ### B. OBSERVATIONS FROM ORIGINAL, UNSEGMENTED MRI
 
 - **Lesion Location and Morphology**:
-  - A bulky, expansile midline mass is centered within the region of the third ventricle and suprasellar / hypothalamic-chiasmatic region.
-  - The mass extends superiorly into the third ventricular cavity and abuts the bilateral thalami laterally.
+ - A bulky, expansile midline mass is centered within the region of the third ventricle and suprasellar / hypothalamic-chiasmatic region.
+ - The mass extends superiorly into the third ventricular cavity and abuts the bilateral thalami laterally.
 
 - **Signal Intensity Characteristics**:
-  - **T1n**: Predominantly hypointense to isointense relative to adjacent deep cerebral grey matter.
-  - **T1c**: Displays intense, heterogeneous internal contrast enhancement throughout the main body of the lesion, with interspersed non-enhancing microcystic or necrotic-appearing foci.
-  - **T2f**: Appears heterogeneously hyperintense. Smooth periventricular hyperintensity is noted lining the enlarged lateral ventricles, suggestive of transependymal CSF flow.
-  - **T2w**: Displays mixed, predominantly hyperintense signal within the third ventricular mass.
+ - **T1n**: Predominantly hypointense to isointense relative to adjacent deep cerebral grey matter.
+ - **T1c**: Displays intense, heterogeneous internal contrast enhancement throughout the main body of the lesion, with interspersed non-enhancing microcystic or necrotic-appearing foci.
+ - **T2f**: Appears heterogeneously hyperintense. Smooth periventricular hyperintensity is noted lining the enlarged lateral ventricles, suggestive of transependymal CSF flow.
+ - **T2w**: Displays mixed, predominantly hyperintense signal within the third ventricular mass.
 
 - **Mass Effect and Secondary Features**:
-  - Marked supratentorial ventriculomegaly with significant enlargement of both lateral ventricles (frontal, temporal, and occipital horns).
-  - Lateral displacement and crowding of the thalami and internal capsules.
+ - Marked supratentorial ventriculomegaly with significant enlargement of both lateral ventricles (frontal, temporal, and occipital horns).
+ - Lateral displacement and crowding of the thalami and internal capsules.
 
 ---
 
 ### C. OBSERVATIONS FROM TUMOR SEGMENTATION OVERLAYS
 
 - **Whole Tumor (WT)**:
-  - The light cyan overlay captures the solid and cystic boundaries of the midline third ventricular lesion on T1n, T1c, T2f, and T2w views.
-  - Appears spatially concordant with the area of T2f hyperintensity and T1c mass volume.
+ - The light cyan overlay captures the solid and cystic boundaries of the midline third ventricular lesion on T1n, T1c, T2f, and T2w views.
+ - Appears spatially concordant with the area of T2f hyperintensity and T1c mass volume.
 
 - **Enhancing Tumor (ET)**:
-  - The pink/red overlay isolates the central hyperintense regions on post-contrast T1c images.
-  - Demonstrates close spatial alignment with the visually bright, contrast-enhancing core of the lesion.
+ - The pink/red overlay isolates the central hyperintense regions on post-contrast T1c images.
+ - Demonstrates close spatial alignment with the visually bright, contrast-enhancing core of the lesion.
 
 - **Non-Enhancing Tumor (NET)**:
-  - The green overlay is localized along the anterior/inferior margin of the mass.
-  - Corresponds to regions of soft tissue mass effect that do not show robust contrast enhancement on T1c.
+ - The green overlay is localized along the anterior/inferior margin of the mass.
+ - Corresponds to regions of soft tissue mass effect that do not show robust contrast enhancement on T1c.
 
 - **Cavity / Cystic Component (CC)**:
-  - The blue overlay marks internal hypointense regions on T1c within the central portion of the mass.
-  - Corresponds to small non-enhancing or microcystic components interspersed within the solid enhancing tissue.
+ - The blue overlay marks internal hypointense regions on T1c within the central portion of the mass.
+ - Corresponds to small non-enhancing or microcystic components interspersed within the solid enhancing tissue.
 
 ---
 

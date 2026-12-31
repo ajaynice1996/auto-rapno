@@ -67,8 +67,8 @@ VOLUME_ROWS = [
     ("NET", "Non-enhancing tumor"),
     ("CC", "Cystic / necrotic component"),
     ("ED", "Perilesional edema"),
-    ("TC", "Tumor core"),
-    ("WT", "Whole tumor"),
+    ("TC", "TC (ET + NET + CC)"),
+    ("WT", "WT (ET + NET + CC + ED)"),
 ]
 COMPACT_FINDINGS = {
     "BraTSPED_00002": "Left thalamic well-circumscribed T2/FLAIR-hyperintense mass with subtle focal enhancement and negligible surrounding edema.",
@@ -115,10 +115,6 @@ def prepare_report_text(subject: str, text: str) -> str:
                 output.append("| :--- | ---: |")
                 for key, label in VOLUME_ROWS:
                     output.append(f"| {key}: {label} | {volumes[key]:.3f} |")
-                output.append("")
-                output.append(
-                    "*Volumes are model-derived. TC and WT are composite totals and are not added to component volumes.*"
-                )
                 output.append("")
                 output.append("---")
             continue

@@ -20,19 +20,19 @@ No duplicate images were found. Image 17 is not present in the supplied set.
 ### 2. Original MRI observations by sequence
 
 * **T1n (Native T1-weighted)** (`BraTSPED_00048_T1n_axial_collage.png`, `BraTSPED_00048_matched_axial_comparison_v3.png`):
-  * Demonstrates a prominent expansile mass centered within the brainstem (primarily pons), expanding the ventral and dorsal brainstem contours.
-  * Internal signal is predominantly hypointense to isointense relative to surrounding brainstem and cerebellar parenchyma.
-  * No clear areas of intrinsic T1 hyperintensity (such as subacute hemorrhage or fat elements) are visible on pre-contrast imaging.
+ * Demonstrates a prominent expansile mass centered within the brainstem (primarily pons), expanding the ventral and dorsal brainstem contours.
+ * Internal signal is predominantly hypointense to isointense relative to surrounding brainstem and cerebellar parenchyma.
+ * No clear areas of intrinsic T1 hyperintensity (such as subacute hemorrhage or fat elements) are visible on pre-contrast imaging.
 
 * **T1c (Post-contrast T1-weighted)** (`BraTSPED_00048_T1c_axial_collage.png`, `BraTSPED_00048_T1c_multiplanar_3x3.png`):
-  * Demonstrates patchy, central-to-dorsal heterogeneous nodular contrast enhancement within the expanded pontine mass (observed on Axial 30, 36, 42 and Coronal 100 / Sagittal 116 views).
-  * The peripheral portion of the expanded pontine mass remains predominantly non-enhancing.
+ * Demonstrates patchy, central-to-dorsal heterogeneous nodular contrast enhancement within the expanded pontine mass (observed on Axial 30, 36, 42 and Coronal 100 / Sagittal 116 views).
+ * The peripheral portion of the expanded pontine mass remains predominantly non-enhancing.
 
 * **T2w (T2-weighted)** (`BraTSPED_00048_matched_axial_comparison_v3.png`, Row 4):
-  * The brainstem mass displays diffuse, moderately hyperintense T2 signal, expanding the pons and causing backward displacement and effacement of the fourth ventricle.
+ * The brainstem mass displays diffuse, moderately hyperintense T2 signal, expanding the pons and causing backward displacement and effacement of the fourth ventricle.
 
 * **T2f (T2-FLAIR)** (`BraTSPED_00048_T2f_axial_collage.png`):
-  * Highlights extensive high FLAIR signal intensity involving the expanded pons, extending superiorly into the pontomesencephalic junction / cerebral peduncles and inferiorly toward the upper medulla, as well as dorsosuperiorly into the left cerebellar peduncle (observed on Axial 24, 30, 36, 42, 48).
+ * Highlights extensive high FLAIR signal intensity involving the expanded pons, extending superiorly into the pontomesencephalic junction / cerebral peduncles and inferiorly toward the upper medulla, as well as dorsosuperiorly into the left cerebellar peduncle (observed on Axial 24, 30, 36, 42, 48).
 
 ---
 
@@ -78,27 +78,27 @@ No duplicate images were found. Image 17 is not present in the supplied set.
 ### 8. Segmentation overlay observations
 
 * Model-derived volumes (from structured case summary):
-  * **ET (Enhancing Tumor)**: 3.376 mL
-  * **NET (Non-Enhancing Tumor)**: 16.404 mL
-  * **CC (Cystic Component)**: 0.001 mL
-  * **ED (Peritumoral Edema)**: 0.005 mL
-  * **TC (Tumor Core)**: 19.781 mL
-  * **WT (Whole Tumor)**: 19.786 mL
+ * **ET (Enhancing Tumor)**: 3.376 mL
+ * **NET (Non-Enhancing Tumor)**: 16.404 mL
+ * **CC (Cystic Component)**: 0.001 mL
+ * **ED (Peritumoral Edema)**: 0.005 mL
+ * **TC (Tumor Core)**: 19.781 mL
+ * **WT (Whole Tumor)**: 19.786 mL
 * **Overlay Alignment**:
-  * `ET_T1c_axial_overlay.png` accurately captures the focal nodular enhancement in the central pons (Axial 30–48).
-  * `NET_T2f_axial_overlay.png` correctly delineates the expansile T2/FLAIR hyperintense pontine bulk (Axial 18–54).
-  * `ED_T1c_axial_overlay.png` shows essentially near-zero voxels (0.005 mL), reflecting minimal identified vasogenic edema surrounding the pontine mass.
+ * `ET_T1c_axial_overlay.png` accurately captures the focal nodular enhancement in the central pons (Axial 30–48).
+ * `NET_T2f_axial_overlay.png` correctly delineates the expansile T2/FLAIR hyperintense pontine bulk (Axial 18–54).
+ * `ED_T1c_axial_overlay.png` shows essentially near-zero voxels (0.005 mL), reflecting minimal identified vasogenic edema surrounding the pontine mass.
 
 ---
 
 ### 9. Anatomical visualization observations
 
 * **SynthSeg Regional Overlap Metrics** (`BraTSPED_00048_combined_tumor_anatomy.png`):
-  * CSF: 7.378 mL (37.29% of WT)
-  * brain-stem: 5.987 mL (30.26% of WT)
-  * left cerebellum white matter: 1.852 mL (9.36% of WT)
-  * left cerebellum cortex: 0.820 mL (4.14% of WT)
-  * left ventral DC: 0.761 mL (3.85% of WT)
+ * CSF: 7.378 mL (37.29% of WT)
+ * Brain-stem: 5.987 mL (30.26% of WT)
+ * Left cerebellum white matter: 1.852 mL (9.36% of WT)
+ * Left cerebellum cortex: 0.820 mL (4.14% of WT)
+ * Left ventral DC: 0.761 mL (3.85% of WT)
 * **Interpretation**: Overlap metrics reflect an intrinsic pontine mass encroaching into the adjacent basal cisterns (CSF space), extending dorsolaterally into the left cerebellar peduncle/white matter, and rostrally into the left ventral diencephalon.
 
 ---
@@ -106,7 +106,7 @@ No duplicate images were found. Image 17 is not present in the supplied set.
 ### 10. Cross-sequence synthesis and provisional imaging pattern
 
 * **Cross-Sequence Synthesis**: Expansile, intrinsic pontine lesion with high T2/FLAIR signal intensity, heterogeneous focal central enhancement, compression of the fourth ventricle, and effacement of the prepontine cistern.
-* **Provisional Imaging Pattern**: Infiltrative pontine brainstem neoplasm (radiologically characteristic of diffuse intrinsic pontine glioma / pediatric-type diffuse high-grade glioma of the brainstem).
+* **Provisional Imaging Pattern**: Infiltrative pontine brainstem neoplasm (radiologically characteristic of diffuse intrinsic pontine glioma / diffuse high-grade glioma of the brainstem).
 
 ---
 

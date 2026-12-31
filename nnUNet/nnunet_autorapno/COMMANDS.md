@@ -110,8 +110,12 @@ generated/<subject>_concise.pdf
 ```
 
 This step does not call Gemini. It condenses the generated named report only.
-After the concise report is written, the pipeline removes other generated
-report extras such as short Findings, compact figures, QC JSON, and
+The condenser keeps named-report polarity, including hydrocephalus present or
+absent, lists only supplied sequences, writes one radiology-style Findings
+paragraph, and keeps Type to the first named Type line. The pipeline then
+checks the concise Findings against the named report and fails if those rules
+are broken. After the concise report is written, the pipeline removes other
+generated report extras such as short Findings, compact figures, QC JSON, and
 vocabulary comparison files. Staged `upload_ready` images are kept.
 
 To write the concise report for subjects that already have named reports:
@@ -141,7 +145,16 @@ The source review PDF is
 `../brain_tumor_reporting/reporting/gemini/prompts/pediatric_brain_tumor_imaging_review.pdf`.
 Gemini receives the condensed pattern and correction files, not the full PDF.
 
-If Gemini returns a daily free-tier quota error, wait for the quota reset
+Gemini API keys stay in
+`../brain_tumor_reporting/reporting/gemini/.env`. Keep that file private.
+Add extra keys as `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3`, and so on, or as a
+comma-separated `GEMINI_API_KEYS` list. If the active key expires, is rejected,
+or hits quota, the generator switches to the next key automatically. That choice
+is saved, so later subjects and later runs keep using the new key until it also
+expires or hits quota. Daily quota windows reset at midnight Pacific Time. Logs
+record only the key number, never the key value.
+
+If every configured Gemini key is exhausted, wait for the quota reset
 and then run report-only generation for the unfinished subjects:
 
 ```bash

@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00029  
+**Subject/Case ID:** BraTSPED_00029 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -16,10 +16,10 @@
 - **Lesion Location and Laterality:** Centered within the left thalamus (left deep nuclear region), with spatial extent into the left thalamo-capsular junction and adjacent left cerebral white matter. The lesion centroid is offset -9.26 mm to the left of the anatomical midline, confirmed by burned-in directional markers.
 - **Morphology and Margins:** Rounded, solid-cystic mass with well-demarcated outer margins and a central non-enhancing fluid cavity.
 - **Sequence-Specific Signal Characteristics:**
-  - **T1n:** Intrinsic signal is predominantly hypointense to isointense relative to adjacent normal deep gray matter. No focal intrinsic T1 hyperintensity suggestive of acute blood products or dense calcification is identified prior to contrast administration.
-  - **T1c:** Comparison of pre-contrast T1n with post-contrast T1c images confirms clear contrast uptake. The mass demonstrates a prominent, thick, irregular peripheral ring and nodular enhancement surrounding a central non-enhancing core.
-  - **T2w:** The mass displays high signal intensity with a markedly hyperintense central region corresponding to the non-enhancing core seen on T1c.
-  - **T2f:** Markedly hyperintense signal within the primary left thalamic mass, sharply delineated from adjacent neural structures.
+ - **T1n:** Intrinsic signal is predominantly hypointense to isointense relative to adjacent normal deep gray matter. No focal intrinsic T1 hyperintensity suggestive of acute blood products or dense calcification is identified prior to contrast administration.
+ - **T1c:** Comparison of pre-contrast T1n with post-contrast T1c images confirms clear contrast uptake. The mass demonstrates a prominent, thick, irregular peripheral ring and nodular enhancement surrounding a central non-enhancing core.
+ - **T2w:** The mass displays high signal intensity with a markedly hyperintense central region corresponding to the non-enhancing core seen on T1c.
+ - **T2f:** Markedly hyperintense signal within the primary left thalamic mass, sharply delineated from adjacent neural structures.
 - **Hemorrhage:** No convincing T1-hyperintense blood products are identified on native T1n images. Microhemorrhage or subtle blood degradation products cannot be fully excluded due to the absence of susceptibility-weighted sequences (SWI/T2*).
 - **Surrounding Edema:** Perilesional vasogenic edema is minimal to absent; T2-FLAIR hyperintensity is largely restricted to the mass itself without significant extension into surrounding lobar white matter (model-derived edema volume: 0.000 mL).
 - **Mass Effect and Ventricular System:** Mild local mass effect with compression of the left lateral ventricle body/floor and the left lateral wall of the third ventricle. No trapped ventricular horns, frank obstructive hydrocephalus, or significant subfalcine midline shift are identified on the available images.
@@ -28,7 +28,7 @@
 
 ## 3. Impression
 1. Well-circumscribed, solid-cystic mass centered in the left thalamus displaying a thick, irregular peripheral ring and nodular pattern of enhancement surrounding a central non-enhancing/cystic cavity, with minimal to absent surrounding vasogenic edema.
-2. In a pediatric presentation, differential diagnoses for a deep midline/thalamic solid-cystic ring-enhancing lesion include diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma, or other pediatric glial/glioneuronal neoplasms. Definitive diagnosis requires histopathological and molecular characterization.
+2. In a presentation, differential diagnoses for a deep midline/thalamic solid-cystic ring-enhancing lesion include diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma, or other glial/glioneuronal neoplasms. Definitive diagnosis requires histopathological and molecular characterization.
 
 ---
 
@@ -60,10 +60,10 @@ Radiological grade cannot be estimated. Features indicative of high radiological
 | **Non-Enhancing Tumor (NET, label 2)** | 6,381 | 6,381.0 | 6.381 |
 | **Cystic Component (CC, label 3)** | 1,235 | 1,235.0 | 1.235 |
 | **Perilesional Edema (ED, label 4)** | 0 | 0.0 | 0.000 |
-| **Tumor Core (TC, labels 1+2+3)** | 11,904 | 11,904.0 | 11.904 |
-| **Whole Tumor (WT, labels 1+2+3+4)** | 11,904 | 11,904.0 | 11.904 |
+| **TC (ET + NET + CC)** | 11,904 | 11,904.0 | 11.904 |
+| **WT (ET + NET + CC + ED)** | 11,904 | 11,904.0 | 11.904 |
 
-*All quantitative measurements are model-derived automated segmentations. Perilesional edema (ED) is absent (0.000 mL). Composite totals (TC and WT) reflect component unions and are not additive.*
+Whole tumor (WT) size: 32.0 x 27.0 x 29.0 mm (3.20 x 2.70 x 2.90 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -75,13 +75,13 @@ Top model-predicted anatomical region spatial overlaps for Whole Tumor (WT volum
 - **CSF:** 0.558 mL overlap (4.69% of total tumor volume; occupies 0.34% of CSF space).
 - **Left ventral DC:** 0.219 mL overlap (1.84% of total tumor volume; occupies 5.35% of left ventral DC volume).
 
-*Hemispheric Distribution:* Tumor overlap is localized predominantly to the left hemisphere (11.08 mL, 93.1% of WT).  
+*Hemispheric Distribution:* Tumor overlap is localized predominantly to the left hemisphere (11.08 mL, 93.1% of WT). 
 *Interpretation Note:* Spatial overlap reflects voxel-wise spatial correspondence on atlas co-registration and does not establish histological tissue invasion or destruction.
 
 ---
 
 ## 9. Summary
-Solid-cystic mass centered in the left thalamus exhibiting thick peripheral ring and nodular enhancement around a central non-enhancing core, with minimal perilesional edema and mild local mass effect on adjacent ventricles. The imaging pattern is suspicious for a pediatric glial or glioneuronal tumor, requiring histopathological and molecular correlation.
+Solid-cystic mass centered in the left thalamus exhibiting thick peripheral ring and nodular enhancement around a central non-enhancing core, with minimal perilesional edema and mild local mass effect on adjacent ventricles. The imaging pattern is suspicious for a glial or glioneuronal tumor, requiring histopathological and molecular correlation.
 
 ---
 

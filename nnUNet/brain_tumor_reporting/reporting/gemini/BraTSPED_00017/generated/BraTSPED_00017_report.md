@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00017  
+**Subject/Case ID:** BraTSPED_00017 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ## 1. Examination and available data
@@ -22,7 +22,7 @@
 ## 3. Impression
 1. Large, heterogeneously lobulated intra-axial mass centered within the right temporal lobe displaying thick, nodular rim enhancement, central fluid/non-enhancing components, and surrounding white matter T2-FLAIR signal abnormality.
 2. Local mass effect with effacement of adjacent temporal sulci and compression of the right temporal horn, without significant midline shift.
-3. The imaging pattern is suspicious for an intra-axial pediatric neuroepithelial/glial neoplasm. Histopathological and molecular correlation is required.
+3. The imaging pattern is suspicious for an intra-axial neuroepithelial/glial neoplasm. Histopathological and molecular correlation is required.
 
 ## 4. Type
 Right temporal intra-axial neoplasm (radiologic impression, not histopathologic diagnosis).
@@ -39,10 +39,10 @@ Right temporal intra-axial neoplasm (radiologic impression, not histopathologic 
 Radiological grade cannot be estimated based on imaging features alone. Definitive WHO CNS grade determination requires histopathological and molecular correlation.
 
 ## 7. Summary
-Large, solid intra-axial mass centered in the right temporal lobe exhibiting thick nodular rim enhancement, central non-enhancing change, and surrounding white matter FLAIR hyperintensity causing local mass effect on the right lateral ventricle. Findings are suspicious for a pediatric neuroepithelial neoplasm, requiring tissue diagnosis and integrated molecular classification.
+Large, solid intra-axial mass centered in the right temporal lobe exhibiting thick nodular rim enhancement, central non-enhancing change, and surrounding white matter FLAIR hyperintensity causing local mass effect on the right lateral ventricle. Findings are suspicious for a neuroepithelial neoplasm, requiring tissue diagnosis and integrated molecular classification.
 
 ## 8. Any other
-- **Differential Diagnoses:** Pediatric neuroepithelial or glial neoplasm.
+- **Differential Diagnoses:** neuroepithelial or glial neoplasm.
 - **Reference-Report Comparison:** Not assessable (no radiologist reference report was supplied).
 - **Clinical / Molecular Correlation:** Histopathological examination with molecular testing (such as histone mutation status, IDH mutation status, and BRAF alterations) is required for definitive characterization.
 - **Imaging Caveats:** Absence of susceptibility-weighted sequences (SWI/T2*) limits evaluation for microhemorrhage or calcification.
@@ -55,10 +55,10 @@ Large, solid intra-axial mass centered in the right temporal lobe exhibiting thi
 | **Non-Enhancing Tumor (NET, label 2)** | 36,166 | 36,166.0 | 36.166 |
 | **Cystic Cavity (CC, label 3)** | 1,692 | 1,692.0 | 1.692 |
 | **Peritumoral Edema (ED, label 4)** | 28,678 | 28,678.0 | 28.678 |
-| **Tumor Core (TC, labels 1+2+3)** | 44,489 | 44,489.0 | 44.489 |
-| **Whole Tumor (WT, labels 1+2+3+4)** | 73,167 | 73,167.0 | 73.167 |
+| **TC (ET + NET + CC)** | 44,489 | 44,489.0 | 44.489 |
+| **WT (ET + NET + CC + ED)** | 73,167 | 73,167.0 | 73.167 |
 
-*Note: Component volumes are model-derived automated segmentations. TC and WT represent composite totals and are not additive components.*
+Whole tumor (WT) size: 54.0 x 61.0 x 66.0 mm (5.40 x 6.10 x 6.60 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 10. Anatomical distribution / spatial overlap
 Top automated spatial overlaps for Whole Tumor (WT volume = 73.167 mL):
@@ -72,14 +72,14 @@ Top automated spatial overlaps for Whole Tumor (WT volume = 73.167 mL):
 
 ## 11. Image, segmentation, and anatomical QC
 - **SynthSeg Regional QC Scores:**
-  - Cerebellum: 0.8456
-  - Brainstem: 0.8234
-  - Thalamus: 0.7981
-  - Putamen + Pallidum: 0.7892
-  - General white matter: 0.7880
-  - General CSF: 0.7204
-  - General grey matter: 0.6634
-  - Hippocampus + Amygdala: 0.6527
+ - Cerebellum: 0.8456
+ - Brainstem: 0.8234
+ - Thalamus: 0.7981
+ - Putamen + Pallidum: 0.7892
+ - General white matter: 0.7880
+ - General CSF: 0.7204
+ - General grey matter: 0.6634
+ - Hippocampus + Amygdala: 0.6527
 - **Technical Note:** QC metrics describe technical automated segmentation reliability and registration quality; they do not represent diagnostic confidence or clinical certainty.
 
 ## 12. Limitations and data discrepancies

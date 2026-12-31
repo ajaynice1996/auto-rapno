@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00039  
+**Subject/Case ID:** BraTSPED_00039 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -26,7 +26,7 @@
 ## 3. Impression
 1. Large expansile, infiltrative posterior fossa mass centered in the brainstem (pons, with midbrain and medullary extension) and left-predominant cerebellar hemisphere, containing a central cavitation, exhibiting predominantly non-enhancing signal characteristics with only a tiny focal mural enhancement component.
 2. Severe mass effect with fourth ventricle effacement and aqueductal compression leading to secondary obstructive supratentorial hydrocephalus.
-3. The imaging appearance is suggestive of an infiltrative pediatric brainstem / diffuse midline tumor spectrum (radiologic impression, not histopathologic diagnosis). Histopathologic and molecular correlation is required for definitive characterization.
+3. The imaging appearance is suggestive of an infiltrative brainstem / diffuse midline tumor spectrum (radiologic impression, not histopathologic diagnosis). Histopathologic and molecular correlation is required for definitive characterization.
 
 ---
 
@@ -54,14 +54,14 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 
 | Component | Volume (mL) | Voxel Count | Units |
 | :--- | :--- | :--- | :--- |
-| **ET** (Enhancing Tumor, Label 1) | 0.617 | 617 | mL |
-| **NET** (Non-Enhancing Tumor, Label 2) | 53.2 | 53200 | mL |
-| **CC** (Cavitation Component, Label 3) | 2.882 | 2882 | mL |
-| **ED** (Perilesional Edema, Label 4) | 0.0 | 0 | mL |
-| **TC** (Tumor Core: ET + NET + CC) | 56.699 | 56699 | mL |
-| **WT** (Whole Tumor: TC + ED) | 56.699 | 56699 | mL |
+| **ET** (Enhancing Tumor, Label 1) | 0.617 | 617 | ML |
+| **NET** (Non-Enhancing Tumor, Label 2) | 53.2 | 53200 | ML |
+| **CC** (Cavitation Component, Label 3) | 2.882 | 2882 | ML |
+| **ED** (Perilesional Edema, Label 4) | 0.0 | 0 | ML |
+| **TC (ET + NET + CC)** | 56.699 | 56699 | ML |
+| **WT (ET + NET + CC + ED)** | 56.699 | 56699 | ML |
 
-*Note: All numerical values are automated model-derived measurements from the structured case summary. TC and WT represent composite union volumes and must not be added to their individual constituent components.*
+Whole tumor (WT) size: 51.0 x 45.0 x 64.0 mm (5.10 x 4.50 x 6.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -83,7 +83,7 @@ Expansile, infiltrative pontine-centered brainstem mass extending into the left 
 ---
 
 ## 10. Any other
-- **Differential Diagnosis:** Diffuse midline glioma (e.g., H3-altered spectrum), high-grade or low-grade brainstem astrocytoma, or other pediatric infiltrative posterior fossa neoplasms (hypotheses requiring molecular and tissue testing).
+- **Differential Diagnosis:** Diffuse midline glioma (e.g., H3-altered spectrum), high-grade or low-grade brainstem astrocytoma, or other infiltrative posterior fossa neoplasms (hypotheses requiring molecular and tissue testing).
 - **Reference Report Comparison:** Not assessable (no external radiologist reference report was supplied).
 - **Clinical/Molecular Correlation:** Correlation with clinical presentation, cranial nerve examinations, and prospective tissue sampling for molecular profiling (e.g., H3 K27 status) is recommended.
 

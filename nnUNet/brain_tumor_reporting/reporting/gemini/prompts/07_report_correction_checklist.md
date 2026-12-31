@@ -65,7 +65,9 @@ support. If a feature cannot be assessed, write
 - Do not leave Type as a location restatement only.
 - Add the imaging pattern and a short site-based differential
   when the images support it.
-- Use the supplied pediatric tumor-pattern tables. Match
+- Age is not supplied unless the case summary gives a verified age.
+  Do not call the MRI, patient, or lesion pediatric or paediatric.
+- Use the supplied tumor-pattern tables. Match
   imaging pattern and location. Do not copy a table
   diagnosis name, WHO grade, or molecular subtype.
 - Keep the label "radiologic impression, not histopathologic
@@ -91,7 +93,7 @@ support. If a feature cannot be assessed, write
 - Keep grade unestimated unless necrosis, marked edema, and
   aggressive margins are all visible.
 - Enhancement alone is not high-grade. Pilocytic astrocytoma
-  and other pediatric low-grade tumors can enhance intensely.
+  and other low-grade tumors can enhance intensely.
 - Do not call an intensely enhancing midline, hypothalamic,
   or third-ventricular mass higher-grade from enhancement,
   hydrocephalus, or mass effect.
@@ -103,6 +105,12 @@ support. If a feature cannot be assessed, write
 ## Sections that must stay evidence-based
 - Examination lists only supplied sequences.
 - Quantitative measurements copy the case summary exactly.
+- In the quantitative table, write TC as TC (ET + NET + CC)
+  and WT as WT (ET + NET + CC + ED).
+- Do not write that volumes are model-derived.
+- Do not write that TC and WT are composite totals.
+- Section 7 includes the whole-tumor L x W x D from
+  `whole_tumor_dimensions` when that measurement is supplied.
 - Anatomical overlap is spatial correspondence, not invasion.
 - Review checklist names the items that still need human
   confirmation, especially enhancement, edema, hemorrhage,

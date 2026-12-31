@@ -1,13 +1,12 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00052
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00052.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-There is a large, expansile mass centered in the pons / brainstem, centered slightly to the right of midline. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. There is no significant surrounding edema, there is mass effect on the fourth ventricle, there is no hemorrhage, and there is no midline shift.
+There is a large, expansile mass is centered in the pons / brainstem, centered slightly to the right of midline. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift.
 
 ## 3. Impression
 1. Large, expansile, non-enhancing T2/FLAIR-hyperintense intrinsic pontine mass with midbrain and upper medullary extension.
@@ -29,10 +28,10 @@ Radiological grade cannot be estimated as necrosis, marked edema, and aggressive
 | NET | 48.097 |
 | CC | 0.000 |
 | ED | 0.000 |
-| TC | 48.097 |
-| WT | 48.097 |
+| TC (ET + NET + CC) | 48.097 |
+| WT (ET + NET + CC + ED) | 48.097 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 52.0 x 52.0 x 42.0 mm (5.20 x 5.20 x 4.20 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
 - brain-stem: 21.883 mL overlap (45.5% of WT).

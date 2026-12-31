@@ -37,9 +37,9 @@ upstream ventricular enlargement.
 Hydrocephalus is an increase in CSF volume that distends the cerebral
 ventricles because CSF cannot pass normally from its site of production into
 the systemic circulation. Ventriculomegaly means the ventricles are enlarged.
-Ventriculomegaly can be caused by hydrocephalus or by atrophy. In this
-pediatric tumor setting, call hydrocephalus present only when the images show
-ventricular dilatation from obstruction or impaired CSF flow.
+Ventriculomegaly can be caused by hydrocephalus or by atrophy. Call
+hydrocephalus present only when the images show ventricular dilatation
+from obstruction or impaired CSF flow.
 
 Call hydrocephalus present when one or more of these are visible:
 - temporal-horn or lateral-ventricle dilatation upstream of a compressed or

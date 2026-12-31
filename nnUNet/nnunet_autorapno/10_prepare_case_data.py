@@ -33,6 +33,10 @@ import shutil
 import sys
 from pathlib import Path
 
+import nibabel as nib
+import numpy as np
+from scipy import ndimage
+
 print("\n\n\n\nPreparing structured case data for Gemini...-----------------------\n\n\n\n")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -97,6 +101,104 @@ def load_csv(path):
 
 def load_text(path):
     return path.read_text(encoding="utf-8", errors="replace")
+
+
+def find_tumor_mask(subject, overlap_data):
+    candidates = []
+    input_files = (overlap_data or {}).get("input_files") or {}
+    recorded = input_files.get("tumor_segmentation")
+    if recorded:
+        candidates.append(Path(recorded))
+    candidates.extend(
+        [
+            NNUNET_ROOT / "nnUNet_raw" / "Dataset202_BraTS" / "labelsTr" / f"{subject}.nii.gz",
+            NNUNET_ROOT / "nnUNet_results" / "prediction" / f"{subject}.nii.gz",
+        ]
+    )
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
+
+
+def measure_whole_tumor_dimensions(mask_path):
+    image = nib.load(str(mask_path))
+    data = np.asanyarray(image.dataobj)
+    whole_tumor = np.isin(data, (1, 2, 3, 4))
+    if not np.any(whole_tumor):
+        return None
+
+    labeled, component_count = ndimage.label(
+        whole_tumor, structure=np.ones((3, 3, 3), dtype=int)
+    )
+    if component_count > 1:
+        counts = np.bincount(labeled.ravel())
+        counts[0] = 0
+        whole_tumor = labeled == int(counts.argmax())
+
+    coords = np.argwhere(whole_tumor)
+    spacing = [float(value) for value in image.header.get_zooms()[:3]]
+    axcodes = nib.aff2axcodes(image.affine)
+    extents_mm = {}
+    voxel_extents = {}
+    for axis, code in enumerate(axcodes):
+        voxel_extent = int(coords[:, axis].max() - coords[:, axis].min() + 1)
+        extent_mm = round(voxel_extent * spacing[axis], 1)
+        voxel_extents[code] = voxel_extent
+        if code in {"L", "R"}:
+            extents_mm["left_right_mm"] = extent_mm
+        elif code in {"A", "P"}:
+            extents_mm["anterior_posterior_mm"] = extent_mm
+        elif code in {"S", "I"}:
+            extents_mm["superior_inferior_mm"] = extent_mm
+
+    length_mm = extents_mm.get("superior_inferior_mm")
+    width_mm = extents_mm.get("left_right_mm")
+    depth_mm = extents_mm.get("anterior_posterior_mm")
+    if None in (length_mm, width_mm, depth_mm):
+        return None
+
+    return {
+        "method": (
+            "Axis-aligned bounding box of the largest connected "
+            "whole-tumor component, labels 1-4, on the segmentation grid."
+        ),
+        "connected_components": int(component_count),
+        "mask_path": str(mask_path),
+        "voxel_spacing_mm": spacing,
+        "orientation": list(axcodes),
+        "voxel_extents": voxel_extents,
+        "length_mm": length_mm,
+        "width_mm": width_mm,
+        "depth_mm": depth_mm,
+        "length_cm": round(length_mm / 10.0, 2),
+        "width_cm": round(width_mm / 10.0, 2),
+        "depth_cm": round(depth_mm / 10.0, 2),
+        "left_right_mm": width_mm,
+        "anterior_posterior_mm": depth_mm,
+        "superior_inferior_mm": length_mm,
+        "l_w_d_mm": f"{length_mm:.1f} x {width_mm:.1f} x {depth_mm:.1f} mm",
+        "l_w_d_cm": (
+            f"{length_mm / 10.0:.2f} x {width_mm / 10.0:.2f} x "
+            f"{depth_mm / 10.0:.2f} cm"
+        ),
+        "axis_definition": {
+            "L": "superior-inferior / craniocaudal length",
+            "W": "left-right width",
+            "D": "anterior-posterior depth",
+        },
+        "report_line": (
+            f"Whole tumor (WT) size: {length_mm:.1f} x {width_mm:.1f} x "
+            f"{depth_mm:.1f} mm ({length_mm / 10.0:.2f} x "
+            f"{width_mm / 10.0:.2f} x {depth_mm / 10.0:.2f} cm) "
+            "(L x W x D). L is superior-inferior, W is left-right, "
+            "and D is anterior-posterior."
+        ),
+        "note": (
+            "L is superior-inferior, W is left-right, "
+            "and D is anterior-posterior."
+        ),
+    }
 
 
 def relative_to_case(path, case_dir):
@@ -894,8 +996,9 @@ def prepare_subject(subject, copy_quantitative=True):
                 abs(wt - (tc + ed)) < 1e-6,
 
             "note": (
-                "TC and WT are composite totals; "
-                "do not add them to their component volumes."
+                "TC is ET + NET + CC. "
+                "WT is ET + NET + CC + ED. "
+                "Do not add TC or WT to the component volumes."
             ),
         }
 
@@ -1485,6 +1588,11 @@ def prepare_subject(subject, copy_quantitative=True):
         top_overlap_summary,
     )
 
+    mask_path = find_tumor_mask(subject, overlap_data)
+    whole_tumor_dimensions = (
+        measure_whole_tumor_dimensions(mask_path) if mask_path else None
+    )
+
     case_summary = {
         "subject_id": subject,
 
@@ -1507,6 +1615,8 @@ def prepare_subject(subject, copy_quantitative=True):
         },
 
         "tumor_component_summary": component_summary,
+
+        "whole_tumor_dimensions": whole_tumor_dimensions,
 
         "component_volume_consistency_checks":
             consistency_checks,
@@ -1560,9 +1670,10 @@ def prepare_subject(subject, copy_quantitative=True):
             "Compare T1n with T1c before describing enhancement or hemorrhage.",
             "Use the location_laterality_block for left/right and anterior/posterior, then confirm on the original MRI markers.",
             "Copy volumes only from this case summary, not from overlay image headers.",
+            "Copy whole-tumor L x W x D only from whole_tumor_dimensions in this case summary.",
             "Do not infer enhancement solely from the ET segmentation label.",
             "Do not describe anatomical spatial overlap as histological invasion or infiltration.",
-            "Distinguish tumor component volumes from composite TC and WT volumes.",
+            "Write TC as TC (ET + NET + CC) and WT as WT (ET + NET + CC + ED).",
             "Do not interpret SynthSeg regional QC scores as diagnostic confidence.",
             "Do not invent age, sex, symptoms, clinical history, or pathology.",
             "Do not assume missing QC or validation data indicate a normal result.",
@@ -1656,6 +1767,14 @@ def prepare_subject(subject, copy_quantitative=True):
     print(f"SynthSeg QC:        {'AVAILABLE' if qc_rows else 'NOT AVAILABLE'}")
     print(f"Validation report:  {'AVAILABLE' if validation_text else 'NOT AVAILABLE'}")
     print(f"TC/WT checks:       {consistency_checks}")
+    if whole_tumor_dimensions:
+        print(
+            "WT LxWxD:           "
+            f"{whole_tumor_dimensions['l_w_d_mm']} "
+            f"({whole_tumor_dimensions['l_w_d_cm']})"
+        )
+    else:
+        print("WT LxWxD:           NOT AVAILABLE")
 
     print("\nCreated:")
     print(f"  {summary_path}")

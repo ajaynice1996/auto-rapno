@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00028  
+**Subject/Case ID:** BraTSPED_00028 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ## 1. Examination and available data
@@ -21,10 +21,10 @@
 ## 3. Impression
 1. Large, heterogeneously enhancing solid-necrotic deep left cerebral intra-axial mass centered in the left cerebral white matter with left temporal, insular, and thalamic extension.
 2. Prominent thick rim-like enhancement, central non-enhancing necrotic cavity, extensive surrounding vasogenic edema/T2-FLAIR hyperintensity, compression of the left lateral ventricle, and mild rightward midline shift.
-3. The imaging spectrum is highly suspicious for a pediatric high-grade intra-axial neoplasm (such as a pediatric-type diffuse high-grade glioma). Non-neoplastic differential possibilities (such as a cerebral abscess) or atypical embryonal tumors are secondary theoretical considerations.
+3. The imaging spectrum is highly suspicious for a high-grade intra-axial neoplasm (such as a diffuse high-grade glioma). Non-neoplastic differential possibilities (such as a cerebral abscess) or atypical embryonal tumors are secondary theoretical considerations.
 
 ## 4. Type
-Pediatric-type deep cerebral intra-axial high-grade glioma spectrum / solid-necrotic neoplasm (radiologic impression, not histopathologic diagnosis).
+Deep cerebral intra-axial high-grade glioma spectrum / solid-necrotic neoplasm (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
 - **Location:** Deep subcortical / cerebral white matter (left-sided dominant, extending to temporal lobe, insula, and thalamus).
@@ -40,10 +40,10 @@ Necrosis, marked peritumoral edema, and aggressive/infiltrative margins are all 
 The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). This does not establish the definitive WHO CNS grade, which requires histopathological and molecular confirmation.
 
 ## 7. Summary
-A large, rim-enhancing solid-necrotic intra-axial mass centered in the deep left cerebral white matter with left temporal, insular, and thalamic involvement. The mass is associated with extensive surrounding peritumoral T2-FLAIR hyperintensity, effacement of the left lateral ventricle, and mild rightward midline shift, representing an imaging pattern concerning for a pediatric high-grade glioma.
+A large, rim-enhancing solid-necrotic intra-axial mass centered in the deep left cerebral white matter with left temporal, insular, and thalamic involvement. The mass is associated with extensive surrounding peritumoral T2-FLAIR hyperintensity, effacement of the left lateral ventricle, and mild rightward midline shift, representing an imaging pattern concerning for a high-grade glioma.
 
 ## 8. Any other
-- **Differential Diagnoses:** Pediatric-type diffuse high-grade glioma; less likely atypical embryonal tumor or non-neoplastic infectious/inflammatory cavity (e.g., abscess), subject to clinical correlation.
+- **Differential Diagnoses:** diffuse high-grade glioma; less likely atypical embryonal tumor or non-neoplastic infectious/inflammatory cavity (e.g., abscess), subject to clinical correlation.
 - **Reference-Report Comparison:** Not assessable (no radiologist-authored reference report was supplied).
 - **Pathology / Molecular Correlation:** Definitive characterization requires formal histopathological examination and integrated molecular diagnostic testing (e.g., histone and IDH mutation status).
 
@@ -55,10 +55,10 @@ A large, rim-enhancing solid-necrotic intra-axial mass centered in the deep left
 | **Non-Enhancing Tumor (NET, Label 2)** | 7.194 | 7,194 |
 | **Cavitary Core (CC, Label 3)** | 16.598 | 16,598 |
 | **Peritumoral Edema (ED, Label 4)** | 68.734 | 68,734 |
-| **Tumor Core (TC, Labels 1+2+3)** | 33.779 | 33,779 |
-| **Whole Tumor (WT, Labels 1+2+3+4)** | 102.513 | 102,513 |
+| **TC (ET + NET + CC)** | 33.779 | 33,779 |
+| **WT (ET + NET + CC + ED)** | 102.513 | 102,513 |
 
-*Note: Quantities are derived from automated model segmentation. TC and WT are composite totals and must not be added to component volumes.*
+Whole tumor (WT) size: 76.0 x 69.0 x 86.0 mm (7.60 x 6.90 x 8.60 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 10. Anatomical distribution / spatial overlap
 Top automated atlas overlaps for the Whole Tumor (WT) volume (102.513 mL):

@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00065  
+**Subject/Case ID:** BraTSPED_00065 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -17,23 +17,23 @@ The following MRI sequences were supplied for review:
 - **Lesion Location and Extent:** Diffuse, intrinsic, bulbous expansile mass centered within the pons (midline location, centroid offset -2.24 mm to the left). The mass extends superiorly into the midbrain cerebral peduncles, inferiorly toward the pontomedullary junction and upper medulla, and laterally into the bilateral middle cerebellar peduncles (right greater than left).
 - **Morphology and Margins:** Broadly expansile, mass-like enlargement of the brainstem that diffusely expands and replaces normal pontine architecture with relatively well-defined expansile outer margins.
 - **Signal Characteristics:**
-  - **T1n:** Uniformly hypointense to minimally isointense relative to adjacent normal cerebellar and cerebral parenchyma. No intrinsic T1 hyperintensity is identified to suggest subacute hemorrhage or blood products.
-  - **T2w / T2-FLAIR:** Diffusely and homogeneously hyperintense throughout the expanded pontine belly, extending into the bilateral middle cerebellar peduncles and midbrain.
+ - **T1n:** Uniformly hypointense to minimally isointense relative to adjacent normal cerebellar and cerebral parenchyma. No intrinsic T1 hyperintensity is identified to suggest subacute hemorrhage or blood products.
+ - **T2w / T2-FLAIR:** Diffusely and homogeneously hyperintense throughout the expanded pontine belly, extending into the bilateral middle cerebellar peduncles and midbrain.
 - **Enhancement Pattern:** Comparison between T1n and T1c sequences shows no convincing macroscopic focal, nodular, solid, or rim enhancement within the expansile pontine lesion. Baseline dural venous sinus and vascular enhancement are normal. No leptomeningeal or nodular subependymal enhancement is observed.
 - **Cystic / Necrotic Components:** The mass is predominantly solid and expansile. No clear fluid-filled necrotic cavity, fluid-fluid levels, or central ring breakdown are identified.
 - **Hemorrhage:** No T1-hyperintense foci are present on pre-contrast imaging to suggest acute or subacute macrohemorrhage. Susceptibility-weighted sequences were not supplied.
 - **Surrounding Edema:** Peritumoral edema separate from the intrinsic expansile mass is negligible (ED segmentation volume is 0.001 mL). The T2/FLAIR hyperintensity is intrinsic to the expansile neoplasm.
 - **Mass Effect and Ventricular System:**
-  - **Fourth Ventricle & Aqueduct:** The fourth ventricle is severely compressed, effaced, and displaced posteriorly by the bulbous expansion of the pons. The cerebral aqueduct is partially effaced at the midbrain level.
-  - **Hydrocephalus:** Moderate obstructive supratentorial ventriculomegaly with expansion of the temporal horns and lateral ventricles, accompanied by subtle periventricular T2-FLAIR hyperintensity surrounding the lateral ventricular horns, consistent with transependymal CSF resorption.
-  - **Vascular Displacement:** Ventral pontine expansion anteriorly engulfs and displaces the basilar artery within a ventral midline notch.
-  - **Midline Shift:** Supratentorial midline structures (third ventricle and septum pellucidum) remain near the anatomical midline with no significant lateral hemispheric shift.
+ - **Fourth Ventricle & Aqueduct:** The fourth ventricle is severely compressed, effaced, and displaced posteriorly by the bulbous expansion of the pons. The cerebral aqueduct is partially effaced at the midbrain level.
+ - **Hydrocephalus:** Moderate obstructive supratentorial ventriculomegaly with expansion of the temporal horns and lateral ventricles, accompanied by subtle periventricular T2-FLAIR hyperintensity surrounding the lateral ventricular horns, consistent with transependymal CSF resorption.
+ - **Vascular Displacement:** Ventral pontine expansion anteriorly engulfs and displaces the basilar artery within a ventral midline notch.
+ - **Midline Shift:** Supratentorial midline structures (third ventricle and septum pellucidum) remain near the anatomical midline with no significant lateral hemispheric shift.
 
 ---
 
 ## 3. Impression
 1. Large, expansile, non-enhancing intrinsic pontine mass extending into the midbrain and bilateral middle cerebellar peduncles, causing severe compression of the fourth ventricle and obstructive supratentorial hydrocephalus.
-2. Imaging appearance in this pediatric subject is classic for a diffuse intrinsic pontine neoplasm (such as diffuse intrinsic pontine glioma / diffuse midline glioma).
+2. Imaging appearance in this subject is classic for a diffuse intrinsic pontine neoplasm (such as diffuse intrinsic pontine glioma / diffuse midline glioma).
 3. Urgent clinical and neurosurgical evaluation recommended for management of obstructive hydrocephalus.
 
 ---
@@ -67,10 +67,12 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 | **NET** (Non-Enhancing Tumor) | 2 | 31,460 | 31,460.0 | 31.460 |
 | **CC** (Cystic Component) | 3 | 0 | 0.0 | 0.000 |
 | **ED** (Peritumoral Edema) | 4 | 1 | 1.0 | 0.001 |
-| **TC** (Tumor Core: ET+NET+CC) | 1, 2, 3 | 31,461 | 31,461.0 | 31.461 |
-| **WT** (Whole Tumor: TC+ED) | 1, 2, 3, 4 | 31,462 | 31,462.0 | 31.462 |
+| **TC (ET + NET + CC)** | 1, 2, 3 | 31,461 | 31,461.0 | 31.461 |
+| **WT (ET + NET + CC + ED)** | 1, 2, 3, 4 | 31,462 | 31,462.0 | 31.462 |
 
-*Note: Component volumes are model-derived automated segmentations. TC and WT are composite mathematical totals and must not be added to individual component volumes. Cystic component (CC) is absent (0.0 mL). ET and ED represent single-voxel boundary noise items (0.001 mL each).*
+*Note: Cystic component (CC) is absent (0.0 mL). ET and ED represent single-voxel boundary noise items (0.001 mL each).*
+
+Whole tumor (WT) size: 45.0 x 46.0 x 41.0 mm (4.50 x 4.60 x 4.10 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -87,7 +89,7 @@ Top automated SynthSeg anatomical overlap regions for Whole Tumor (WT, total vol
 ---
 
 ## 9. Summary
-Expansile non-enhancing intrinsic pontine brainstem mass causing severe compression of the fourth ventricle, basilar artery engulfment, and obstructive supratentorial ventriculomegaly with transependymal CSF flow. The imaging pattern is characteristic of a pediatric diffuse intrinsic pontine neoplasm.
+Expansile non-enhancing intrinsic pontine brainstem mass causing severe compression of the fourth ventricle, basilar artery engulfment, and obstructive supratentorial ventriculomegaly with transependymal CSF flow. The imaging pattern is characteristic of a diffuse intrinsic pontine neoplasm.
 
 ---
 

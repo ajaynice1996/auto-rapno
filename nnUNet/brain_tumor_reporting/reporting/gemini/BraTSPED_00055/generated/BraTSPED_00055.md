@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00055  
+**Subject/Case ID:** BraTSPED_00055 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -24,7 +24,7 @@
 ## 3. Impression
 1. Expansile intrinsic pontine brainstem mass demonstrating central non-enhancing cavitation, focal peripheral rim enhancement, and widespread T2/FLAIR signal abnormality.
 2. Prominent local mass effect with prepontine cistern effacement and dorsal displacement of the fourth ventricle, without evidence of supratentorial hydrocephalus or midline shift.
-3. The imaging appearance is highly characteristic of an expansile pediatric brainstem glioma (such as a diffuse midline glioma spectrum lesion). Definitive classification requires histopathological and molecular correlation.
+3. The imaging appearance is highly characteristic of an expansile brainstem glioma (such as a diffuse midline glioma spectrum lesion). Definitive classification requires histopathological and molecular correlation.
 
 ---
 
@@ -53,10 +53,10 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 | **NET** (Label 2) | 6.677 | 6,677 | Non-enhancing tumor component |
 | **CC** (Label 3) | 0.652 | 652 | Central cavity / cystic-necrotic core |
 | **ED** (Label 4) | 0.000 | 0 | Perilesional vasogenic edema (absent) |
-| **TC** (Labels 1+2+3) | 9.135 | 9,135 | Tumor core (composite total) |
-| **WT** (Labels 1+2+3+4)| 9.135 | 9,135 | Whole tumor (composite total) |
+| **TC (ET + NET + CC)** | 9.135 | 9,135 | ET + NET + CC |
+| **WT (ET + NET + CC + ED)** | 9.135 | 9,135 | ET + NET + CC + ED |
 
-*Note:* Quantitative values are derived from automated model segmentations. TC and WT are composite totals and are not added to their individual component labels.
+Whole tumor (WT) size: 27.0 x 30.0 x 25.0 mm (2.70 x 3.00 x 2.50 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -71,7 +71,7 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 ---
 
 ## 9. Summary
-An expansile intrinsic brainstem mass centered in the pons features central necrotic-appearing cavitation, peripheral ring enhancement, and diffuse T2/FLAIR hyperintensity causing dorsal displacement of the fourth ventricle. The findings are strongly suggestive of a pediatric brainstem glioma, requiring histopathological and molecular evaluation for definitive diagnosis.
+An expansile intrinsic brainstem mass centered in the pons features central necrotic-appearing cavitation, peripheral ring enhancement, and diffuse T2/FLAIR hyperintensity causing dorsal displacement of the fourth ventricle. The findings are strongly suggestive of a brainstem glioma, requiring histopathological and molecular evaluation for definitive diagnosis.
 
 ---
 

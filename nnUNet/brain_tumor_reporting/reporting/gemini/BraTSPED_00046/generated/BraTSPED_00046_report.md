@@ -1,15 +1,15 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00046  
+**Subject/Case ID:** BraTSPED_00046 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
 
 ## 1. Examination and available data
 - **Supplied MRI Sequences:**
-  - Non-contrast T1-weighted (T1n)
-  - Post-contrast T1-weighted (T1c)
-  - T2-weighted (T2w)
-  - T2-FLAIR (T2f)
+ - Non-contrast T1-weighted (T1n)
+ - Post-contrast T1-weighted (T1c)
+ - T2-weighted (T2w)
+ - T2-FLAIR (T2f)
 
 ---
 
@@ -38,7 +38,7 @@
 ## 3. Impression
 1. Large expansile, non-enhancing, T1-hypointense, and T2/FLAIR-hyperintense intrinsic mass centered in the pons with bilateral extension into the middle cerebellar peduncles (left predominance).
 2. Significant local mass effect with compression/effacement of the fourth ventricle floor and secondary mild upstream supratentorial ventriculomegaly.
-3. The imaging appearance demonstrates a diffuse intrinsic pontine expansion pattern (classic imaging phenotype of pediatric diffuse intrinsic pontine glioma [DIPG] / diffuse midline glioma spectrum). Tissue biopsy/molecular correlation is required for definitive histopathologic diagnosis.
+3. The imaging appearance demonstrates a diffuse intrinsic pontine expansion pattern (classic imaging phenotype of diffuse intrinsic pontine glioma [DIPG] / diffuse midline glioma spectrum). Tissue biopsy/molecular correlation is required for definitive histopathologic diagnosis.
 
 ---
 
@@ -69,9 +69,9 @@ Diffusely expansile, non-enhancing intrinsic pontine mass causing severe fourth 
 
 ## 8. Any other
 - **Differential Diagnosis (Possibilities):**
-  - Diffuse midline glioma / diffuse intrinsic pontine glioma (DIPG) spectrum.
-  - Low-grade brainstem astrocytoma (less likely given diffuse expansile nature, though imaging pattern is non-enhancing).
-  - Infectious or inflammatory brainstem encephalitis (less likely given significant mass effect, but clinical correlation is warranted).
+ - Diffuse midline glioma / diffuse intrinsic pontine glioma (DIPG) spectrum.
+ - Low-grade brainstem astrocytoma (less likely given diffuse expansile nature, though imaging pattern is non-enhancing).
+ - Infectious or inflammatory brainstem encephalitis (less likely given significant mass effect, but clinical correlation is warranted).
 - **Reference Report Comparison:** Not assessable (no radiologist-authored clinical reference report was supplied for comparison).
 - **Molecular / Pathologic Caveat:** Specific WHO grade, histological classification, and molecular alterations (such as H3 K27M status) cannot be established from neuroimaging alone and require tissue-based integrated diagnostic testing.
 
@@ -79,21 +79,20 @@ Diffusely expansile, non-enhancing intrinsic pontine mass causing severe fourth 
 
 ## 9. Tumor segmentation and quantitative measurements
 
-*Note: All numerical values are automated model-derived segmentation results.*
-
 | Component | Description | Volume (mL) | Voxel Count / Volume (mm³) |
 | :--- | :--- | :--- | :--- |
 | **ET** | Enhancing Tumor (Label 1) | 0.001 | 1 |
 | **NET** | Non-Enhancing Tumor (Label 2) | 32.806 | 32,806 |
 | **CC** | Central Cavity / Cystic-Necrotic (Label 3) | 0.0 | 0 |
 | **ED** | Peritumoral Edema (Label 4) | 5.426 | 5,426 |
-| **TC** | Tumor Core (Labels 1 + 2 + 3) | 32.807 | 32,807 |
-| **WT** | Whole Tumor (Labels 1 + 2 + 3 + 4) | 38.233 | 38,233 |
+| **TC (ET + NET + CC)** | ET + NET + CC | 32.807 | 32,807 |
+| **WT (ET + NET + CC + ED)** | ET + NET + CC + ED | 38.233 | 38,233 |
 
 *Component Notes:*
 - Central Cavity (CC) volume is 0.0 mL (absent component).
 - Enhancing Tumor (ET) volume is measured at 0.001 mL (1 voxel), which represents background thresholding/segmentation noise rather than true tissue enhancement, consistent with visual non-enhancement on T1c.
-- TC (32.807 mL) and WT (38.233 mL) are composite totals and are not added to component labels.
+
+Whole tumor (WT) size: 53.0 x 49.0 x 44.0 mm (5.30 x 4.90 x 4.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -120,14 +119,14 @@ Diffusely expansile, non-enhancing intrinsic pontine mass causing severe fourth 
 ## 11. Image, segmentation, and anatomical QC
 - **Image Quality:** Standard diagnostic resolution across T1n, T1c, T2w, and T2-FLAIR sequences.
 - **SynthSeg Regional QC Scores:**
-  - Brainstem: 0.9149
-  - Cerebellum: 0.8917
-  - Putamen + Pallidum: 0.9142
-  - Thalamus: 0.8526
-  - Hippocampus + Amygdala: 0.8516
-  - General White Matter: 0.8190
-  - General Grey Matter: 0.7233
-  - General CSF: 0.7732
+ - Brainstem: 0.9149
+ - Cerebellum: 0.8917
+ - Putamen + Pallidum: 0.9142
+ - Thalamus: 0.8526
+ - Hippocampus + Amygdala: 0.8516
+ - General White Matter: 0.8190
+ - General Grey Matter: 0.7233
+ - General CSF: 0.7732
 - **Segmentation Mask Concordance:** Excellent overall visual alignment between the main T2/FLAIR hyperintense pontine mass and the NET label (32.806 mL). The 1-voxel (0.001 mL) ET label represents a sub-resolution thresholding artifact on the left ventral surface and does not correspond to true contrast enhancement.
 
 ---

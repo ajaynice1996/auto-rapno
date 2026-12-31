@@ -1,0 +1,7 @@
+# Keep Gemini API keys out of git.
+.env
+.env.*
+!.env.example
+.env copy
+.gemini_key_state.json
+.gemini_key_state.json.tmp

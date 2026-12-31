@@ -1,17 +1,16 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00029
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00029.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A mass is centered within the left thalamus, with spatial extent into the left thalamo-capsular junction and adjacent left cerebral white matter. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is minimal, there is mass effect on the third ventricle, there is no hydrocephalus, there is no hemorrhage, and there is no midline shift.
+A mass is centered within the left thalamus, with spatial extent into the left thalamo-capsular junction and adjacent left cerebral white matter. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is minimal. Local mass effect compresses the third ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
 1. Well-circumscribed, solid-cystic mass centered in the left thalamus displaying a thick, irregular peripheral ring and nodular pattern of enhancement surrounding a central non-enhancing/cystic cavity.
-2. In a pediatric presentation, differential diagnoses for a deep midline/thalamic solid-cystic ring-enhancing lesion include diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma.
+2. In a presentation, differential diagnoses for a deep midline/thalamic solid-cystic ring-enhancing lesion include diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma, or other glial/glioneuronal neoplasms.
 
 ## 4. Type
 Thalamic solid-cystic, peripheral ring-enhancing mass (radiologic impression, not histopathologic diagnosis).
@@ -29,10 +28,10 @@ Radiological grade cannot be estimated. A numeric WHO CNS grade is not assigned 
 | NET | 6.381 |
 | CC | 1.235 |
 | ED | 0.000 |
-| TC | 11.904 |
-| WT | 11.904 |
+| TC (ET + NET + CC) | 11.904 |
+| WT (ET + NET + CC + ED) | 11.904 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 32.0 x 27.0 x 29.0 mm (3.20 x 2.70 x 2.90 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
 - left thalamus: 6.484 mL overlap (54.5% of WT).

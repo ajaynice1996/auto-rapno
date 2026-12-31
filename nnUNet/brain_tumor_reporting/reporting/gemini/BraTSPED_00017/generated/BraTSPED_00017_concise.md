@@ -1,13 +1,12 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00017
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00017.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A large intra-axial mass is centered in the right temporal lobe. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and the lesion is predominantly solid. Surrounding edema is present, there is ventricular mass effect, there is no hydrocephalus, there is no hemorrhage, and there is no midline shift.
+A large intra-axial mass is centered in the right temporal lobe. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and the lesion is predominantly solid. Surrounding edema is present. Local mass effect compresses the lateral ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
 1. Large, heterogeneously lobulated intra-axial mass centered within the right temporal lobe displaying thick, nodular rim enhancement, central fluid/non-enhancing components, and surrounding white matter T2-FLAIR signal abnormality.
@@ -25,26 +24,26 @@ Radiological grade cannot be estimated based on imaging features alone. A numeri
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
 | :--- | ---: |
-| ET | 6.631 |
-| NET | 36.166 |
-| CC | 1.692 |
-| ED | 28.678 |
-| TC | 44.489 |
-| WT | 73.167 |
+| ET | 13.159 |
+| NET | 44.462 |
+| CC | 0.000 |
+| ED | 0.506 |
+| TC (ET + NET + CC) | 57.621 |
+| WT (ET + NET + CC + ED) | 58.127 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 54.0 x 61.0 x 66.0 mm (5.40 x 6.10 x 6.60 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
-- right cerebral white matter: 16.279 mL overlap (22.2% of WT).
-- CSF: 11.608 mL overlap (15.9% of WT).
-- ctx-rh-superiortemporal: 8.030 mL overlap (11.0% of WT).
+- right cerebral white matter: 17.466 mL overlap (30.0% of WT).
+- CSF: 9.431 mL overlap (16.2% of WT).
+- ctx-rh-superiortemporal: 9.142 mL overlap (15.7% of WT).
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
 Large, solid intra-axial mass centered in the right temporal lobe exhibiting thick nodular rim enhancement, central non-enhancing change, and surrounding white matter FLAIR hyperintensity causing local mass effect on the right lateral ventricle.
 
 ## 10. Any other
-- Differential Diagnoses: Pediatric neuroepithelial or glial neoplasm.
+- Differential Diagnoses: neuroepithelial or glial neoplasm.
 - Clinical / Molecular Correlation: Histopathological examination with molecular testing (such as histone mutation status, IDH mutation status, and BRAF alterations) is required for definitive characterization.
 
 ## 11. Review checklist

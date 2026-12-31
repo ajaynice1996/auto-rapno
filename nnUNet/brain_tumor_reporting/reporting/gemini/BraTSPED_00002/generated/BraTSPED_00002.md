@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00002  
+**Subject/Case ID:** BraTSPED_00002 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -13,10 +13,10 @@
 - **Lesion Location and Laterality**: There is a left-sided, deep-seated, expansile mass centered within the left thalamus.
 - **Morphology and Margins**: The mass is rounded and well-circumscribed with smooth outer margins. Inferiorly, it extends toward the left ventral diencephalon and upper brainstem interface. Superiorly and medially, it abuts the third ventricle and the floor of the left lateral ventricle.
 - **Sequence-Specific Signal**:
-  - **$\text{T1n}$ (Pre-contrast)**: Predominantly hypointense to isointense relative to adjacent deep gray matter, with a uniform hypointense core.
-  - **$\text{T1c}$ (Post-contrast)**: Demonstrates an internal central zone of heterogeneous signal intensity with subtle, focal internal contrast enhancement.
-  - **$\text{T2w}$**: Prominent, homogeneous hyperintensity with sharply demarcated outer boundaries.
-  - **$\text{T2f}$ (T2-FLAIR)**: Uniformly hyperintense signal throughout the lesion body.
+ - **$\text{T1n}$ (Pre-contrast)**: Predominantly hypointense to isointense relative to adjacent deep gray matter, with a uniform hypointense core.
+ - **$\text{T1c}$ (Post-contrast)**: Demonstrates an internal central zone of heterogeneous signal intensity with subtle, focal internal contrast enhancement.
+ - **$\text{T2w}$**: Prominent, homogeneous hyperintensity with sharply demarcated outer boundaries.
+ - **$\text{T2f}$ (T2-FLAIR)**: Uniformly hyperintense signal throughout the lesion body.
 - **Peritumoral Edema**: No significant surrounding hyperintense vasogenic edema is observed in the adjacent cerebral white matter on T2-FLAIR images.
 - **Mass Effect and Ventricular Hydrodynamics**: Moderate local mass effect is present, causing medial displacement and effacement/narrowing of the third ventricle toward the right side. The frontal horn and body of the left lateral ventricle demonstrate mild superior and lateral displacement/compression.
 - **Other Modalities**: Diffusion-weighted imaging ($\text{DWI/ADC}$) and susceptibility-weighted imaging ($\text{SWI/T2*}$) are not available from the supplied data.
@@ -26,7 +26,7 @@
 ## 3. Impression
 1. Expansile, well-circumscribed, T2/FLAIR-hyperintense deep-seated mass centered within the left thalamus, extending into the left ventral diencephalon and upper brainstem interface.
 2. Predominantly non-enhancing core with subtle focal internal contrast enhancement on $\text{T1c}$ and near-complete absence of surrounding peritumoral FLAIR hyperintensity.
-3. Local mass effect resulting in third ventricle effacement and mild compression of the left lateral ventricle. Differential considerations include pediatric low-grade glioma (e.g., pilocytic astrocytoma, ganglioglioma) versus diffuse midline glioma spectrum; definitive diagnosis requires histopathological and molecular correlation.
+3. Local mass effect resulting in third ventricle effacement and mild compression of the left lateral ventricle. Differential considerations include low-grade glioma (e.g., pilocytic astrocytoma, ganglioglioma) versus diffuse midline glioma spectrum; definitive diagnosis requires histopathological and molecular correlation.
 
 ---
 
@@ -53,16 +53,16 @@ The radiological impression is suggestive of lower-grade tumor characteristics (
 
 ## 7. Tumor segmentation and quantitative measurements
 
-| Subregion / Composite | Label Value(s) | Volume ($\text{mL}$) | Voxel Count | Status / Notes |
+| Subregion | Label Value(s) | Volume ($\text{mL}$) | Voxel Count | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **Enhancing Tumor ($\text{ET}$)** | 1 | 3.316 | 3,316 | Present (internal focal region) |
 | **Non-Enhancing Tumor ($\text{NET}$)** | 2 | 14.164 | 14,164 | Present (predominant component) |
 | **Cystic Component ($\text{CC}$)** | 3 | 0.0 | 0 | Absent |
 | **Peritumoral Edema ($\text{ED}$)** | 4 | 0.017 | 17 | Present (trace/edge voxels) |
-| **Tumor Core ($\text{TC}$)** | 1, 2, 3 | 17.48 | 17,480 | Composite total ($\text{ET} + \text{NET} + \text{CC}$) |
-| **Whole Tumor ($\text{WT}$)** | 1, 2, 3, 4 | 17.497 | 17,497 | Composite total ($\text{TC} + \text{ED}$) |
+| **TC (ET + NET + CC)** | 1, 2, 3 | 17.48 | 17,480 | ET + NET + CC |
+| **WT (ET + NET + CC + ED)** | 1, 2, 3, 4 | 17.497 | 17,497 | ET + NET + CC + ED |
 
-*Note: All quantitative volumes and voxel counts are model-derived automated segmentation outputs aligned to the 1.0 mm³ isotropic T1n reference grid.*
+Whole tumor (WT) size: 36.0 x 34.0 x 34.0 mm (3.60 x 3.40 x 3.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -84,7 +84,7 @@ Expansile, well-circumscribed T2/FLAIR-hyperintense mass centered within the lef
 ---
 
 ## 10. Any other
-- **Differential Diagnosis**: Pediatric low-grade glioma (e.g., pilocytic astrocytoma, low-grade astrocytoma) vs. diffuse midline glioma spectrum (H3 K27-altered hypothesis requiring molecular verification).
+- **Differential Diagnosis**: low-grade glioma (e.g., pilocytic astrocytoma, low-grade astrocytoma) vs. diffuse midline glioma spectrum (H3 K27-altered hypothesis requiring molecular verification).
 - **Reference-Report Comparison**: Not assessable (no radiologist reference report supplied).
 - **Clinical/Molecular Correlation**: Histopathological correlation and molecular profiling (e.g., BRAF, IDH, and H3 status) are required for definitive classification.
 - **Caveats**: Absence of DWI/SWI limits assessment of microhemorrhage, calcification, or tissue cellularity.

@@ -24,9 +24,9 @@ OUTPUT_ROOT = NNUNET_ROOT / "brain_tumor_reporting" / "reporting" / "report_figu
 DPI = 150
 PAGE_WIDTH_IN = 8.5
 PAGE_HEIGHT_IN = 11.0
-MARGIN_IN = 0.6
+MARGIN_IN = 0.55
 FONT_PT = 11
-LINE_GAP = 1.18
+LINE_GAP = 1.08
 FONT_REG = "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
 
@@ -85,6 +85,39 @@ def polish_opening(sentence: str) -> str:
     sentence = re.sub(r",\s*midline$", "", sentence, flags=re.I)
     if re.search(r"\b(leftward|rightward)\b", sentence, re.I):
         sentence = re.sub(r",\s*midline\b", "", sentence, flags=re.I)
+    located = re.match(r"^centered (.+?),\s*there is (.+)$", sentence, re.I)
+    if located:
+        location = located.group(1).strip()
+        rest = located.group(2).strip()
+        sentence = rest[0].upper() + rest[1:]
+        if not re.search(r"\bcentered\b", sentence, re.I):
+            sentence = re.sub(
+                r"\b(mass|lesion)\b",
+                rf"\1 is centered {location},",
+                sentence,
+                count=1,
+                flags=re.I,
+            )
+            sentence = re.sub(r",\s*,", ",", sentence)
+    sentence = re.sub(
+        r",?\s*with local mass effect on the (third|fourth) ventricle"
+        r" but no surrounding vasogenic edema or hydrocephalus\.?$",
+        "",
+        sentence,
+        flags=re.I,
+    )
+    sentence = re.sub(
+        r",?\s*but no surrounding vasogenic edema or hydrocephalus\.?$",
+        "",
+        sentence,
+        flags=re.I,
+    )
+    sentence = re.sub(
+        r"^(brain MRI|MRI)\s+(demonstrates|shows|reveals)\s+",
+        "",
+        sentence,
+        flags=re.I,
+    )
     if re.match(r"^centered\b", sentence, re.I):
         sentence = "A mass is " + sentence[0].lower() + sentence[1:]
     elif re.match(r"^brainstem\b", sentence, re.I):
@@ -94,8 +127,16 @@ def polish_opening(sentence: str) -> str:
     elif sentence and not re.match(r"^(a|an|the|there)\b", sentence, re.I):
         article = "An" if sentence[0].lower() in "aeiou" else "A"
         sentence = f"{article} {sentence[0].lower() + sentence[1:]}"
+    if re.search(r"\b(mass|lesion) centered\b", sentence, re.I):
+        sentence = re.sub(
+            r"\b(mass|lesion) centered\b",
+            r"\1 is centered",
+            sentence,
+            count=1,
+            flags=re.I,
+        )
     if sentence and re.search(r"\bmass\b", sentence, re.I) and not re.search(
-        r"\b(is|are|was|were)\b", sentence, re.I
+        r"\b(is|are|was|were|demonstrates|shows|reveals)\b", sentence, re.I
     ):
         sentence = sentence.rstrip(".") + " is present"
     if sentence:
@@ -178,12 +219,51 @@ def named_phrase(findings: str, impression: str, phrase_fn):
     return phrase_fn(f"{findings}\n{impression}")
 
 
-def hydro_clause(phrase: str) -> str | None:
+def hydro_clause(phrase: str, source_text: str = "") -> str | None:
     mapping = {
         "hydrocephalus present": "hydrocephalus is present",
         "no hydrocephalus": "there is no hydrocephalus",
     }
-    return mapping.get(phrase)
+    clause = mapping.get(phrase)
+    if clause and phrase == "no hydrocephalus" and re.search(
+        r"supratentorial hydrocephalus", source_text, re.I
+    ):
+        return "supratentorial hydrocephalus is absent"
+    return clause
+
+
+def dilatation_clause(findings: str) -> str | None:
+    text = SHORT.clean_inline(findings.replace("\n", " "))
+    if re.search(
+        r"lateral ventricles are non-dilated|temporal horns and lateral ventricles are non-dilated|"
+        r"temporal-horn or lateral-ventricle dilatation is absent|"
+        r"lateral ventricle / temporal horn dilatation:\s*absent",
+        text,
+        re.I,
+    ):
+        return "the lateral ventricles are not dilated"
+    return None
+
+
+def ventricular_clause(findings: str) -> str | None:
+    if SHORT.ventricle_compressed(findings, "fourth"):
+        return "there is fourth-ventricle compression"
+    if SHORT.ventricle_compressed(findings, "third"):
+        return "there is third-ventricle compression"
+    if SHORT.ventricle_compressed(findings, "lateral"):
+        return "there is lateral-ventricle compression"
+    text = SHORT.clean_inline(findings.replace("\n", " "))
+    if re.search(
+        r"(lateral ventricle|temporal horn).{0,40}(dilat|enlarge)",
+        text,
+        re.I,
+    ) and not re.search(
+        r"(lateral ventricle|temporal horn).{0,40}(not dilat|non-dilat|no dilat)",
+        text,
+        re.I,
+    ):
+        return "lateral-ventricle dilatation is present"
+    return None
 
 
 def hemorrhage_clause(phrase: str) -> str | None:
@@ -201,6 +281,90 @@ def midline_clause(phrase: str | None) -> str | None:
         "midline shift present": "midline shift is present",
     }
     return mapping.get(phrase or "")
+
+
+def join_or(items: list[str]) -> str:
+    items = [item for item in items if item]
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} or {items[1]}"
+    return ", ".join(items[:-1]) + f", or {items[-1]}"
+
+
+def compose_effects_text(
+    edema: str | None,
+    mass: str | None,
+    ventricle: str | None,
+    dilatation: str | None,
+    hydro: str | None,
+    hemorrhage: str | None,
+    midline: str | None,
+) -> str:
+    sentences = []
+    if edema:
+        sentences.append(edema[0].upper() + edema[1:] + ".")
+
+    local = None
+    if ventricle:
+        if "third-ventricle" in ventricle:
+            local = "Local mass effect compresses the third ventricle"
+        elif "fourth-ventricle" in ventricle:
+            local = "Local mass effect compresses the fourth ventricle"
+        elif "lateral-ventricle compression" in ventricle:
+            local = "Local mass effect compresses the lateral ventricle"
+        elif "dilatation" in ventricle:
+            local = ventricle[0].upper() + ventricle[1:]
+        else:
+            local = ventricle[0].upper() + ventricle[1:]
+    elif mass:
+        local = mass[0].upper() + mass[1:]
+
+    negatives = []
+    positives = []
+    if hydro:
+        if "present" in hydro:
+            positives.append("hydrocephalus is present")
+        else:
+            negatives.append(
+                "supratentorial hydrocephalus"
+                if "supratentorial" in hydro
+                else "hydrocephalus"
+            )
+    if hemorrhage:
+        if "present" in hemorrhage:
+            positives.append(hemorrhage)
+        elif "macroscopic" in hemorrhage:
+            negatives.append("macroscopic hemorrhage")
+        else:
+            negatives.append("hemorrhage")
+    if midline:
+        if "present" in midline:
+            positives.append("midline shift is present")
+        else:
+            negatives.append("midline shift")
+
+    clauses = []
+    if local:
+        clauses.append(local)
+    if dilatation:
+        clauses.append(("but " if local else "") + dilatation)
+    if negatives:
+        clauses.append(("and " if clauses else "") + "there is no " + join_or(negatives))
+
+    if clauses:
+        text = clauses[0]
+        for clause in clauses[1:]:
+            text += ", " + clause
+        if not text.endswith("."):
+            text += "."
+        sentences.append(text[0].upper() + text[1:])
+    if positives:
+        positive = ", and ".join(positives)
+        sentences.append(positive[0].upper() + positive[1:] + ".")
+    return " ".join(sentences)
 
 
 def build_concise_findings(report_text: str, subject: str) -> str:
@@ -223,28 +387,49 @@ def build_concise_findings(report_text: str, subject: str) -> str:
         appearance.append(cyst)
     if appearance:
         sentences.append(join_clauses(appearance))
-    effects = []
-    for clause in (
+    mass = mass_clause(named_phrase(findings, impression, SHORT.mass_effect_phrase))
+    ventricle = ventricular_clause(findings)
+    if ventricle and mass and "fourth ventricle" in mass and "fourth-ventricle" in ventricle:
+        mass = None
+    if ventricle and mass and "third ventricle" in mass and "third-ventricle" in ventricle:
+        mass = None
+    effects = compose_effects_text(
         edema_clause(named_phrase(findings, impression, SHORT.edema_phrase)),
-        mass_clause(named_phrase(findings, impression, SHORT.mass_effect_phrase)),
-        hydro_clause(named_phrase(findings, impression, SHORT.hydrocephalus_phrase)),
+        mass,
+        ventricle,
+        dilatation_clause(findings),
+        hydro_clause(
+            named_phrase(findings, impression, SHORT.hydrocephalus_phrase),
+            clinical,
+        ),
         hemorrhage_clause(named_phrase(findings, impression, SHORT.hemorrhage_phrase)),
         midline_clause(named_phrase(findings, impression, SHORT.midline_phrase)),
-    ):
-        if clause:
-            effects.append(clause)
+    )
     if effects:
-        sentences.append(join_clauses(effects))
+        sentences.append(effects)
     return " ".join(sentences)
 
 
 def compact_examination(text: str) -> str:
     cleaned = SHORT.clean_inline(text.replace("\n", " "))
-    if re.search(r"T1n|T1c|T2", cleaned, re.I):
-        return (
-            "T1-weighted native (T1n), post-contrast T1-weighted (T1c), "
-            "T2-weighted (T2w), and T2-FLAIR (T2f)."
-        )
+    not_supplied = ""
+    match = re.search(r"sequences not supplied:(.*)$", cleaned, re.I)
+    if match:
+        not_supplied = match.group(1)
+    supplied = []
+    checks = (
+        (r"T1n|native T1|T1-weighted native|T1-weighted non-contrast", "T1-weighted native (T1n)"),
+        (r"T1c|post-contrast T1", "post-contrast T1-weighted (T1c)"),
+        (r"\bT2w\b|standard T2-weighted|T2-weighted(?! fluid)", "T2-weighted (T2w)"),
+        (r"T2-FLAIR|T2f|(?<!non-)(?<!non )FLAIR", "T2-FLAIR (T2f)"),
+    )
+    for pattern, label in checks:
+        if re.search(pattern, cleaned, re.I) and not re.search(pattern, not_supplied, re.I):
+            supplied.append(label)
+    if supplied:
+        if len(supplied) == 1:
+            return supplied[0] + "."
+        return ", ".join(supplied[:-1]) + ", and " + supplied[-1] + "."
     return first_sentence(text, 24)
 
 
@@ -262,7 +447,29 @@ def compact_impression(text: str) -> str:
 
 
 def compact_type(text: str) -> str:
-    cleaned = SHORT.clean_inline(text.replace("\n", " "))
+    first_line = ""
+    preferred = ""
+    for raw in text.splitlines():
+        line = SHORT.clean_inline(raw.lstrip("-* ").strip())
+        if not line:
+            continue
+        labeled = re.match(
+            r"^(Site and Growth Pattern|Visible Imaging Pattern|"
+            r"Provisional Radiologic Pattern|Imaging pattern)\s*:\s*(.+)$",
+            line,
+            re.I,
+        )
+        if labeled:
+            value = labeled.group(2).strip()
+            if re.search(r"imaging pattern|radiologic pattern", labeled.group(1), re.I):
+                preferred = preferred or value
+            elif not first_line:
+                first_line = value
+            continue
+        if not first_line:
+            first_line = line
+    cleaned = preferred or first_line or SHORT.clean_inline(text.replace("\n", " "))
+    cleaned = re.split(r"\s+-\s+Primary site|\s+Primary site and growth pattern:", cleaned, maxsplit=1)[0]
     sentence = clip_complete(cleaned, 40) if cleaned else "Not stated in the named report."
     if "radiologic impression" not in sentence.lower():
         sentence = (
@@ -373,14 +580,25 @@ def compact_volumes(report_text: str, subject: str) -> str:
     volumes = parse_volumes(report_text, subject)
     if len(volumes) != len(VOLUME_KEYS):
         return "Component volumes were not available from the named report."
+    labels = {
+        "ET": "ET",
+        "NET": "NET",
+        "CC": "CC",
+        "ED": "ED",
+        "TC": "TC (ET + NET + CC)",
+        "WT": "WT (ET + NET + CC + ED)",
+    }
     lines = [
         "| Component | Volume (mL) |",
         "| :--- | ---: |",
     ]
     for key in VOLUME_KEYS:
-        lines.append(f"| {key} | {volumes[key]:.3f} |")
-    lines.append("")
-    lines.append("Volumes are model-derived. TC and WT are composite totals.")
+        lines.append(f"| {labels[key]} | {volumes[key]:.3f} |")
+    dimensions = load_case_summary(subject).get("whole_tumor_dimensions") or {}
+    report_line = dimensions.get("report_line")
+    if report_line:
+        lines.append("")
+        lines.append(report_line)
     return "\n".join(lines)
 
 
@@ -484,12 +702,100 @@ def compact_checklist(text: str) -> str:
     items = []
     for raw in text.splitlines():
         stripped = raw.strip()
-        if stripped.startswith("- ["):
-            body = re.sub(r"^- \[[ xX]\]\s*", "", stripped)
-            items.append("- [ ] " + clip_complete(SHORT.clean_inline(body), 28))
+        if re.match(r"^[-*]\s*\[", stripped):
+            body = re.sub(r"^[-*]\s*\[[ xX]\]\s*", "", stripped)
+            items.append("- [ ] " + clip_complete(SHORT.clean_inline(body), 22))
         if len(items) == 4:
             break
     return "\n".join(items) if items else "- [ ] Confirm the concise Findings against the full named report."
+
+
+def hydrocephalus_mentions(text: str) -> tuple[bool, bool]:
+    lowered = text.lower()
+    present = bool(re.search(r"hydrocephalus is present", lowered))
+    absent = bool(
+        re.search(
+            r"(?:no|without|absence of).{0,48}hydrocephalus|hydrocephalus is absent",
+            lowered,
+        )
+    )
+    return present, absent
+
+
+def validate_concise_report(subject: str, named_text: str, concise_text: str) -> None:
+    if re.search(r"concise research draft", concise_text, re.I):
+        raise RuntimeError(f"{subject} concise report still uses the concise research draft title")
+    if re.search(r"^\*\*Status:\*\*", concise_text, re.M):
+        raise RuntimeError(f"{subject} concise report still includes a Status line")
+    named_findings = SHORT.extract_md_section(named_text, 2)
+    named_impression = SHORT.extract_md_section(named_text, 3)
+    named_exam = SHORT.extract_md_section(named_text, 1)
+    concise_findings = SHORT.extract_md_section(concise_text, 2)
+    concise_exam = SHORT.extract_md_section(concise_text, 1)
+    concise_type = SHORT.extract_md_section(concise_text, 4)
+
+    named_hydro = named_phrase(
+        named_findings, named_impression, SHORT.hydrocephalus_phrase
+    )
+    present, absent = hydrocephalus_mentions(concise_findings)
+    if named_hydro == "no hydrocephalus":
+        if present:
+            raise RuntimeError(
+                f"{subject} concise Findings inverted hydrocephalus: named report says absent"
+            )
+        if not absent:
+            raise RuntimeError(
+                f"{subject} concise Findings omitted named hydrocephalus absence"
+            )
+    elif named_hydro == "hydrocephalus present":
+        if not present:
+            raise RuntimeError(
+                f"{subject} concise Findings omitted named hydrocephalus presence"
+            )
+        if absent and not present:
+            raise RuntimeError(
+                f"{subject} concise Findings inverted hydrocephalus: named report says present"
+            )
+
+    if re.search(r"there is no [^.]{0,48},\s*there is no", concise_findings, re.I):
+        raise RuntimeError(
+            f"{subject} concise Findings still uses repeated 'there is no' clauses"
+        )
+    if re.match(r"^Centered\b", concise_findings):
+        raise RuntimeError(f"{subject} concise Findings still starts with a location fragment")
+    if re.search(r"^Centered .+, there is\b", named_findings.strip(), re.I | re.M):
+        if "is centered" not in concise_findings.lower():
+            raise RuntimeError(
+                f"{subject} concise Findings dropped the named lesion location"
+            )
+    if re.search(r"primary site", concise_type, re.I):
+        raise RuntimeError(f"{subject} concise Type kept a leftover named-report fragment")
+    not_supplied = ""
+    match = re.search(r"sequences not supplied:(.*)$", named_exam, re.I | re.S)
+    if match:
+        not_supplied = match.group(1)
+    if re.search(r"\bT2w\b|standard T2-weighted|T2-weighted non-FLAIR", not_supplied, re.I):
+        if re.search(r"T2-weighted \(T2w\)", concise_exam):
+            raise RuntimeError(
+                f"{subject} concise Examination listed T2w even though it was not supplied"
+            )
+    if re.search(r"T2-FLAIR|T2f", named_exam, re.I) and not re.search(
+        r"T2-FLAIR|T2f|(?<!non-)(?<!non )FLAIR", not_supplied, re.I
+    ):
+        if "T2-FLAIR" not in concise_exam:
+            raise RuntimeError(
+                f"{subject} concise Examination dropped supplied T2-FLAIR"
+            )
+    named_clinical = f"{named_findings}\n{named_impression}"
+    if (
+        re.search(r"fourth[- ]ventricle", named_clinical, re.I)
+        and re.search(r"\b(patent|obstruction:\s*absent|remain patent)\b", named_clinical, re.I)
+        and not SHORT.ventricle_compressed(named_findings, "fourth")
+        and re.search(r"fourth[- ]ventricle compression", concise_findings, re.I)
+    ):
+        raise RuntimeError(
+            f"{subject} concise Findings invented fourth-ventricle compression"
+        )
 
 
 def build_concise_report(subject: str, report_text: str) -> str:
@@ -508,9 +814,8 @@ def build_concise_report(subject: str, report_text: str) -> str:
         11: compact_checklist(SHORT.extract_md_section(report_text, 11)),
     }
     lines = [
-        "# Brain MRI Report — Concise Research Draft",
+        "# Brain MRI Report",
         f"**Subject/Case ID:** {subject}",
-        "**Status:** Automated research draft; requires qualified radiologist review.",
         f"**Source:** Condensed from {subject}.md. The full named report is unchanged.",
         "",
     ]
@@ -596,7 +901,7 @@ def render_concise_pdf(report_text: str, output_path: Path) -> Path:
         y = margin
 
     for index, (kind, text, use_font) in enumerate(draw_lines):
-        needed = int(line_h * 0.28) if kind == "spacer" else line_h
+        needed = int(line_h * 0.16) if kind == "spacer" else line_h
         if kind in {"title", "heading"}:
             needed += int(line_h * 0.12)
             follow = 0
@@ -610,7 +915,7 @@ def render_concise_pdf(report_text: str, output_path: Path) -> Path:
         if y + needed > page_h - margin:
             new_page()
         if kind == "spacer":
-            y += int(line_h * 0.28)
+            y += int(line_h * 0.16)
             continue
         if kind in {"title", "heading"}:
             y += int(line_h * 0.08)
@@ -646,6 +951,7 @@ def write_subject(subject: str) -> dict:
         raise FileNotFoundError(f"Named report not found: {report_path}")
     original = report_path.read_text()
     concise = build_concise_report(subject, original)
+    validate_concise_report(subject, original, concise)
     if report_path.read_text() != original:
         raise RuntimeError(f"{subject} named report was modified")
     md_path = report_path.with_name(f"{subject}_concise.md")
@@ -665,6 +971,16 @@ def write_subject(subject: str) -> dict:
     }
 
 
+def check_subject(subject: str) -> None:
+    report_path = GEMINI_ROOT / subject / "generated" / f"{subject}.md"
+    concise_path = report_path.with_name(f"{subject}_concise.md")
+    if not report_path.is_file():
+        raise FileNotFoundError(f"Named report not found: {report_path}")
+    if not concise_path.is_file():
+        raise FileNotFoundError(f"Concise report not found: {concise_path}")
+    validate_concise_report(subject, report_path.read_text(), concise_path.read_text())
+
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Write concise all-section reports and PDFs from named reports."
@@ -676,6 +992,11 @@ def parse_args():
         "--all",
         action="store_true",
         help="Write every subject that already has a named report.",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate existing concise reports without rewriting them.",
     )
     return parser.parse_args()
 
@@ -691,6 +1012,10 @@ def main():
     if not subjects:
         raise SystemExit("No named reports found.")
     for subject in subjects:
+        if args.check:
+            check_subject(subject)
+            print(f"{subject}: concise report checks passed")
+            continue
         result = write_subject(subject)
         print(f"{result['subject']}: {result['findings_words']} Findings words")
         print(result["findings"])

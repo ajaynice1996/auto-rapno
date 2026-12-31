@@ -1,4 +1,9 @@
-# Pediatric tumor patterns for Type and Impression
+# Tumor imaging patterns for Type and Impression
+
+Age is not supplied unless the case summary gives a verified age.
+Use these imaging patterns for differential reasoning, but do not
+write pediatric or paediatric in the report. A subject ID or
+dataset name is not evidence of age.
 
 These imaging patterns are condensed from Resende and Alves,
 "Imaging of brain tumors in children: the basics—a narrative
@@ -166,7 +171,7 @@ are differentials, not diagnoses.
 
 ### Cerebral hemisphere
 - An infiltrative hemispheric mass with necrosis, marked
-  edema, and aggressive margins favors a pediatric
+  edema, and aggressive margins favors a
   high-grade glioma pattern.
 - A thick rim-enhancing mass with a necrotic core and
   surrounding edema also favors a high-grade neuroepithelial
@@ -176,7 +181,7 @@ are differentials, not diagnoses.
 
 ## Imaging features that change Type or Grade
 
-- Low-grade pediatric gliomas are often T1 hypointense and
+- Low-grade gliomas are often T1 hypointense and
   T2/FLAIR hyperintense. Enhancement can still be avid,
   especially in pilocytic astrocytoma.
 - High-grade patterns more often show necrosis, marked

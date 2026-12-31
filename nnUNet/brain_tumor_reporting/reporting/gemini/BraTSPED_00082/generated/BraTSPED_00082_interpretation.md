@@ -1,134 +1,142 @@
-# 02 — Brain MRI Image Interpretation (Stage 1)
+1. **Image inventory and evidence reviewed**
 
-## 1. Image Inventory and Evidence Reviewed
+The analysis is based on the following supplied images for subject **BraTSPED_00082**:
 
-The following 10 image files were provided and evaluated for patient **BraTSPED_00082**:
+* **Original MRI without overlays (Primary Evidence):**
+ * `BraTSPED_00082_matched_axial_comparison_v3.png`: Co-registered multi-sequence axial panel comparing T1n, T1c, and T2-FLAIR.
+ * `BraTSPED_00082_T1n_axial_collage.png`: Non-contrast T1-weighted axial series.
+ * `BraTSPED_00082_T1c_axial_collage.png`: Post-contrast T1-weighted axial series.
+ * `BraTSPED_00082_T2f_axial_collage.png`: T2-FLAIR axial series.
+ * `BraTSPED_00082_T1c_multiplanar_3x3.png`: Post-contrast T1-weighted multiplanar views (axial, coronal, sagittal).
 
-1. `BraTSPED_00082_matched_axial_comparison_v3.png`: Primary unsegmented MRI grid displaying co-registered axial slices across T1n (row 1), T1c (row 2), T2w (row 3), and T2f (row 4).
-2. `BraTSPED_00082_T1n_axial_collage.png`: Original T1-weighted non-contrast axial MRI collage.
-3. `BraTSPED_00082_T1c_axial_collage.png`: Original T1-weighted post-contrast axial MRI collage.
-4. `BraTSPED_00082_T2f_axial_collage.png`: Original T2-FLAIR axial MRI collage.
-5. `BraTSPED_00082_T1c_multiplanar_3x3.png`: Original post-contrast T1-weighted multiplanar orthogonal grid (axial, coronal, sagittal).
-6. `BraTSPED_00082_combined_tumor_anatomy.png`: Combined visualization displaying T1n orthogonal views alongside color-coded tumor subcomponent segmentation overlays and a top-5 SynthSeg anatomical overlap summary table.
-7. `BraTSPED_00082_WT_T1c_axial_overlay.png`: Automated whole tumor (WT) segmentation mask overlaid on T1c axial slices.
-8. `BraTSPED_00082_ET_T1c_axial_overlay.png`: Automated enhancing tumor (ET) segmentation mask overlaid on T1c axial slices.
-9. `BraTSPED_00082_NET_T2f_axial_overlay.png`: Automated non-enhancing tumor (NET) segmentation mask overlaid on T2-FLAIR axial slices.
-10. `BraTSPED_00082_CC_T1c_axial_overlay.png`: Automated central cavity/cystic-necrotic (CC) segmentation mask overlaid on T1c axial slices.
-
-No reference radiologist text report was supplied in the input.
-
----
-
-## 2. Original MRI Observations by Sequence
-
-- **T1n (Native Non-Contrast T1-weighted)** (`BraTSPED_00082_T1n_axial_collage.png`, `BraTSPED_00082_matched_axial_comparison_v3.png`):
-  - Demonstrates a large, expansive, well-demarcated to lobulated hypointense-to-isointense mass in the right posterior fossa, occupying the right cerebellopontine angle, middle cerebellar peduncle, and extending into the brainstem (pons and medulla) and fourth ventricle.
-  - No intrinsic high T1 signal is observed within the mass to suggest macrohemorrhage or proteinaceous fluid on non-contrast imaging.
-
-- **T1c (Post-Contrast T1-weighted)** (`BraTSPED_00082_T1c_axial_collage.png`, `BraTSPED_00082_T1c_multiplanar_3x3.png`, `BraTSPED_00082_matched_axial_comparison_v3.png`):
-  - Reveals strong, highly heterogeneous, nodular and solid contrast enhancement within the lateral/posterior portions of the mass situated in the right cerebellar hemisphere and middle cerebellar peduncle.
-  - Internal non-enhancing areas with fluid-like attenuation are visible within the central mass, representing necrotic or cystic cavities.
-  - The medial aspect of the mass extending into the pons and brainstem shows diminished or non-enhancing tumor components.
-
-- **T2w (T2-weighted)** (`BraTSPED_00082_matched_axial_comparison_v3.png` row 3):
-  - The mass is predominantly hyperintense relative to normal cerebellar and brainstem parenchyma, with internal signal heterogeneity corresponding to solid enhancing regions and cystic/necrotic components.
-
-- **T2f (T2-FLAIR)** (`BraTSPED_00082_T2f_axial_collage.png`, `BraTSPED_00082_matched_axial_comparison_v3.png` row 4):
-  - The mass exhibits intense, confluent hyperintensity throughout its expansion in the right cerebellar peduncle, right cerebellar hemisphere, and brainstem.
-  - Peritumoral FLAIR hyperintensity surrounding the mass margin is minimal to absent, with crisp expansion directly compressing adjacent structures.
+* **Segmentation Overlays & Anatomical Visualizations (Model-Derived/Spatial Context):**
+ * `BraTSPED_00082_combined_tumor_anatomy.png`: Combined figure with T1n views, multiplanar segmentation overlays, component volume table, and top SynthSeg anatomical overlap table.
+ * `BraTSPED_00082_WT_T1c_axial_overlay.png`: Whole Tumor (WT) segmentation overlay on T1c.
+ * `BraTSPED_00082_ET_T1c_axial_overlay.png`: Enhancing Tumor (ET) segmentation overlay on T1c.
+ * `BraTSPED_00082_NET_T2f_axial_overlay.png`: Non-Enhancing Tumor (NET) segmentation overlay on T2-FLAIR.
+ * `BraTSPED_00082_CC_T1c_axial_overlay.png`: Cystic/Necrotic Component (CC) segmentation overlay on T1c.
 
 ---
 
-## 3. Lesion Location, Morphology, and Apparent Extent
+2. **Original MRI observations by sequence**
 
-- **Epicenter & Laterality**: The mass epicenter is located in the right posterior fossa, predominantly involving the right middle cerebellar peduncle and right cerebellar hemisphere, with broad extension across the pontocerebellar interface into the brainstem (pons and medulla). Burned-in markers (R on viewer's left) confirm right-sided predominance, concordant with the authoritative spatial metadata (centroid offset 7.37 mm right).
-- **Morphology**: Substantially expanded, rounded-to-lobulated mass exhibiting combined solid and cystic/necrotic architecture.
-- **Anatomical Relationships**: 
-  - Expands into and effaces the fourth ventricle.
-  - Infiltrates/compresses the pons, medulla, and right middle cerebellar peduncle.
-  - Extends superiorly toward the pontomesencephalic junction.
+* **T1n (Native T1-weighted):**
+ * Observed on `BraTSPED_00082_T1n_axial_collage.png`: A large mass in the right posterior fossa, occupying the right cerebellopontine angle (CPA) and adjacent right brainstem/cerebellum, is predominantly hypointense to isointense relative to gray matter. No focal intrinsic T1 hyperintensity suggestive of macroscopic hemorrhage is identified.
 
----
+* **T1c (Post-contrast T1-weighted):**
+ * Observed on `BraTSPED_00082_T1c_axial_collage.png` and `BraTSPED_00082_T1c_multiplanar_3x3.png`: The mass demonstrates prominent, heterogeneous contrast enhancement across its solid portion. Small non-enhancing microcystic or necrotic foci are interspersed within the enhancing solid mass.
 
-## 4. Signal and Enhancement Characteristics
+* **T2-FLAIR (T2f):**
+ * Observed on `BraTSPED_00082_T2f_axial_collage.png`: The lesion exhibits broad, intense T2-FLAIR hyperintensity, causing expansion of the right pontine/cerebellar structures and effacement of adjacent CSF cisterns. The hyperintensity is largely confined to the mass volume itself without an extensive separate zone of peritumoral finger-like vasogenic edema.
 
-- **T1 Signal**: Intrinsic T1 hypointensity with faint focal isointense areas on non-contrast T1n (`BraTSPED_00082_T1n_axial_collage.png`).
-- **T2/FLAIR Signal**: Confluently hyperintense on T2w and T2-FLAIR (`BraTSPED_00082_T2f_axial_collage.png`).
-- **Enhancement Pattern**: Robust, heterogeneous nodular/solid enhancement on T1c (`BraTSPED_00082_T1c_axial_collage.png`, `BraTSPED_00082_T1c_multiplanar_3x3.png`), primarily occupying the right cerebellar and peduncular portions. Non-enhancing regions are observed in the deep brainstem portion.
-- **Hemorrhage Assessment**: Comparing T1n and T1c directly demonstrates no intrinsic T1 hyperintensity prior to contrast administration, excluding overt T1-bright acute hemorrhage. Susceptibility-weighted sequences (SWI/T2*) are absent, so microscopic petechial hemorrhage cannot be completely evaluated.
+* **Matched Axial Comparison:**
+ * Observed on `BraTSPED_00082_matched_axial_comparison_v3.png`: Confirms spatial correspondence across sequences, showing intrinsic T1 hypointensity on T1n, intense nodular/solid enhancement on T1c, and diffuse hyperintensity on T2-FLAIR.
 
 ---
 
-## 5. Cystic/Necrotic/Solid Components
+3. **Lesion location, morphology, and apparent extent**
 
-- **Solid Component**: Prominent solid tumor component in the right cerebellum/peduncle showing intense contrast uptake on T1c (`BraTSPED_00082_T1c_axial_collage.png`).
-- **Cystic/Necrotic Component**: Multiple internal non-enhancing central cavities are noted on T1c within the core of the enhancing cerebellar component (`BraTSPED_00082_T1c_multiplanar_3x3.png`), corroborated by low T1 signal and fluid-equivalent T2 signal.
-
----
-
-## 6. Edema and Mass Effect
-
-- **Peritumoral Edema**: No distinct vasogenic peritumoral edema is identified beyond the margin of the T2/FLAIR hyperintense expansive mass (peritumoral ED volume is 0.000 mL in the case summary).
-- **Ventricular Compression**: Moderate-to-severe compression and displacement of the fourth ventricle toward the left side.
-- **Upstream Hydrocephalus**: Subtle dilatation of the lateral ventricles and third ventricle is observed secondary to aqueductal/fourth ventricle distortion.
+* **Location and Epicenter:** Primary epicenter is in the right posterior fossa, involving the right cerebellopontine angle (CPA), right cerebellar peduncle/hemisphere, and lateral brainstem (pons and medulla).
+* **Laterality:** Centered on the patient's **right** (confirmed via burned-in 'R' orientation markers and centroid offset +7.37 mm right of midline).
+* **Extent:** The mass expands the right CPA cistern, exerts severe mass effect on the right hemipons and medulla, compresses and displaces the fourth ventricle toward the left, and extends into the right cerebellar hemisphere with minor extension across the midline toward the left cerebellum.
 
 ---
 
-## 7. Midline Shift Effect
+4. **Signal and enhancement characteristics**
 
-- **Brainstem/Posterior Fossa Midline Shift**: The mass exerts significant local mass effect, displacing the pons, medulla, and fourth ventricle leftward across the posterior fossa midline.
-- **Supratentorial Midline Shift**: No significant supratentorial septum pellucidum or midline shift is noted.
-
----
-
-## 8. Segmentation Overlay Observations
-
-*(Model-derived automated segmentations; not standalone pathology)*
-
-- **Whole Tumor (WT)** (`BraTSPED_00082_WT_T1c_axial_overlay.png`): Volume **41.270 mL**. Captures the full posterior fossa mass extending across the right cerebellum, peduncle, and brainstem.
-- **Enhancing Tumor (ET)** (`BraTSPED_00082_ET_T1c_axial_overlay.png`): Volume **15.451 mL**. Accurately outlines the heterogeneous nodular/solid contrast uptake in the right cerebellar hemisphere and peduncle.
-- **Non-Enhancing Tumor (NET)** (`BraTSPED_00082_NET_T2f_axial_overlay.png`): Volume **22.986 mL**. Covers the non-enhancing hyperintense mass extent in the brainstem and medial cerebellar peduncle on T2-FLAIR.
-- **Central Cavity (CC)** (`BraTSPED_00082_CC_T1c_axial_overlay.png`): Volume **2.833 mL**. Maps to internal hypointense non-enhancing cystic/necrotic foci within the main enhancing mass core.
-- **Peritumoral Edema (ED)**: Volume **0.000 mL** (absent).
+* **T1 Signal:** Intrinsic T1 hypointensity to T1 isointensity relative to surrounding cerebellar parenchyma.
+* **T2/FLAIR Signal:** Predominantly T2-FLAIR hyperintense throughout both solid and cystic/necrotic portions.
+* **Enhancement Pattern:** Comparing T1n with T1c, **contrast enhancement is present**. The lesion exhibits intense, heterogeneous solid and nodular enhancement, surrounding internal non-enhancing cystic/necrotic components.
 
 ---
 
-## 9. Anatomical Visualization Observations
+5. **Cystic/necrotic/solid components**
 
-*(Voxel-wise overlap metrics from automated SynthSeg atlas alignment; does not establish tissue destruction or histological invasion)*
-
-- **Top Overlap Regions** (`BraTSPED_00082_combined_tumor_anatomy.png`):
-  1. **Brain-stem**: 11.732 mL (28.43% of tumor)
-  2. **CSF**: 11.095 mL (26.88% of tumor)
-  3. **Right cerebellum cortex**: 6.857 mL (16.61% of tumor)
-  4. **Right cerebellum white matter**: 1.473 mL (3.57% of tumor)
-  5. **Left cerebellum cortex**: 1.337 mL (3.24% of tumor)
+* **Cyst or Necrosis:** **Present**. Non-enhancing, T1-hypointense and T2/FLAIR-bright fluid-like cavities are visible within the central and peripheral portions of the mass, compatible with internal microcystic or necrotic degeneration.
+* **Solid Component:** A substantial portion of the mass consists of heterogeneously enhancing solid tumor tissue.
 
 ---
 
-## 10. Cross-Sequence Synthesis and Provisional Imaging Pattern
+6. **Edema and mass effect**
 
-- **Imaging Synthesis**: Expansile, heterogeneous right posterior fossa pediatric brain mass centered in the right middle cerebellar peduncle and right cerebellar hemisphere with brainstem involvement, exhibiting strong heterogeneous nodular solid enhancement, focal internal necrosis/cystic cavity formation, T2/FLAIR hyperintensity, compression/effacement of the fourth ventricle, and mild secondary hydrocephalus.
-- **Provisional Imaging Pattern**: Heterogeneously enhancing pediatric posterior fossa mass (diffuse/infiltrative brainstem glioma vs. pilocytic astrocytoma vs. embryonal tumor / medulloblastoma / ependymoma). Histological and molecular correlation is required for definitive diagnosis.
+* **Required Feature Status Summary:**
+ * **Enhancement:** Present.
+ * **Cyst or Necrosis:** Present.
+ * **Edema:** Peritumoral vasogenic edema is absent or minimal beyond the tumor boundaries (T2-FLAIR hyperintensity corresponds to non-enhancing tumor tissue).
+ * **Mass Effect:** Present.
+ * **Hydrocephalus:** Absent on the supplied image slices.
+ * **Hemorrhage:** Macroscopic blood products absent on T1n–T1c comparison.
+ * **Midline Shift:** Absent (supratentorial midline structures remain centered).
 
----
-
-## 11. Image Quality, Uncertainty, and Limitations
-
-- Multiplanar and co-registered axial views demonstrate adequate spatial resolution and contrast.
-- Lack of susceptibility-weighted sequences (SWI/T2*) limits definitive exclusion of microhemorrhage or calcification.
-- Automated anatomical overlap reflects geometric spatial alignment and should not be interpreted as definitive parenchymal invasion.
-
----
-
-## 12. Items Requiring Radiologist Verification
-
-1. Confirm anatomical epicenter (middle cerebellar peduncle vs. intrinsic brainstem/pontine origin).
-2. Assess degree of cerebral aqueductal obstruction and indication for CSF diversion.
-3. Review spinal axis screening recommendations given posterior fossa tumor location.
+* **Detailed Ventricular & CSF Pathway Observations:**
+ * **Local Ventricular Compression:** Present; there is severe compression and leftward displacement/effacement of the fourth ventricle.
+ * **CSF Pathway Obstruction:** Partial fourth ventricle compression is visible, but upstream supratentorial ventricular enlargement is not demonstrated on the provided views.
+ * **Lateral Ventricle / Temporal Horn Dilatation:** Dilatation of the lateral ventricles or temporal horns is absent on the visible slices.
+ * **Transependymal T2/FLAIR Signal:** Absent.
 
 ---
 
-## 13. Reference-Report Comparison
+7. **Midline shift effect**
 
-*No radiologist reference report was supplied for this case.*
+* **Midline Shift:** **Absent**. The supratentorial midline (including the septum pellucidum and third ventricle) is centered. Mass effect and displacement are confined locally to the posterior fossa (fourth ventricle and brainstem).
+
+---
+
+8. **Segmentation overlay observations**
+
+*(Model-predicted segmentations; ignored voxel counts on titles and used only structured summary values)*
+
+* **ET Overlay (`BraTSPED_00082_ET_T1c_axial_overlay.png`):** Accurately covers the intensely enhancing solid portions of the mass in the right CPA and right cerebellum (Volume: **15.451 mL**).
+* **NET Overlay (`BraTSPED_00082_NET_T2f_axial_overlay.png`):** Encompasses the non-enhancing T2-FLAIR hyperintense tumor regions extending into the pontine and cerebellar tissue (Volume: **22.986 mL**).
+* **CC Overlay (`BraTSPED_00082_CC_T1c_axial_overlay.png`):** Captures internal non-enhancing fluid/necrotic cavities (Volume: **2.833 mL**).
+* **WT Overlay (`BraTSPED_00082_WT_T1c_axial_overlay.png`):** Combines ET, NET, and CC into a total Whole Tumor volume of **41.270 mL** (TC: 41.270 mL; ED: **0.000 mL**).
+
+---
+
+9. **Anatomical visualization observations**
+
+*(Spatial overlap context from `BraTSPED_00082_combined_tumor_anatomy.png`; does not establish tissue destruction or invasion)*
+
+* **Top WT SynthSeg Overlap Regions:**
+ 1. **Brain-stem:** 11.732 mL (28.43% of tumor)
+ 2. **CSF:** 11.095 mL (26.88% of tumor)
+ 3. **Right cerebellum cortex:** 6.857 mL (16.61% of tumor)
+ 4. **Right cerebellum white matter:** 1.473 mL (3.57% of tumor)
+ 5. **Left cerebellum cortex:** 1.337 mL (3.24% of tumor)
+
+---
+
+10. **Cross-sequence synthesis and provisional imaging pattern**
+
+* **Radiologic Synthesis:** Large, heterogeneously enhancing, solid-cystic posterior fossa mass centered in the right cerebellopontine angle / right cerebellar hemisphere / lateral brainstem with mass effect on the fourth ventricle and pons, without peritumoral edema or supratentorial hydrocephalus.
+* **Provisional Radiologic Pattern:** Solid-cystic posterior fossa / cerebellopontine angle tumor pattern *(radiologic impression, not a histopathologic diagnosis)*.
+* **Differential Considerations:**
+ 1. **Pilocytic Astrocytoma:** Off-midline / cerebellar / CPA solid-cystic mass with avid enhancement is a primary consideration .
+ 2. **Ependymoma:** Extra-ventricular / CPA component with heterogeneous enhancement and internal cystic foci.
+ 3. **Embryonal Tumor / Medulloblastoma:** Broad differential for a heterogeneous posterior fossa mass, though typically more midline/vermian.
+ 4. **High-Grade Neuroepithelial Mass / AT/RT:** Broad differential consideration for complex posterior fossa masses.
+
+---
+
+11. **Image quality, uncertainty, and limitations**
+
+* **Image Quality:** Technical image quality across supplied axial panels and T1c multiplanar reconstruction is satisfactory for evaluation.
+* **Limitations:**
+ * SWI/T2* weighted sequences were not supplied; microhemorrhage cannot be fully assessed.
+ * DWI sequence was not provided; cellularity and restricted diffusion cannot be evaluated.
+ * Histopathology, molecular profiling (e.g., BRAF, H3 status), and WHO grade cannot be established from imaging alone.
+
+---
+
+12. **Items requiring radiologist verification**
+
+* Differentiation between exophytic displacement of the brainstem versus true intraparenchymal pontine/medullary infiltration.
+* Confirmation of the absence of supratentorial obstructive hydrocephalus on complete non-cropped volume.
+* Evaluation for microhemorrhage if susceptibility-weighted imaging (SWI) becomes available.
+* Surgical anatomical mapping regarding relationship to CPA neurovascular structures.
+
+---
+
+13. **Reference-report comparison**
+
+* *Not applicable (no reference report supplied with this case input).*

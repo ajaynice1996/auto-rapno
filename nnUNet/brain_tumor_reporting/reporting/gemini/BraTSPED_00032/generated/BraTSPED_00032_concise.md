@@ -1,20 +1,19 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00032
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00032.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A solitary, thick-walled mass centered in the deep white matter of the right parieto-occipital region is present. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is present, there is ventricular mass effect, there is no hydrocephalus, there is no hemorrhage, and there is no midline shift.
+A solitary, thick-walled mass is centered in the deep white matter of the right parieto-occipital region. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is present. Local mass effect compresses the lateral ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
 1. Large, solitary, thick-walled rim-enhancing right parieto-occipital mass with central necrosis/cystic degeneration, surrounding vasogenic edema.
-2. Differential diagnosis primarily includes a pediatric high-grade neuroepithelial/glial neoplasm (such as a pediatric-type diffuse high-grade glioma) or high-grade embryonal tumor with central necrotic degeneration.
+2. Differential diagnosis primarily includes a high-grade neuroepithelial/glial neoplasm (such as a diffuse high-grade glioma) or high-grade embryonal tumor with central necrotic degeneration.
 
 ## 4. Type
-Provisional radiologic impression, not histopathologic diagnosis: High-grade neuroepithelial/glial neoplasm spectrum (e.g., pediatric-type high-grade glioma) favored based on imaging features.
+Provisional radiologic impression, not histopathologic diagnosis: High-grade neuroepithelial/glial neoplasm spectrum (e.g., high-grade glioma) favored based on imaging features.
 
 ## 5. Characterization
 Deep and subcortical white matter of the right parieto-occipital lobe. Architecture: Solid-cystic/necrotic with a thick, nodular peripheral rim and fluid-intensity non-enhancing central cavity.
@@ -29,10 +28,10 @@ The radiological impression is suggestive of higher-grade tumor characteristics 
 | NET | 50.126 |
 | CC | 0.059 |
 | ED | 7.261 |
-| TC | 57.576 |
-| WT | 64.837 |
+| TC (ET + NET + CC) | 57.576 |
+| WT (ET + NET + CC + ED) | 64.837 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 73.0 x 57.0 x 68.0 mm (7.30 x 5.70 x 6.80 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
 - right cerebral white matter: 8.946 mL overlap (13.8% of WT).
@@ -44,7 +43,7 @@ Overlap is spatial correspondence, not proof of invasion.
 Solitary, thick-walled rim-enhancing necrotic mass centered in the right parieto-occipital white matter with surrounding vasogenic edema and local compression of the right lateral ventricle occipital horn.
 
 ## 10. Any other
-- Differential Diagnoses: High-grade neuroepithelial/glial neoplasm (e.g., pediatric-type high-grade glioma), embryonal neoplasm with central necrotic degeneration, or atypical infectious cerebral abscess (less likely given thick nodular rim morphology).
+- Differential Diagnoses: High-grade neuroepithelial/glial neoplasm (e.g., high-grade glioma), embryonal neoplasm with central necrotic degeneration, or atypical infectious cerebral abscess (less likely given thick nodular rim morphology).
 - Clinical/Pathology Correlation: Histopathological biopsy/resection and molecular profiling (including IDH, H3, and BRAF status where clinically indicated) are necessary for definitive diagnosis.
 
 ## 11. Review checklist

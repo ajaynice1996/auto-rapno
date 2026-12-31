@@ -1,13 +1,12 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00046
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00046.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A mass is centered in the brainstem, predominantly centered in the pons. The lesion is T2/FLAIR hyperintense, there is no contrast enhancement, and no cyst or necrosis is identified. There is mass effect on the fourth ventricle, hydrocephalus is present, there is no hemorrhage, and there is no midline shift.
+A mass is centered in the brainstem, predominantly centered in the pons. The lesion is T2/FLAIR hyperintense, there is no contrast enhancement, and no cyst or necrosis is identified. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift. Hydrocephalus is present.
 
 ## 3. Impression
 1. Large expansile, non-enhancing, T1-hypointense, and T2/FLAIR-hyperintense intrinsic mass centered in the pons with bilateral extension into the middle cerebellar peduncles (left predominance).
@@ -29,10 +28,10 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 | NET | 32.806 |
 | CC | 0.000 |
 | ED | 5.426 |
-| TC | 32.807 |
-| WT | 38.233 |
+| TC (ET + NET + CC) | 32.807 |
+| WT (ET + NET + CC + ED) | 38.233 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 53.0 x 49.0 x 44.0 mm (5.30 x 4.90 x 4.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
 - brain-stem: 21.230 mL overlap (55.5% of WT).

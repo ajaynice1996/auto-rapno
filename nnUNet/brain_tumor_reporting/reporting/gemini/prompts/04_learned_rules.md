@@ -76,7 +76,9 @@ diagnoses.
 - Do not recommend treatment, surgery, or urgent clinical
   management in Impression.
 - Type must state the imaging pattern, not only the site.
-- Use the supplied pediatric tumor-pattern tables. Match
+- Age is not supplied unless the case summary gives a verified age.
+  Do not call the MRI, patient, or lesion pediatric or paediatric.
+- Use the supplied tumor-pattern tables. Match
   imaging pattern and location. Do not copy a table
   diagnosis name as a confirmed tumor type.
 - Use a short site-based differential only when the supplied
@@ -92,7 +94,7 @@ diagnoses.
 
 ## Grade
 - Enhancement alone is not high grade.
-- Intensely enhancing pediatric midline, hypothalamic, or third-ventricular
+- Intensely enhancing midline, hypothalamic, or third-ventricular
   masses must not be called higher-grade from enhancement, hydrocephalus, or
   mass effect.
 - If necrosis or a non-enhancing central cavity, marked edema, and

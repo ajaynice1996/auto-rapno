@@ -89,7 +89,7 @@ This quantitative atlas overlap (`BraTSPED_00055_combined_tumor_anatomy.png`) co
 ### 10. Cross-Sequence Synthesis and Provisional Imaging Pattern
 
 * **Imaging Phenotype**: Expansile intrinsic brainstem (pontine) mass characterized by diffuse T2/FLAIR hyperintensity, central non-enhancing cystic/necrotic breakdown (CC), and a focal ring of peripheral enhancement (ET).
-* **Provisional Radiologic Consideration**: The imaging appearance is highly characteristic of an **expansile pediatric brainstem glioma** (such as a diffuse midline glioma / DIPG phenotype with central necrosis/enhancement).
+* **Provisional Radiologic Consideration**: The imaging appearance is highly characteristic of an **expansile brainstem glioma** (such as a diffuse midline glioma / DIPG phenotype with central necrosis/enhancement).
 * **Grade Note**: While the presence of central necrotic-appearing cavitation and ring enhancement in an expansile brainstem mass suggests aggressive features, definitive WHO grading and molecular characterization (e.g., H3 K27 alterational status) cannot be established by imaging alone and require histopathological/molecular correlation.
 
 ---

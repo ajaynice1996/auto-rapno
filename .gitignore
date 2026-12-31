@@ -127,6 +127,11 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
+.env copy
+.gemini_key_state.json
+.gemini_key_state.json.tmp
 .venv
 env/
 venv/
@@ -189,6 +194,11 @@ celerybeat-schedule
 
 # dotenv
 .env
+.env.*
+!.env.example
+.env copy
+.gemini_key_state.json
+.gemini_key_state.json.tmp
 
 # virtualenv
 venv/

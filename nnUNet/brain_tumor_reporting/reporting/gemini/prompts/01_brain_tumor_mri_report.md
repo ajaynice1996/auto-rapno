@@ -38,16 +38,18 @@ Segmentation labels:
 - NET = label 2
 - CC = label 3
 - ED = label 4
-- TC = union of labels 1+2+3
-- WT = union of labels 1+2+3+4
+- TC = ET + NET + CC
+- WT = ET + NET + CC + ED
 
 These are automated segmentation classes, not independently confirmed histology. Do not infer enhancement from ET alone. Do not use ET, CC, or ED volumes in Findings to decide enhancement, cyst or necrosis, or edema. Those imaging findings must come from T1n, T1c, T2w, and T2-FLAIR. Volumes belong in the quantitative section.
 
 - Copy measurements exactly from the structured case summary; preserve units and precision.
 - Use mL for volumes when supplied in mL; include voxel count/mm³ only when supplied and useful.
+- Copy whole-tumor L x W x D only from `whole_tumor_dimensions` in the case summary. Report millimetres, and centimetres if supplied. Do not invent caliper sizes from the images.
 - Do not recalculate, round differently, or invent missing values.
 - Do not use voxel counts or volumes printed on overlay image headers. The structured case summary is the only numerical source.
-- TC and WT are composite totals; never add them to their component labels.
+- In the quantitative table, write TC as TC (ET + NET + CC) and WT as WT (ET + NET + CC + ED).
+- Do not add TC or WT volumes to ET, NET, CC, or ED.
 - Clearly distinguish `percent_tumor_in_anatomy` (fraction of the tumor component overlapping an anatomical region) from `percent_anatomy_occupied` (fraction of the anatomical region overlapped).
 - Anatomical overlap is not proof of invasion, infiltration, tissue destruction, or tumor origin.
 - QC scores describe segmentation/technical quality, not diagnostic confidence.
@@ -90,7 +92,7 @@ Describe lesion location with anatomy, laterality, and sequence. Do not cite sli
 Provide a concise numbered synthesis of the principal image-supported findings. Include a provisional radiologic pattern or short site-based differential only when supported; otherwise state that the imaging pattern is indeterminate. Do not claim definitive pathology, WHO grade, or molecular subtype. Do not recommend treatment, surgery, or urgent clinical management.
 
 ## 4. Type
-Write a provisional radiologic pattern, not a location restatement and not a histologic diagnosis. Use the supplied pediatric tumor-pattern tables. Match the visible imaging pattern and location. Do not copy a table diagnosis name as a confirmed tumor type. State the primary site and growth pattern, the visible imaging pattern, and a short site-based differential only when the supplied images support it. Clearly label it “radiologic impression, not histopathologic diagnosis.” If unsupported, write “Not established from the supplied data.” Do not assign WHO grade, BRAF, IDH, H3 K27M, or any other molecular subtype. If DWI, SWI, CT, age, or sex are not supplied, do not use those missing data to choose a subtype.
+Write a provisional radiologic pattern, not a location restatement and not a histologic diagnosis. Use the supplied tumor-pattern tables. Match the visible imaging pattern and location. Do not copy a table diagnosis name as a confirmed tumor type. State the primary site and growth pattern, the visible imaging pattern, and a short site-based differential only when the supplied images support it. Clearly label it “radiologic impression, not histopathologic diagnosis.” If unsupported, write “Not established from the supplied data.” Do not assign WHO grade, BRAF, IDH, H3 K27M, or any other molecular subtype. If DWI, SWI, CT, age, or sex are not supplied, do not use those missing data to choose a subtype.
 
 ## 5. Characterization
 Summarize supported imaging descriptors, such as location (cortical/subcortical/deep), circumscription, solid/cystic/necrotic appearance, signal, enhancement, and edema/mass effect. Avoid repeating the entire Findings section.
@@ -98,7 +100,7 @@ Summarize supported imaging descriptors, such as location (cortical/subcortical/
 ## 6. Grade
 Keep radiological grade as **"Radiological grade cannot be reliably estimated from the available imaging data."** unless necrosis, marked edema, **and** aggressive/infiltrative margins are actually visible on the supplied MRI.
 
-Do **not** treat contrast enhancement alone as high-grade. Pediatric tumors such as pilocytic astrocytoma can enhance intensely and still be low grade. Heterogeneity, hydrocephalus, or mass effect alone are also insufficient for a high-grade assignment. Intensely enhancing pediatric midline, hypothalamic, or third-ventricular masses must not be called higher-grade from enhancement, hydrocephalus, or mass effect.
+Do **not** treat contrast enhancement alone as high-grade. Tumors such as pilocytic astrocytoma can enhance intensely and still be low grade. Heterogeneity, hydrocephalus, or mass effect alone are also insufficient for a high-grade assignment. Intensely enhancing midline, hypothalamic, or third-ventricular masses must not be called higher-grade from enhancement, hydrocephalus, or mass effect.
 
 If necrosis, marked edema, and aggressive margins are all visible, a cautious provisional higher-grade impression may be given, labeled as an imaging-based estimate only. If those three features are not all visible, keep grade unestimated and name the missing features. Do not assign a WHO grade from enhancement, ET volume, or atlas overlap. Do not try to match a numeric WHO grade.
 
@@ -118,7 +120,7 @@ Include relevant additional information not captured above, when supplied:
 Do not invent molecular alterations (e.g., H3 G34, TP53, ATRX) or imply they are present. If mentioned in a reference report, attribute them as hypotheses requiring molecular testing.
 
 ## 9. Tumor segmentation and quantitative measurements
-Provide a concise table for ET, NET, CC, ED, TC, and WT, with available volume, voxel count, and units. Explain that the values are model-derived. Note absent components only when their measured volume is zero.
+Provide a concise table for ET, NET, CC, ED, TC (ET + NET + CC), and WT (ET + NET + CC + ED), with available volume, voxel count, and units. After the table, copy the whole-tumor size from `whole_tumor_dimensions.report_line` exactly, including L x W x D in mm and cm. Do not write that volumes are model-derived. Do not write that TC and WT are composite totals. Note absent components only when their measured volume is zero.
 
 ## 10. Anatomical distribution / spatial overlap
 Summarize the most relevant supplied anatomical overlaps and percentages, with correct denominator definitions. Use cautious language such as “overlaps” or “spatially corresponds to.” Do not say “invades” based on overlap.
@@ -140,6 +142,7 @@ List specific findings/measurements that need human confirmation, especially ima
 - Do not fabricate normal findings or state that a structure is uninvolved without evidence.
 - Never infer tumor histology, molecular subtype, grade, prognosis, or treatment from segmentation.
 - If information is missing, say “Not available from the supplied data.”
+- Age is not supplied unless the case summary gives a verified age. Do not call the MRI, patient, or lesion pediatric or paediatric. A subject ID or dataset name is not evidence of age.
 - Do not cite slice numbers or slice ranges.
 - Do not write “Note on laterality discrepancy” or similar meta-commentary comparing Stage 1 text with atlas labels.
 - State laterality from the original MRI images. Do not convert atlas names such as `ctx-lh-precentral` into a Findings discrepancy paragraph.

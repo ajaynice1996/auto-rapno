@@ -1,20 +1,19 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00010
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00010.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A large, expansile intra-axial mass is centered in the deep central brain structures, prominently involving the bilateral thalami with left-sided predominance. The lesion is T2/FLAIR hyperintense and T1 hypointense and there is focal enhancement. There is mass effect on the third ventricle and there is no midline shift.
+A large, expansile intra-axial mass is centered in the deep central brain structures, prominently involving the bilateral thalami with left-sided predominance. The lesion is T2/FLAIR hyperintense and T1 hypointense and there is focal enhancement. Local mass effect compresses the third ventricle, and there is no midline shift.
 
 ## 3. Impression
 1. Large expansile deep central intra-axial mass centered in the thalami (left greater than right) with midbrain and periventricular extension, characterized by extensive T2/FLAIR hyperintensity, T1 hypointensity/isointensity.
 2. Significant local mass effect with third ventricular effacement, compression of the left lateral ventricle, right lateral ventricular enlargement, and cistern crowding.
 
 ## 4. Type
-Provisional Radiologic Lesion Category/Type: Deep central intra-axial expansile lesion (thalamic-brainstem / bi-thalamic phenotype). (Radiologic impression, not histopathologic diagnosis)
+Provisional Radiologic Lesion Category/Type: Deep central intra-axial expansile lesion (thalamic-brainstem / bi-thalamic phenotype) (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
 Deep central brain structures, bi-thalamic (left-dominant), with midbrain and left thalamocortical/periventricular involvement. Infiltrative-appearing with ill-defined margins.
@@ -25,19 +24,19 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
 | :--- | ---: |
-| ET | 5.680 |
-| NET | 101.330 |
-| CC | 0.038 |
+| ET | 3.014 |
+| NET | 103.295 |
+| CC | 0.000 |
 | ED | 0.000 |
-| TC | 107.048 |
-| WT | 107.048 |
+| TC (ET + NET + CC) | 106.309 |
+| WT (ET + NET + CC + ED) | 106.309 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 56.0 x 61.0 x 75.0 mm (5.60 x 6.10 x 7.50 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
-- left thalamus: 28.158 mL overlap (26.3% of WT).
-- left cerebral white matter: 19.567 mL overlap (18.3% of WT).
-- right thalamus: 15.655 mL overlap (14.6% of WT).
+- left thalamus: 28.141 mL overlap (26.5% of WT).
+- left cerebral white matter: 19.468 mL overlap (18.3% of WT).
+- right thalamus: 15.613 mL overlap (14.7% of WT).
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary

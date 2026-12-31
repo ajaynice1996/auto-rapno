@@ -23,25 +23,25 @@ No images were omitted or assumed beyond the 10 listed above.
 
 ### T1n (Native Non-Contrast T1-Weighted)
 - **Observed on original MRI** (`BraTSPED_00029_T1n_axial_collage.png`, `BraTSPED_00029_matched_axial_comparison_v3.png`):
-  - Demonstrates a round-to-oval mass centered in the left thalamic region.
-  - Signal intensity is predominantly hypointense to isointense relative to adjacent normal deep gray matter.
-  - No overt hyperintense foci suggestive of acute intrinsic T1-bright blood products or dense calcification are identified on the native T1n images.
+ - Demonstrates a round-to-oval mass centered in the left thalamic region.
+ - Signal intensity is predominantly hypointense to isointense relative to adjacent normal deep gray matter.
+ - No overt hyperintense foci suggestive of acute intrinsic T1-bright blood products or dense calcification are identified on the native T1n images.
 
 ### T1c (Post-Contrast T1-Weighted)
 - **Observed on original MRI** (`BraTSPED_00029_T1c_axial_collage.png`, `BraTSPED_00029_T1c_multiplanar_3x3.png`):
-  - Direct visual comparison between native T1n and post-contrast T1c confirms clear contrast uptake within the mass.
-  - The mass demonstrates a prominent, thick, irregular peripheral ring and nodular enhancement surrounding a central non-enhancing fluid-intensity core.
-  - Multiplanar views (`BraTSPED_00029_T1c_multiplanar_3x3.png`) confirm the lesion is centered in the left thalamus, extending toward the left thalamo-capsular junction and abutting the left lateral ventricle wall.
+ - Direct visual comparison between native T1n and post-contrast T1c confirms clear contrast uptake within the mass.
+ - The mass demonstrates a prominent, thick, irregular peripheral ring and nodular enhancement surrounding a central non-enhancing fluid-intensity core.
+ - Multiplanar views (`BraTSPED_00029_T1c_multiplanar_3x3.png`) confirm the lesion is centered in the left thalamus, extending toward the left thalamo-capsular junction and abutting the left lateral ventricle wall.
 
 ### T2w (T2-Weighted)
 - **Observed on original MRI** (`BraTSPED_00029_matched_axial_comparison_v3.png`):
-  - The left thalamic mass exhibits hyperintense signal on T2-weighted imaging.
-  - The lesion has well-demarcated outer margins with central hyperintensity corresponding to the non-enhancing core seen on T1c.
+ - The left thalamic mass exhibits hyperintense signal on T2-weighted imaging.
+ - The lesion has well-demarcated outer margins with central hyperintensity corresponding to the non-enhancing core seen on T1c.
 
 ### T2f (T2-FLAIR)
 - **Observed on original MRI** (`BraTSPED_00029_T2f_axial_collage.png`):
-  - Displays a bright, hyperintense lesion sharply delineated within the left thalamus.
-  - Notably, there is minimal to no surrounding vasogenic edema extending into the adjacent lobar white matter; hyperintensity is predominantly confined to the primary mass itself.
+ - Displays a bright, hyperintense lesion sharply delineated within the left thalamus.
+ - Notably, there is minimal to no surrounding vasogenic edema extending into the adjacent lobar white matter; hyperintensity is predominantly confined to the primary mass itself.
 
 ---
 
@@ -86,36 +86,36 @@ No images were omitted or assumed beyond the 10 listed above.
 ## 8. Segmentation overlay observations
 
 - **Suggested by segmentation overlays** (`BraTSPED_00029_WT_T1c_axial_overlay.png`, `BraTSPED_00029_ET_T1c_axial_overlay.png`, `BraTSPED_00029_NET_T2f_axial_overlay.png`, `BraTSPED_00029_CC_T1c_axial_overlay.png`):
-  - **Whole Tumor (WT)**: Model-predicted volume is **11.904 mL**, tracking the complete outer boundary of the left thalamic mass.
-  - **Enhancing Tumor (ET)**: Model-predicted volume is **4.288 mL**, covering the thick enhancing peripheral rim on T1c.
-  - **Non-Enhancing Tumor (NET)**: Model-predicted volume is **6.381 mL**, outlining the non-enhancing portions on T2f.
-  - **Cystic Component (CC)**: Model-predicted volume is **1.235 mL**, tracing the central non-enhancing fluid cavity.
-  - **Edema (ED)**: Model-predicted volume is **0.000 mL** (absent).
-  - Overlay contours align closely with the visual boundaries on T1c and T2f original MRI.
+ - **Whole Tumor (WT)**: Model-predicted volume is **11.904 mL**, tracking the complete outer boundary of the left thalamic mass.
+ - **Enhancing Tumor (ET)**: Model-predicted volume is **4.288 mL**, covering the thick enhancing peripheral rim on T1c.
+ - **Non-Enhancing Tumor (NET)**: Model-predicted volume is **6.381 mL**, outlining the non-enhancing portions on T2f.
+ - **Cystic Component (CC)**: Model-predicted volume is **1.235 mL**, tracing the central non-enhancing fluid cavity.
+ - **Edema (ED)**: Model-predicted volume is **0.000 mL** (absent).
+ - Overlay contours align closely with the visual boundaries on T1c and T2f original MRI.
 
 ---
 
 ## 9. Anatomical visualization observations
 
 - **Suggested by anatomical visualizations** (`BraTSPED_00029_combined_tumor_anatomy.png` and structured location block):
-  - **Top regional anatomical overlap volumes**:
-    1. **Left Thalamus**: 6.484 mL (54.47% of tumor burden; 76.93% of thalamic region occupied)
-    2. **Left Cerebral White Matter**: 3.628 mL (30.48% of tumor burden)
-    3. **Left Lateral Ventricle**: 0.608 mL (5.11% of tumor burden)
-    4. **CSF**: 0.558 mL (4.69% of tumor burden)
-    5. **Left Ventral DC**: 0.219 mL (1.84% of tumor burden)
-  - Hemispheric overlap dominance: Left hemisphere (11.08 mL, 93.1%).
-  - *Contextual note*: Anatomical overlap indicates voxel-wise spatial correspondence after alignment and does not establish histological invasion or destruction.
+ - **Top regional anatomical overlap volumes**:
+ 1. **Left Thalamus**: 6.484 mL (54.47% of tumor burden; 76.93% of thalamic region occupied)
+ 2. **Left Cerebral White Matter**: 3.628 mL (30.48% of tumor burden)
+ 3. **Left Lateral Ventricle**: 0.608 mL (5.11% of tumor burden)
+ 4. **CSF**: 0.558 mL (4.69% of tumor burden)
+ 5. **Left Ventral DC**: 0.219 mL (1.84% of tumor burden)
+ - Hemispheric overlap dominance: Left hemisphere (11.08 mL, 93.1%).
+ - *Contextual note*: Anatomical overlap indicates voxel-wise spatial correspondence after alignment and does not establish histological invasion or destruction.
 
 ---
 
 ## 10. Cross-sequence synthesis and provisional imaging pattern
 
 - **Imaging Phenotype**: A well-circumscribed, cystic-solid, thick ring-enhancing mass centered within the left thalamus, featuring a central necrotic/cystic cavity and minimal-to-absent perilesional edema.
-- **Differential Considerations**: In a pediatric patient, this deep thalamic/midline cystic-solid enhancing mass pattern raises consideration for:
-  1. Pediatric high-grade glioma / diffuse midline glioma (e.g., H3 K27-altered).
-  2. Atypical pilocytic astrocytoma / thalamic pilocytic astrocytoma.
-  3. Other pediatric glioneuronal or glial neoplasms.
+- **Differential Considerations**: this deep thalamic/midline cystic-solid enhancing mass pattern raises consideration for:
+ 1. High-grade glioma / diffuse midline glioma (e.g., H3 K27-altered).
+ 2. Atypical pilocytic astrocytoma / thalamic pilocytic astrocytoma.
+ 3. Other glioneuronal or glial neoplasms.
 - **Grade Note**: Although thick peripheral ring enhancement and central necrosis are frequently associated with higher-grade lesions, definitive histology, molecular alteration status, or WHO grade cannot be assigned from imaging alone.
 
 ---
@@ -124,8 +124,8 @@ No images were omitted or assumed beyond the 10 listed above.
 
 - **Image Quality**: Good overall signal contrast and multiplanar alignment across standard sequences (T1n, T1c, T2w, T2f).
 - **Limitations**:
-  - Lack of susceptibility-weighted imaging (SWI/T2*) prevents definitive exclusion of microscopic hemorrhagic products or calcification.
-  - Lack of diffusion-weighted imaging (DWI/ADC) limits assessment of cellular density and microstructural restriction within the solid enhancing wall.
+ - Lack of susceptibility-weighted imaging (SWI/T2*) prevents definitive exclusion of microscopic hemorrhagic products or calcification.
+ - Lack of diffusion-weighted imaging (DWI/ADC) limits assessment of cellular density and microstructural restriction within the solid enhancing wall.
 
 ---
 

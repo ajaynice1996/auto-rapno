@@ -1,26 +1,25 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00082
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00082.md. The full named report is unchanged.
 
 ## 1. Examination and available data
-T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
+T1-weighted native (T1n), post-contrast T1-weighted (T1c), and T2-FLAIR (T2f).
 
 ## 2. Findings
-The primary lesion epicenter is located in the right posterior fossa, predominantly centered within the right middle cerebellar peduncle and right cerebellar hemisphere, with extension across the pontocerebellar interface into the brainstem and fourth ventricle. The lesion is T1 hypointense, there is nodular enhancement, and cystic or necrotic components are present. There is no significant surrounding edema, there is mass effect on the fourth ventricle, hydrocephalus is present, and there is no hemorrhage.
+A large, solid-cystic, heterogeneously enhancing mass is centered in the right posterior fossa with an anterior position/offset relative to the volume center, occupying the right cerebellopontine angle cistern, right cerebellar hemisphere, and right cerebellar peduncle, with significant mass effect upon the adjacent right hemipons and hemimedulla. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is nodular enhancement, and cystic or necrotic components are present. Surrounding edema is minimal. Local mass effect compresses the fourth ventricle, but the lateral ventricles are not dilated, and there is no supratentorial hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
-1. Expansile, heterogeneously enhancing right posterior fossa mass centered in the right middle cerebellar peduncle and right cerebellar hemisphere, extending into the brainstem (pons and medulla) and effacing.
-2. Local mass effect with leftward displacement of the brainstem and fourth ventricle, accompanied by mild secondary supratentorial hydrocephalus.
+1. Heterogeneously enhancing solid-cystic mass centered in the right posterior fossa / right cerebellopontine angle (demonstrating an anterior offset of +18.21 mm relative to the reference volume center).
+2. Prominent local mass effect resulting in severe fourth-ventricle compression and leftward displacement, without evidence of supratentorial hydrocephalus or supratentorial midline shift.
 
 ## 4. Type
-Radiologic impression, not histopathologic diagnosis: Pediatric posterior fossa mass centered in the pontocerebellar region / right middle cerebellar peduncle (differential includes pilocytic astrocytoma, brainstem/peduncular glioma, ependymoma, or embryonal neoplasm).
+Solid-cystic posterior fossa / cerebellopontine angle tumor pattern (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Right posterior fossa (right middle cerebellar peduncle, right cerebellar hemisphere, brainstem extension). Expansile, moderately well-demarcated to lobulated mass.
+Deep posterior fossa, centered in the right CPA cistern with anterior offset, right cerebellar hemisphere, right cerebellar peduncle, and right hemipons/hemimedulla. Well-to-moderately demarcated mass with expanding local margins.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. WHO grade withheld.
+Radiological grade cannot be estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
@@ -29,10 +28,10 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 | NET | 22.986 |
 | CC | 2.833 |
 | ED | 0.000 |
-| TC | 41.270 |
-| WT | 41.270 |
+| TC (ET + NET + CC) | 41.270 |
+| WT (ET + NET + CC + ED) | 41.270 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 58.0 x 54.0 x 46.0 mm (5.80 x 5.40 x 4.60 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
 - brain-stem: 11.732 mL overlap (28.4% of WT).
@@ -41,14 +40,14 @@ Volumes are model-derived. TC and WT are composite totals.
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-An expansile right posterior fossa pediatric mass centered in the right middle cerebellar peduncle and right cerebellar hemisphere extends into the brainstem, demonstrating heterogeneous nodular enhancement, central cystic/necrotic cavities, fourth ventricle effacement, and mild secondary hydrocephalus.
+Large solid-cystic, heterogeneously enhancing mass centered in the right posterior fossa (right CPA / cerebellar hemisphere / right hemipons, anterior offset +18.21 mm) causing severe fourth-ventricle compression without surrounding peritumoral vasogenic edema or supratentorial hydrocephalus.
 
 ## 10. Any other
-- Differential Diagnoses: Pilocytic astrocytoma, diffuse/infiltrative peduncular or brainstem glioma, ependymoma, or medulloblastoma/embryonal tumor (listed as radiologic possibilities).
-- Clinical / Pathology / Molecular Correlation: Histopathological analysis and molecular testing (such as BRAF status or histone mutation profiling) are necessary to determine definitive WHO classification.
+- Differential considerations: Pilocytic astrocytoma, ependymoma, medulloblastoma, atypical teratoid/rhabdoid tumor (AT/RT).
+- Technical/Clinical correlation requested: Histopathological tissue diagnosis, molecular testing, and susceptibility-weighted imaging (SWI) to evaluate for microhemorrhage.
 
 ## 11. Review checklist
-- [ ] Confirm lesion epicenter (middle cerebellar peduncle vs. primary brainstem/pontine origin).
-- [ ] Verify non-enhancing tumor (NET) boundaries within the brainstem on T2-FLAIR.
-- [ ] Assess fourth ventricle obstruction severity and evaluate need for CSF diversion.
-- [ ] Review indication for full neuroaxis (spinal) MRI staging.
+- [ ] Confirm lateralization centered on patient's right side using native MRI orientation markers.
+- [ ] Distinguish exophytic CPA mass effect on the brainstem from true intraparenchymal infiltration of the hemipons and hemimedulla.
+- [ ] Verify absence of supratentorial obstructive hydrocephalus on complete non-cropped volume images.
+- [ ] Assess spatial relationships of the mass with right CPA neurovascular structures for surgical planning.

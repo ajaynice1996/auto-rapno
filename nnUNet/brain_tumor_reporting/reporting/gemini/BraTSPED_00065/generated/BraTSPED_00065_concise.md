@@ -1,17 +1,16 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00065
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00065.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A diffuse, intrinsic, bulbous expansile mass centered within the pons is present. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. Surrounding edema is minimal, there is mass effect on the fourth ventricle, hydrocephalus is present, there is no hemorrhage, and there is no midline shift.
+A diffuse, intrinsic, bulbous expansile mass is centered within the pons. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. Surrounding edema is minimal. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift. Hydrocephalus is present.
 
 ## 3. Impression
 1. Large, expansile, non-enhancing intrinsic pontine mass extending into the midbrain and bilateral middle cerebellar peduncles, causing severe compression of the fourth ventricle and obstructive supratentorial hydrocephalus.
-2. Imaging appearance in this pediatric subject is classic for a diffuse intrinsic pontine neoplasm (such as diffuse intrinsic pontine glioma / diffuse midline glioma).
+2. Imaging appearance in this subject is classic for a diffuse intrinsic pontine neoplasm (such as diffuse intrinsic pontine glioma / diffuse midline glioma).
 
 ## 4. Type
 Intrinsic expansile pontine brainstem neoplasm (radiologic impression, not histopathologic diagnosis; imaging features strongly characteristic of diffuse intrinsic pontine glioma / diffuse midline glioma).
@@ -29,10 +28,10 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 | NET | 31.460 |
 | CC | 0.000 |
 | ED | 0.001 |
-| TC | 31.461 |
-| WT | 31.462 |
+| TC (ET + NET + CC) | 31.461 |
+| WT (ET + NET + CC + ED) | 31.462 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 45.0 x 46.0 x 41.0 mm (4.50 x 4.60 x 4.10 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
 - brain-stem: 19.303 mL overlap (61.4% of WT).

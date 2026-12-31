@@ -7,16 +7,26 @@ import logging
 import os
 import re
 import sys
+import threading
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.etree import ElementTree
+
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:  # pragma: no cover
+    ZoneInfo = None
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from simplify_volume_wording import simplify_report_wording
 
 print("\n\n\n\nInitializing Gemini brain MRI report generation...-----------------------\n\n\n\n")
 
@@ -39,6 +49,10 @@ UPLOAD_ATTEMPTS = 5
 UPLOAD_WORKERS = 4
 FILE_READY_TIMEOUT_SECONDS = 90
 REQUEST_TIMEOUT_MS = 600000
+MAX_GEMINI_API_KEYS = 20
+_LOADED_API_KEYS = []
+KEY_STATE_FILENAME = ".gemini_key_state.json"
+RATE_LIMIT_COOLDOWN_MINUTES = 15
 UPLOAD_MAX_SIDE = 1400
 UPLOAD_MATCHED_MAX_WIDTH = 2800
 UPLOAD_MATCHED_MAX_HEIGHT = 700
@@ -83,6 +97,9 @@ STRICT RULES:
 - Do not claim that a predicted segmentation is correct merely because
   it is displayed as an overlay.
 - Do not invent clinical history, symptoms, age, sex, or pathology.
+- Age is not supplied unless the case summary gives a verified age.
+  Do not call the MRI, patient, or lesion pediatric or paediatric.
+  A subject ID or dataset name is not evidence of age.
 - Do not infer findings that cannot be confidently assessed from the
   supplied images.
 - Distinguish observations from original MRI from model-derived outputs.
@@ -151,8 +168,8 @@ Clearly distinguish visible signal characteristics from uncertain findings.
 
 ## 3. Model-Based Tumor Segmentation
 Report the available segmentation components and their measured volumes.
-Distinguish ET, NET, CC, and ED from the composite TC and WT measurements.
-Do not add composite volumes to their component volumes.
+Write TC as TC (ET + NET + CC) and WT as WT (ET + NET + CC + ED).
+Do not add TC or WT volumes to ET, NET, CC, or ED.
 
 ## 4. Anatomical Distribution and Spatial Overlap
 Summarize the leading anatomical overlap measurements.
@@ -187,6 +204,9 @@ MANDATORY SAFEGUARDS:
 - Do not infer enhancement from the ET label alone.
 - Do not call anatomical overlap invasion or infiltration.
 - Do not invent patient age, sex, symptoms, history, or pathology.
+- Age is not supplied unless the case summary gives a verified age.
+  Do not call the MRI, patient, or lesion pediatric or paediatric.
+  A subject ID or dataset name is not evidence of age.
 - Do not invent sequence parameters.
 - Do not interpret absent segmentation labels as proof of absent disease.
 - Do not claim segmentation accuracy without independent validation.
@@ -257,29 +277,100 @@ def write_json(path, data):
     )
 
 
+class RedactingLogFilter(logging.Filter):
+    def filter(self, record):
+        record.msg = redact_secrets(record.msg)
+        if record.args:
+            if isinstance(record.args, dict):
+                record.args = {
+                    key: redact_secrets(value) if isinstance(value, str) else value
+                    for key, value in record.args.items()
+                }
+            else:
+                record.args = tuple(
+                    redact_secrets(value) if isinstance(value, str) else value
+                    for value in record.args
+                )
+        return True
+
+
 def configure_logging(log_dir):
     log_dir.mkdir(parents=True, exist_ok=True)
+
+    redacting_filter = RedactingLogFilter()
+    handlers = [
+        logging.FileHandler(
+            log_dir / "gemini_report_generation.log",
+            encoding="utf-8",
+        ),
+        logging.StreamHandler(sys.stdout),
+    ]
+    for handler in handlers:
+        handler.addFilter(redacting_filter)
 
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(levelname)s | %(message)s",
-        handlers=[
-            logging.FileHandler(
-                log_dir / "gemini_report_generation.log",
-                encoding="utf-8",
-            ),
-            logging.StreamHandler(sys.stdout),
-        ],
+        handlers=handlers,
         force=True,
     )
 
 
+class GeminiKeysExhausted(RuntimeError):
+    """Raised when every configured Gemini API key is unusable."""
+
+
+def redact_secrets(value):
+    text = str(value)
+    for secret in _LOADED_API_KEYS:
+        if secret:
+            text = text.replace(secret, "[redacted]")
+    return text
+
+
+def iter_exception_chain(exc):
+    seen = set()
+    current = exc
+    while current is not None and id(current) not in seen:
+        yield current
+        seen.add(id(current))
+        current = current.__cause__ or (
+            None if current.__suppress_context__ else current.__context__
+        )
+
+
+def error_matches(exc, predicate):
+    return any(predicate(item) for item in iter_exception_chain(exc))
+
+
+def is_invalid_api_key_error(exc):
+    text = str(exc).lower()
+    markers = (
+        "api key not valid",
+        "api_key_invalid",
+        "invalid api key",
+        "api key expired",
+        "api key is invalid",
+        "api_key_expired",
+        "unauthenticated",
+        "invalid authentication credentials",
+        "api key not found",
+        "please pass a valid api key",
+    )
+    return any(marker in text for marker in markers)
+
+
 def is_missing_file_error(exc):
+    if is_invalid_api_key_error(exc):
+        return False
     text = str(exc).lower()
     return (
-        "permission_denied" in text
-        or "do not have permission to access the file" in text
+        "do not have permission to access the file" in text
         or "may not exist" in text
+        or (
+            "permission_denied" in text
+            and "file" in text
+        )
         or "not found" in text
         or "404" in text
     )
@@ -291,11 +382,24 @@ def is_daily_quota_error(exc):
         "per day" in text
         or "requestsperday" in text
         or "generate_content_free_tier_requests" in text
+        or "exceeded your current quota" in text
+        or "quota exceeded" in text
+    )
+
+
+def is_quota_or_rate_limit_error(exc):
+    if is_daily_quota_error(exc):
+        return True
+    text = str(exc).lower()
+    return (
+        "resource_exhausted" in text
+        or "rate limit" in text
+        or "429" in text
     )
 
 
 def is_transient_error(exc):
-    if is_daily_quota_error(exc):
+    if is_daily_quota_error(exc) or is_invalid_api_key_error(exc):
         return False
     text = str(exc).lower()
     transient_markers = (
@@ -341,9 +445,14 @@ def retry_call(function, description, attempt_limit=None):
 
         except Exception as exc:
             last_error = exc
-            logging.warning("%s failed: %s", description, exc)
+            logging.warning("%s failed: %s", description, redact_secrets(exc))
 
-            if is_missing_file_error(exc) or is_daily_quota_error(exc):
+            if (
+                isinstance(exc, GeminiKeysExhausted)
+                or is_missing_file_error(exc)
+                or is_daily_quota_error(exc)
+                or is_invalid_api_key_error(exc)
+            ):
                 raise
 
             if attempt < attempt_limit:
@@ -391,7 +500,7 @@ def load_tumor_patterns():
     if not patterns_path.is_file():
         return ""
     return (
-        "\n\n# PEDIATRIC TUMOR PATTERNS\n\n"
+        "\n\n# TUMOR IMAGING PATTERNS\n\n"
         + patterns_path.read_text(encoding="utf-8")
     )
 
@@ -627,25 +736,169 @@ def select_images_for_set(resolved, subject, image_set):
     return selected
 
 
-def get_model_and_client():
-    env_path = GEMINI_ROOT / ".env"
+def _split_api_keys(raw):
+    if not raw:
+        return []
+    parts = re.split(r"[\s,;]+", str(raw).strip())
+    cleaned = []
+    for part in parts:
+        key = part.strip().strip('"').strip("'")
+        if key:
+            cleaned.append(key)
+    return cleaned
 
-    if not env_path.is_file():
-        raise FileNotFoundError(
-            f"Gemini environment file not found: {env_path}"
+
+def load_gemini_api_keys():
+    keys = []
+    seen = set()
+
+    def add_keys(raw):
+        for key in _split_api_keys(raw):
+            if key not in seen:
+                seen.add(key)
+                keys.append(key)
+
+    add_keys(os.getenv("GEMINI_API_KEYS"))
+    add_keys(os.getenv("GEMINI_API_KEY"))
+    for index in range(2, MAX_GEMINI_API_KEYS + 1):
+        add_keys(os.getenv(f"GEMINI_API_KEY_{index}"))
+
+    _LOADED_API_KEYS[:] = keys
+    return keys
+
+
+def api_key_fingerprint(api_key):
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+def parse_utc_timestamp(value):
+    if not value:
+        return None
+    text = str(value).replace("Z", "+00:00")
+    parsed = datetime.fromisoformat(text)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def next_gemini_daily_quota_reset(now=None):
+    now = now or utc_now()
+    if ZoneInfo is not None:
+        pacific = ZoneInfo("America/Los_Angeles")
+        local_now = now.astimezone(pacific)
+        next_midnight = (local_now + timedelta(days=1)).replace(
+            hour=0,
+            minute=0,
+            second=0,
+            microsecond=0,
         )
+        return next_midnight.astimezone(timezone.utc)
 
-    load_dotenv(env_path)
+    # Fallback for environments without zoneinfo: Pacific Standard Time.
+    pacific_now = now.astimezone(timezone(timedelta(hours=-8)))
+    next_midnight = (pacific_now + timedelta(days=1)).replace(
+        hour=0,
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+    return next_midnight.astimezone(timezone.utc)
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 
-    if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY is missing from the configured .env file."
+def key_state_path():
+    return GEMINI_ROOT / KEY_STATE_FILENAME
+
+
+def load_key_state():
+    path = key_state_path()
+    if not path.is_file():
+        return {"active_fingerprint": None, "keys": {}}
+
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        logging.warning(
+            "Could not read Gemini key state; starting from the first key: %s",
+            redact_secrets(exc),
         )
+        return {"active_fingerprint": None, "keys": {}}
 
-    client = genai.Client(
+    if not isinstance(state, dict):
+        return {"active_fingerprint": None, "keys": {}}
+
+    keys = state.get("keys")
+    if not isinstance(keys, dict):
+        keys = {}
+
+    return {
+        "active_fingerprint": state.get("active_fingerprint"),
+        "keys": keys,
+    }
+
+
+def save_key_state(state):
+    path = key_state_path()
+    tmp_path = path.with_suffix(".json.tmp")
+    payload = {
+        "active_fingerprint": state.get("active_fingerprint"),
+        "keys": state.get("keys") or {},
+        "updated_at": utc_now().isoformat(),
+    }
+    tmp_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    tmp_path.replace(path)
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
+
+
+def prune_key_state(state, api_keys, now=None):
+    now = now or utc_now()
+    known = {api_key_fingerprint(key) for key in api_keys}
+    kept = {}
+
+    for fingerprint, record in (state.get("keys") or {}).items():
+        if fingerprint not in known or not isinstance(record, dict):
+            continue
+        until = parse_utc_timestamp(record.get("until"))
+        if until is not None and until <= now:
+            continue
+        kept[fingerprint] = record
+
+    active = state.get("active_fingerprint")
+    if active not in known:
+        active = None
+
+    return {"active_fingerprint": active, "keys": kept}
+
+
+def exhaustion_record_for_error(exc, now=None):
+    now = now or utc_now()
+    if is_invalid_api_key_error(exc) or error_matches(exc, is_invalid_api_key_error):
+        return {
+            "status": "invalid",
+            "until": None,
+        }
+    if is_daily_quota_error(exc) or error_matches(exc, is_daily_quota_error):
+        return {
+            "status": "daily_quota",
+            "until": next_gemini_daily_quota_reset(now).isoformat(),
+        }
+    return {
+        "status": "rate_limit",
+        "until": (now + timedelta(minutes=RATE_LIMIT_COOLDOWN_MINUTES)).isoformat(),
+    }
+
+
+def build_gemini_client(api_key):
+    return genai.Client(
         api_key=api_key,
         http_options=types.HttpOptions(
             timeout=REQUEST_TIMEOUT_MS,
@@ -659,6 +912,215 @@ def get_model_and_client():
             ),
         ),
     )
+
+
+class _GeminiNamespaceProxy:
+    def __init__(self, rotating_client, namespace):
+        self._rotating_client = rotating_client
+        self._namespace = namespace
+
+    def __getattr__(self, method_name):
+        def caller(*args, **kwargs):
+            return self._rotating_client.invoke(
+                self._namespace,
+                method_name,
+                *args,
+                **kwargs,
+            )
+
+        return caller
+
+
+class RotatingGeminiClient:
+    """
+    Gemini client that keeps API keys in memory and switches to the next
+    configured key when the active key is expired, rejected, or out of quota.
+    Key values are never written to logs.
+    """
+
+    def __init__(self, api_keys, model):
+        if not api_keys:
+            raise RuntimeError(
+                "No Gemini API keys were found in the configured .env file."
+            )
+
+        self._api_keys = list(api_keys)
+        self.model = model
+        self._index = 0
+        self._exhausted = set()
+        self._lock = threading.Lock()
+        self.generation = 0
+        self._state = prune_key_state(load_key_state(), self._api_keys)
+        self._restore_persisted_key_choice()
+        self._client = build_gemini_client(self._api_keys[self._index])
+        self.models = _GeminiNamespaceProxy(self, "models")
+        self.files = _GeminiNamespaceProxy(self, "files")
+        self._persist_active_key()
+
+    @property
+    def key_count(self):
+        return len(self._api_keys)
+
+    @property
+    def key_number(self):
+        return self._index + 1
+
+    @property
+    def key_fingerprint(self):
+        return api_key_fingerprint(self._api_keys[self._index])
+
+    def _fingerprint_for_index(self, index):
+        return api_key_fingerprint(self._api_keys[index])
+
+    def _restore_persisted_key_choice(self):
+        exhausted_fingerprints = set((self._state.get("keys") or {}).keys())
+        self._exhausted = {
+            index
+            for index in range(self.key_count)
+            if self._fingerprint_for_index(index) in exhausted_fingerprints
+        }
+
+        if len(self._exhausted) >= self.key_count:
+            raise GeminiKeysExhausted(
+                "All configured Gemini API keys are exhausted or unusable "
+                "until the saved quota window resets."
+            )
+
+        active = self._state.get("active_fingerprint")
+        preferred = None
+        if active:
+            for index in range(self.key_count):
+                if (
+                    self._fingerprint_for_index(index) == active
+                    and index not in self._exhausted
+                ):
+                    preferred = index
+                    break
+
+        if preferred is None:
+            preferred = next(
+                index
+                for index in range(self.key_count)
+                if index not in self._exhausted
+            )
+
+        self._index = preferred
+        if self._exhausted:
+            logging.info(
+                "Skipping %d Gemini API key%s still in a saved quota or cooldown window.",
+                len(self._exhausted),
+                "" if len(self._exhausted) == 1 else "s",
+            )
+
+    def _persist_active_key(self):
+        self._state["active_fingerprint"] = self.key_fingerprint
+        save_key_state(self._state)
+
+    def _mark_exhausted_locked(self, exc):
+        fingerprint = self.key_fingerprint
+        record = exhaustion_record_for_error(exc)
+        self._exhausted.add(self._index)
+        self._state.setdefault("keys", {})[fingerprint] = record
+        until = record.get("until")
+        logging.warning(
+            "Gemini API key %d of %d is unusable (%s)%s. Trying the next key.",
+            self.key_number,
+            self.key_count,
+            record.get("status"),
+            f" until {until}" if until else "",
+        )
+
+    def _rotate_locked(self, exc):
+        self._mark_exhausted_locked(exc)
+
+        for offset in range(1, self.key_count + 1):
+            candidate = (self._index + offset) % self.key_count
+            if candidate in self._exhausted:
+                continue
+            self._index = candidate
+            self._client = build_gemini_client(self._api_keys[candidate])
+            self.generation += 1
+            self._persist_active_key()
+            logging.warning(
+                "Switched to Gemini API key %d of %d. Later requests will keep using this key until it expires or hits quota.",
+                self.key_number,
+                self.key_count,
+            )
+            return True
+
+        self._persist_active_key()
+        return False
+
+    def rotate_after_retries(self, exc):
+        if isinstance(exc, GeminiKeysExhausted) or error_matches(
+            exc, lambda item: isinstance(item, GeminiKeysExhausted)
+        ):
+            return False
+        if not error_matches(exc, is_quota_or_rate_limit_error):
+            return False
+        with self._lock:
+            if self._index in self._exhausted:
+                return False
+            return self._rotate_locked(exc)
+
+    def invoke(self, namespace, method_name, *args, **kwargs):
+        while True:
+            with self._lock:
+                client = self._client
+                generation = self.generation
+
+            target = getattr(getattr(client, namespace), method_name)
+            try:
+                return target(*args, **kwargs)
+            except Exception as exc:
+                should_rotate_now = (
+                    is_invalid_api_key_error(exc)
+                    or is_daily_quota_error(exc)
+                )
+                if not should_rotate_now:
+                    raise
+
+                with self._lock:
+                    if self.generation != generation:
+                        continue
+                    if not self._rotate_locked(exc):
+                        raise GeminiKeysExhausted(
+                            "All configured Gemini API keys are exhausted or unusable."
+                        ) from None
+
+
+def get_model_and_client():
+    env_path = GEMINI_ROOT / ".env"
+
+    if not env_path.is_file():
+        raise FileNotFoundError(
+            f"Gemini environment file not found: {env_path}"
+        )
+
+    load_dotenv(env_path)
+
+    api_keys = load_gemini_api_keys()
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+
+    if not api_keys:
+        raise RuntimeError(
+            "No Gemini API keys were found. Set GEMINI_API_KEY and optional "
+            "GEMINI_API_KEY_2, GEMINI_API_KEY_3, or GEMINI_API_KEYS."
+        )
+
+    client = RotatingGeminiClient(api_keys, model)
+    logging.info(
+        "Loaded %d Gemini API key%s. Using key %d of %d.",
+        client.key_count,
+        "" if client.key_count == 1 else "s",
+        client.key_number,
+        client.key_count,
+    )
+    if client.key_number != 1:
+        logging.info(
+            "Starting on Gemini API key %d because an earlier key is still in a saved quota window.",
+            client.key_number,
+        )
 
     return client, model
 
@@ -834,6 +1296,7 @@ def compact_stage2_summary(summary):
             "segmentation_label_definitions"
         ),
         "tumor_component_summary": summary.get("tumor_component_summary"),
+        "whole_tumor_dimensions": summary.get("whole_tumor_dimensions"),
         "component_volume_consistency_checks": summary.get(
             "component_volume_consistency_checks"
         ),
@@ -932,11 +1395,28 @@ def upload_one_image(client, item, path, subject, existing_record):
         path.name,
         path.stat().st_size / (1024 * 1024),
     )
-    uploaded_file = retry_call(
-        lambda p=path: client.files.upload(file=str(p)),
-        f"Upload {path.name}",
-        attempt_limit=UPLOAD_ATTEMPTS,
-    )
+    while True:
+        upload_generation = getattr(client, "generation", 0)
+        try:
+            uploaded_file = retry_call(
+                lambda p=path: client.files.upload(file=str(p)),
+                f"Upload {path.name}",
+                attempt_limit=UPLOAD_ATTEMPTS,
+            )
+            break
+        except Exception as exc:
+            if getattr(client, "generation", 0) != upload_generation:
+                continue
+            rotate = getattr(client, "rotate_after_retries", None)
+            if rotate and rotate(exc):
+                logging.warning(
+                    "Upload %s: retrying with Gemini API key %d of %d.",
+                    path.name,
+                    client.key_number,
+                    client.key_count,
+                )
+                continue
+            raise
     uploaded_file = wait_for_uploaded_file(client, uploaded_file)
 
     uri = getattr(uploaded_file, "uri", None)
@@ -957,7 +1437,7 @@ def upload_one_image(client, item, path, subject, existing_record):
     }
 
 
-def upload_images(client, images, output_dir, subject):
+def upload_images(client, images, output_dir, subject, remaining_passes=None):
     """
     Reuse previously uploaded Gemini files for this subject only.
 
@@ -968,6 +1448,9 @@ def upload_images(client, images, output_dir, subject):
 
     manifest_path = output_dir / "google_uploaded_image_manifest.json"
     existing_records = {}
+    current_fingerprint = getattr(client, "key_fingerprint", None)
+    current_generation = getattr(client, "generation", 0)
+    max_upload_passes = remaining_passes or (getattr(client, "key_count", 1) + 1)
 
     if manifest_path.is_file():
         try:
@@ -976,10 +1459,19 @@ def upload_images(client, images, output_dir, subject):
             )
 
             saved_subject = saved_manifest.get("subject_id")
+            saved_fingerprint = saved_manifest.get("api_key_fingerprint")
             if saved_subject and saved_subject != subject:
                 logging.warning(
                     "Ignoring upload manifest for a different subject: %s",
                     saved_subject,
+                )
+            elif (
+                current_fingerprint
+                and saved_fingerprint
+                and saved_fingerprint != current_fingerprint
+            ):
+                logging.info(
+                    "Ignoring cached Gemini files uploaded with a different API key."
                 )
             else:
                 for record in saved_manifest.get("images", []):
@@ -1050,9 +1542,27 @@ def upload_images(client, images, output_dir, subject):
         {
             "subject_id": subject,
             "image_count": len(updated_manifest),
+            "api_key_fingerprint": getattr(client, "key_fingerprint", None),
             "images": updated_manifest,
         },
     )
+
+    if getattr(client, "generation", 0) != current_generation:
+        logging.warning(
+            "Gemini API key changed during image upload for %s; re-uploading with the active key.",
+            subject,
+        )
+        if max_upload_passes <= 1:
+            raise RuntimeError(
+                f"Gemini API key kept changing during image upload for {subject}."
+            )
+        return upload_images(
+            client,
+            images,
+            output_dir,
+            subject,
+            remaining_passes=max_upload_passes - 1,
+        )
 
     reused_count = sum(1 for result in results if result.get("reused"))
 
@@ -1068,21 +1578,38 @@ def upload_images(client, images, output_dir, subject):
 
 
 def generate_content(client, model, contents, description):
-    response = retry_call(
-        lambda: client.models.generate_content(
-            model=model,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                temperature=0.1,
-                max_output_tokens=8192,
-                automatic_function_calling=types.AutomaticFunctionCallingConfig(
-                    disable=True,
+    while True:
+        request_generation = getattr(client, "generation", 0)
+        try:
+            response = retry_call(
+                lambda: client.models.generate_content(
+                    model=model,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        temperature=0.1,
+                        max_output_tokens=8192,
+                        automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                            disable=True,
+                        ),
+                    ),
                 ),
-            ),
-        ),
-        description,
-        attempt_limit=GENERATE_ATTEMPTS,
-    )
+                description,
+                attempt_limit=GENERATE_ATTEMPTS,
+            )
+            break
+        except Exception as exc:
+            if getattr(client, "generation", 0) != request_generation:
+                continue
+            rotate = getattr(client, "rotate_after_retries", None)
+            if rotate and rotate(exc):
+                logging.warning(
+                    "%s: retrying with Gemini API key %d of %d.",
+                    description,
+                    client.key_number,
+                    client.key_count,
+                )
+                continue
+            raise
 
     response_text = response.text
 
@@ -1156,6 +1683,8 @@ def generate_image_interpretation(
     )
 
     output_path = output_dir / interpretation_filename(subject)
+    response_text = strip_unsupplied_pediatric_wording(response_text, summary)
+    response_text = simplify_report_wording(response_text)
     output_path.write_text(response_text, encoding="utf-8")
 
     logging.info("Saved image interpretation: %s", output_path)
@@ -1275,11 +1804,168 @@ when it accurately describes this case.
     )
 
     report_path = output_dir / report_filename(subject)
+    response_text = strip_unsupplied_pediatric_wording(response_text, summary)
+    response_text = simplify_report_wording(response_text)
+    response_text = cleanup_wording_warnings(response_text)
     report_path.write_text(response_text, encoding="utf-8")
 
     logging.info("Saved synthesized report: %s", report_path)
 
     return response_text
+
+
+WORDING_WARNING_MARKERS = (
+    "Type check: Type assigns a WHO grade or molecular subtype",
+    "Type check: Type does not label the statement as a radiologic impression",
+    "Molecular check:",
+    "Demographic check:",
+)
+MOLECULAR_WORDING = re.compile(
+    r"\bWHO grade\b|\bH3[\s.-]?K27M\b|\bH3\.?3 G34\b|"
+    r"\bBRAF\b|\bIDH[- ]mutant\b",
+    re.I,
+)
+WARNING_SECTION_MAP = (
+    ("Laterality check", ("Findings", "Impression")),
+    ("Anterior/posterior check", ("Findings", "Impression")),
+    ("Feature check", ("Findings", "Impression")),
+    ("Hemorrhage check", ("Findings",)),
+    ("Hydrocephalus check", ("Findings", "Impression")),
+    ("Volume-as-finding check", ("Findings",)),
+    ("Enhancement check", ("Findings",)),
+    ("Grade check", ("Grade",)),
+    ("Impression check", ("Impression",)),
+    ("Volume check", ("Tumor segmentation and quantitative measurements",)),
+    ("Dimension check", ("Tumor segmentation and quantitative measurements",)),
+    ("Style check", ("Findings", "Impression")),
+)
+
+
+def is_wording_warning(warning):
+    return any(marker in warning for marker in WORDING_WARNING_MARKERS)
+
+
+def clinical_warnings(warnings):
+    return [warning for warning in warnings or [] if not is_wording_warning(warning)]
+
+
+def section_title(heading):
+    return re.sub(r"^\d+\.\s*", "", heading).strip()
+
+
+def rebuild_report(preamble, sections):
+    parts = []
+    if preamble:
+        parts.append("\n".join(preamble).rstrip())
+    for _, lines in sections:
+        parts.append("\n".join(lines).rstrip())
+    return "\n\n".join(part for part in parts if part).rstrip() + "\n"
+
+
+def strip_molecular_sentences(text):
+    kept_lines = []
+    for line in text.splitlines():
+        if not MOLECULAR_WORDING.search(line):
+            kept_lines.append(line)
+            continue
+        sentences = re.split(r"(?<=[.!?])\s+", line.strip())
+        kept = [
+            sentence.strip()
+            for sentence in sentences
+            if sentence.strip() and not MOLECULAR_WORDING.search(sentence)
+        ]
+        if not kept:
+            continue
+        indent = re.match(r"^[ \t]*", line).group(0)
+        rebuilt = " ".join(kept)
+        if line.strip().startswith(("- ", "* ")):
+            bullet = "- " if line.strip().startswith("- ") else "* "
+            if not rebuilt.startswith(("- ", "* ")):
+                rebuilt = bullet + rebuilt.lstrip("-* ").strip()
+        kept_lines.append(indent + rebuilt)
+    return "\n".join(kept_lines).strip()
+
+
+def cleanup_wording_warnings(report_text):
+    if not report_text:
+        return report_text
+    preamble, sections = split_markdown_sections(report_text)
+    updated = []
+    for heading, lines in sections:
+        title = section_title(heading).lower()
+        body = "\n".join(lines[1:]).strip()
+        if title == "type":
+            body = strip_molecular_sentences(body)
+            if body and not re.search(
+                r"radiologic impression|not histopath|not a histopath|differential",
+                body,
+                re.I,
+            ):
+                body = (
+                    body.rstrip()
+                    + "\n\nRadiologic impression, not histopathologic diagnosis."
+                )
+            lines = [lines[0], "", body, ""]
+        updated.append((heading, lines))
+    cleaned = rebuild_report(preamble, updated)
+    if MOLECULAR_WORDING.search(cleaned) and not re.search(
+        r"molecular (testing|confirmation)|cannot be (established|"
+        r"determined|assigned) from imaging",
+        cleaned,
+        re.I,
+    ):
+        cleaned = cleaned.rstrip() + (
+            "\n\nMolecular subtype cannot be established from imaging "
+            "and requires molecular confirmation.\n"
+        )
+    return cleaned
+
+
+def sections_for_warnings(warnings):
+    titles = []
+    for warning in warnings or []:
+        for marker, section_names in WARNING_SECTION_MAP:
+            if warning.startswith(marker):
+                for name in section_names:
+                    if name not in titles:
+                        titles.append(name)
+    return titles
+
+
+def extract_named_sections(report_text, titles):
+    _, sections = split_markdown_sections(report_text)
+    wanted = {title.lower() for title in titles}
+    blocks = []
+    for heading, lines in sections:
+        if section_title(heading).lower() in wanted:
+            blocks.append("\n".join(lines).rstrip())
+    return "\n\n".join(blocks)
+
+
+def merge_corrected_sections(report_text, corrected_text, titles):
+    preamble, sections = split_markdown_sections(report_text)
+    _, corrected_sections = split_markdown_sections(corrected_text)
+    wanted = {title.lower() for title in titles}
+    replacements = {}
+    for heading, lines in corrected_sections:
+        title = section_title(heading).lower()
+        if title in wanted:
+            replacements[title] = lines
+    if not replacements:
+        logging.warning(
+            "Correction returned no matching sections; keeping the original report."
+        )
+        return report_text
+    merged = []
+    for heading, lines in sections:
+        title = section_title(heading).lower()
+        replacement = replacements.get(title)
+        if replacement:
+            body = replacement[1:] if replacement[0].startswith("## ") else replacement
+            merged.append((heading, [lines[0]] + body))
+        else:
+            merged.append((heading, lines))
+    return rebuild_report(preamble, merged)
 
 
 def correct_report_from_checker(
@@ -1291,19 +1977,30 @@ def correct_report_from_checker(
     output_dir,
 ):
     """
-    Text-only correction pass. Uses checker warnings and the current draft.
+    Text-only correction pass for clinical checker warnings.
+    Returns only the warned sections; unchanged sections are merged locally.
     Does not re-upload images and does not use a reference radiologist report.
     """
 
     subject = summary.get("subject_id")
     compact_summary = compact_stage2_summary(summary)
-    warnings = checker_result.get("warnings") or []
+    warnings = clinical_warnings(checker_result.get("warnings") or [])
+    titles = sections_for_warnings(warnings)
+    if not warnings or not titles:
+        logging.info(
+            "No clinical checker warnings remain for %s; skipping Gemini correction.",
+            subject,
+        )
+        return report_text
 
+    current_sections = extract_named_sections(report_text, titles)
     contents = f"""
 You are correcting a research-draft brain MRI report.
 
-Keep the same report structure and headings.
 Fix only the checker warnings listed below.
+Rewrite only the supplied sections.
+Return only those sections, using the same headings.
+Do not return unchanged sections.
 Do not invent new imaging findings.
 Copy volumes exactly from the structured case summary.
 Use the MRI markers first for left/right, then the location/laterality
@@ -1312,33 +2009,16 @@ Compare T1n with T1c before describing enhancement or hemorrhage.
 State enhancement, cyst or necrosis, edema, mass effect,
 hydrocephalus, hemorrhage, and midline shift as present, absent,
 or not assessable.
-State local ventricular compression, CSF-pathway obstruction,
-temporal-horn or lateral-ventricle dilatation, and transependymal
-T2/FLAIR signal separately.
 Call hydrocephalus present only when ventricular dilatation or
 obstructed CSF flow with upstream enlargement is visible.
 Local ventricular compression alone is mass effect.
-Use the supplied imaging feature definitions.
 Do not use ET, CC, or ED volumes as proof of an imaging finding.
-Do not cite slice index ranges or write a laterality-discrepancy note.
 Keep radiological grade as cannot be estimated unless necrosis,
 marked edema, and aggressive margins are actually visible.
-Do not treat enhancement alone as high grade.
-Do not call an intensely enhancing midline, hypothalamic, or
-third-ventricular mass higher-grade from enhancement, hydrocephalus,
-or mass effect.
-Keep Impression as a concise numbered synthesis of the
-principal image-supported findings. A favored imaging pattern
-or short differential may follow when supported.
 Do not recommend treatment, surgery, or urgent clinical
 management.
-Type must state the imaging pattern and a short site-based
-differential when supported. Label it a radiologic impression,
-not a histopathologic diagnosis.
 Do not assign WHO grade or a molecular subtype from MRI.
 Do not use a reference radiologist report.
-
-{load_reporting_guidance()}
 
 {format_location_block(summary)}
 
@@ -1350,11 +2030,11 @@ Do not use a reference radiologist report.
 {json.dumps(compact_summary, indent=2, ensure_ascii=False)}
 ```
 
-# CURRENT REPORT
-{report_text}
+# SECTIONS TO CORRECT
+{current_sections}
 
 # FINAL INSTRUCTION
-Return the complete corrected report now.
+Return only the corrected sections listed above.
 """
 
     response_text = generate_content(
@@ -1364,10 +2044,14 @@ Return the complete corrected report now.
         f"Gemini report correction [{subject}]",
     )
 
+    response_text = strip_unsupplied_pediatric_wording(response_text, summary)
+    response_text = simplify_report_wording(response_text)
+    merged = merge_corrected_sections(report_text, response_text, titles)
+    merged = cleanup_wording_warnings(merged)
     report_path = output_dir / report_filename(subject)
-    report_path.write_text(response_text, encoding="utf-8")
+    report_path.write_text(merged, encoding="utf-8")
     logging.info("Saved corrected report: %s", report_path)
-    return response_text
+    return merged
 
 
 def normalize_heading(text):
@@ -1549,8 +2233,57 @@ def write_vocabulary_comparison(report_text, subject, output_dir, vocabulary):
     logging.info("Saved vocabulary comparison: %s", output_path)
 
 
-def write_selected_report(report_text, subject, output_dir):
+def age_is_supplied(summary) -> bool:
+    demographics = (summary or {}).get("demographics") or {}
+    age = demographics.get("age", (summary or {}).get("age"))
+    if age in (None, "", "unknown", "not supplied", "Not available"):
+        return False
+    return True
+
+
+def strip_unsupplied_pediatric_wording(text: str, summary=None) -> str:
+    if not text or age_is_supplied(summary):
+        return text
+    lines = []
+    for original in text.splitlines():
+        line = re.sub(r"\b(?:pediatric|paediatric)-type\s+", "", original, flags=re.I)
+        line = re.sub(
+            r"\bin a (?:pediatric|paediatric) patient,?\s*",
+            "",
+            line,
+            flags=re.I,
+        )
+        line = re.sub(
+            r"\bthis (?:pediatric|paediatric) subject\b",
+            "this subject",
+            line,
+            flags=re.I,
+        )
+        line = re.sub(r"\b(?:pediatric|paediatric)\s+", "", line, flags=re.I)
+        indent = re.match(r"^[ \t]*", line).group(0)
+        line = indent + re.sub(r"[ \t]{2,}", " ", line[len(indent) :])
+        started_with_age_word = bool(
+            re.match(
+                r"^(\s*(?:[-*]|\d+\.)\s+)?(?:in a )?(?:pediatric|paediatric)\b",
+                original,
+                flags=re.I,
+            )
+        )
+        if started_with_age_word:
+            match = re.match(r"^(\s*(?:[-*]|\d+\.)\s+)([a-z])", line)
+            if match:
+                line = match.group(1) + match.group(2).upper() + line[match.end() :]
+            elif re.match(r"^[a-z]", line):
+                line = line[0].upper() + line[1:]
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def write_selected_report(report_text, subject, output_dir, summary=None):
     selected_text = apply_report_selection(report_text, subject)
+    selected_text = strip_unsupplied_pediatric_wording(selected_text, summary)
+    selected_text = simplify_report_wording(selected_text)
+    selected_text = cleanup_wording_warnings(selected_text)
     output_path = output_dir / final_report_filename(subject)
     output_path.write_text(selected_text, encoding="utf-8")
     logging.info("Saved selected final report: %s", output_path)
@@ -1719,6 +2452,16 @@ def check_generated_report(report_text, summary, subject, output_dir):
             "Volume check: report is missing case-summary values: "
             + ", ".join(missing_volumes)
         )
+    dimensions = summary.get("whole_tumor_dimensions") or {}
+    report_line = dimensions.get("report_line")
+    l_w_d = dimensions.get("l_w_d_mm")
+    if report_line and report_line not in report_text and (
+        not l_w_d or l_w_d not in report_text
+    ):
+        warnings.append(
+            "Dimension check: report is missing the case-summary "
+            "whole-tumor L x W x D measurement."
+        )
 
     enhancement_text = report_text.lower()
     if "enhanc" in enhancement_text and "t1c" not in enhancement_text and "post-contrast" not in enhancement_text and "postcontrast" not in enhancement_text:
@@ -1829,6 +2572,13 @@ def check_generated_report(report_text, summary, subject, output_dir):
     if re.search(r"laterality discrepancy", report_text, re.I):
         warnings.append(
             "Style check: report contains a laterality-discrepancy note."
+        )
+    if not age_is_supplied(summary) and re.search(
+        r"\b(?:pediatric|paediatric)\b", report_text, re.I
+    ):
+        warnings.append(
+            "Demographic check: report calls the case pediatric, "
+            "but age was not supplied."
         )
 
     type_text = extract_section(report_text, 4, "Type")
@@ -2025,7 +2775,7 @@ def process_subject(
             output_dir,
             vocabulary or {},
         )
-        write_selected_report(report_text, subject, output_dir)
+        write_selected_report(report_text, subject, output_dir, summary)
 
         summary_path = case_dir / "prepared" / "case_summary.json"
         if summary_path.is_file():
@@ -2185,22 +2935,44 @@ def process_subject(
                 interpretation_path,
             )
         else:
-            uploaded_parts = upload_images(
-                client,
-                images,
-                output_dir,
-                subject,
-            )
+            interpretation_passes = getattr(client, "key_count", 1) + 1
+            while True:
+                upload_generation = getattr(client, "generation", 0)
+                uploaded_parts = upload_images(
+                    client,
+                    images,
+                    output_dir,
+                    subject,
+                )
 
-            image_interpretation = generate_image_interpretation(
-                client,
-                model,
-                uploaded_parts,
-                subject,
-                output_dir,
-                vocabulary,
-                summary,
-            )
+                try:
+                    image_interpretation = generate_image_interpretation(
+                        client,
+                        model,
+                        uploaded_parts,
+                        subject,
+                        output_dir,
+                        vocabulary,
+                        summary,
+                    )
+                    break
+                except GeminiKeysExhausted:
+                    raise
+                except Exception as exc:
+                    key_changed = getattr(client, "generation", 0) != upload_generation
+                    if (
+                        key_changed
+                        and interpretation_passes > 1
+                        and error_matches(exc, is_missing_file_error)
+                    ):
+                        interpretation_passes -= 1
+                        logging.warning(
+                            "Gemini API key changed during interpretation for %s; "
+                            "re-uploading images with the active key.",
+                            subject,
+                        )
+                        continue
+                    raise
 
             write_json(
                 image_set_path,
@@ -2258,19 +3030,20 @@ def process_subject(
             output_dir,
             vocabulary or {},
         )
-        write_selected_report(report_text, subject, output_dir)
+        write_selected_report(report_text, subject, output_dir, summary)
         checker_result = check_generated_report(
             report_text, summary, subject, output_dir
         )
 
+        remaining_clinical = clinical_warnings(checker_result.get("warnings") or [])
         if (
             requested_image_set == "auto"
             and not dry_run
             and client is not None
-            and checker_result.get("warning_count")
+            and remaining_clinical
         ):
             logging.info(
-                "Auto mode: correcting report from checker warnings for %s.",
+                "Auto mode: correcting clinical checker warnings for %s.",
                 subject,
             )
             report_text = correct_report_from_checker(
@@ -2278,23 +3051,29 @@ def process_subject(
                 model,
                 summary,
                 report_text,
-                checker_result,
+                {"warnings": remaining_clinical},
                 output_dir,
             )
-            write_selected_report(report_text, subject, output_dir)
+            write_selected_report(report_text, subject, output_dir, summary)
             checker_result = check_generated_report(
                 report_text, summary, subject, output_dir
             )
+        elif checker_result.get("warning_count"):
+            logging.info(
+                "Skipping Gemini correction for %s; remaining warnings are wording-only.",
+                subject,
+            )
 
+        remaining_clinical = clinical_warnings(checker_result.get("warnings") or [])
         if (
             requested_image_set == "auto"
             and not dry_run
             and client is not None
             and stage == "all"
-            and checker_result.get("warning_count")
+            and remaining_clinical
         ):
             logging.warning(
-                "Auto mode: checker still has warnings for %s; "
+                "Auto mode: clinical checker warnings remain for %s; "
                 "falling back to the full image set.",
                 subject,
             )
@@ -2403,6 +3182,11 @@ def main():
     if needs_gemini:
         client, model = get_model_and_client()
         logging.info("Configured Gemini model: %s", model)
+        logging.info(
+            "Gemini API key failover is enabled for %d configured key%s.",
+            getattr(client, "key_count", 1),
+            "" if getattr(client, "key_count", 1) == 1 else "s",
+        )
 
     for subject in subjects:
         process_subject(

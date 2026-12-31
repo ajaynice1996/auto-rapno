@@ -18,24 +18,24 @@ The following 10 images were supplied and reviewed for case **BraTSPED_00046**:
 ### 2. Original MRI observations by sequence
 
 * **T1n (Non-contrast T1-weighted)**:
-  * Observed on `BraTSPED_00046_T1n_axial_collage.png` and `BraTSPED_00046_matched_axial_comparison_v3.png`:
-  * Shows marked, diffuse expansion of the brainstem, centered predominantly within the pons.
-  * Intrinsic signal is homogeneously to mildly heterogeneously hypointense to relative normal brainstem and cerebellar gray matter.
-  * No hyperintense signal foci are seen within the lesion on T1n to suggest acute or subacute intralesional hemorrhage.
+ * Observed on `BraTSPED_00046_T1n_axial_collage.png` and `BraTSPED_00046_matched_axial_comparison_v3.png`:
+ * Shows marked, diffuse expansion of the brainstem, centered predominantly within the pons.
+ * Intrinsic signal is homogeneously to mildly heterogeneously hypointense to relative normal brainstem and cerebellar gray matter.
+ * No hyperintense signal foci are seen within the lesion on T1n to suggest acute or subacute intralesional hemorrhage.
 
 * **T1c (Post-contrast T1-weighted)**:
-  * Observed on `BraTSPED_00046_T1c_axial_collage.png`, `BraTSPED_00046_matched_axial_comparison_v3.png`, and `BraTSPED_00046_T1c_multiplanar_3x3.png`:
-  * Direct visual comparison between T1n and T1c demonstrates **no convincing internal contrast enhancement**.
-  * The expanded pontine mass remains uniformly non-enhancing, without focal nodular, thick rim, or lace-like enhancement.
+ * Observed on `BraTSPED_00046_T1c_axial_collage.png`, `BraTSPED_00046_matched_axial_comparison_v3.png`, and `BraTSPED_00046_T1c_multiplanar_3x3.png`:
+ * Direct visual comparison between T1n and T1c demonstrates **no convincing internal contrast enhancement**.
+ * The expanded pontine mass remains uniformly non-enhancing, without focal nodular, thick rim, or lace-like enhancement.
 
 * **T2w (T2-weighted)**:
-  * Observed on `BraTSPED_00046_matched_axial_comparison_v3.png` (fourth row):
-  * Demonstrates extensive, moderately high T2 hyperintensity involving the expanded pontine parenchyma, extending superiorly into the pontomesencephalic junction/midbrain and caudally toward the pontomedullary junction.
+ * Observed on `BraTSPED_00046_matched_axial_comparison_v3.png` (fourth row):
+ * Demonstrates extensive, moderately high T2 hyperintensity involving the expanded pontine parenchyma, extending superiorly into the pontomesencephalic junction/midbrain and caudally toward the pontomedullary junction.
 
 * **T2f (T2-FLAIR)**:
-  * Observed on `BraTSPED_00046_T2f_axial_collage.png` and `BraTSPED_00046_matched_axial_comparison_v3.png`:
-  * Highlights diffuse, intense hyperintensity throughout the expanded pons, extending into the middle cerebellar peduncles (slightly more extensive on the left side) and surrounding dorsal brainstem structures.
-  * The tumor interface with surrounding cerebellar white matter shows smooth-to-infiltrative transition without a visible pseudocapsule.
+ * Observed on `BraTSPED_00046_T2f_axial_collage.png` and `BraTSPED_00046_matched_axial_comparison_v3.png`:
+ * Highlights diffuse, intense hyperintensity throughout the expanded pons, extending into the middle cerebellar peduncles (slightly more extensive on the left side) and surrounding dorsal brainstem structures.
+ * The tumor interface with surrounding cerebellar white matter shows smooth-to-infiltrative transition without a visible pseudocapsule.
 
 ---
 
@@ -45,8 +45,8 @@ The following 10 images were supplied and reviewed for case **BraTSPED_00046**:
 * **Laterality**: Midline epicenter with bilateral pontine expansion, displaying slight leftward asymmetry (left offset from midline: 2.65 mm; left hemisphere overlap: 7.556 mL vs right hemisphere overlap: 5.377 mL).
 * **Morphology**: Large, expansile, mass-like lesion causing marked enlargement of the pons with anterior displacement/flattening against the clivus and posterior compression of the fourth ventricle.
 * **Spatial extent**:
-  * Extends vertically from the lower midbrain/pontomesencephalic junction down to the pontomedullary junction.
-  * Extends laterally into the middle cerebellar peduncles bilaterally, left greater than right.
+ * Extends vertically from the lower midbrain/pontomesencephalic junction down to the pontomedullary junction.
+ * Extends laterally into the middle cerebellar peduncles bilaterally, left greater than right.
 
 ---
 
@@ -94,11 +94,11 @@ The following 10 images were supplied and reviewed for case **BraTSPED_00046**:
 
 *Derived from structured summary and combined anatomical visualization (`BraTSPED_00046_combined_tumor_anatomy.png`):*
 * **Top WT anatomical overlap regions**:
-  1. **Brain-stem**: 21.230 mL (55.53% of total tumor volume; 81.50% of brainstem region occupied).
-  2. **Left cerebellum cortex**: 3.883 mL (10.16% of tumor volume).
-  3. **Left cerebellum white matter**: 2.979 mL (7.79% of tumor volume).
-  4. **CSF**: 2.855 mL (7.47% of tumor volume).
-  5. **Right cerebellum white matter**: 2.794 mL (7.31% of tumor volume).
+ 1. **Brain-stem**: 21.230 mL (55.53% of total tumor volume; 81.50% of brainstem region occupied).
+ 2. **Left cerebellum cortex**: 3.883 mL (10.16% of tumor volume).
+ 3. **Left cerebellum white matter**: 2.979 mL (7.79% of tumor volume).
+ 4. **CSF**: 2.855 mL (7.47% of tumor volume).
+ 5. **Right cerebellum white matter**: 2.794 mL (7.31% of tumor volume).
 
 *Note*: Anatomical overlap measures voxel correspondence and does not independently prove histological tissue invasion.
 
@@ -107,10 +107,10 @@ The following 10 images were supplied and reviewed for case **BraTSPED_00046**:
 ### 10. Cross-sequence synthesis and provisional imaging pattern
 
 * **Cross-sequence synthesis**:
-  * Diffuse, expansile brainstem mass centered in the pons.
-  * T1 hypointense, T2/FLAIR hyperintense, non-enhancing post-contrast.
-  * Exerts local mass effect compressing the fourth ventricle and causing mild upstream supratentorial ventriculomegaly.
-* **Provisional imaging pattern**: Diffuse intrinsic pontine expansion pattern / diffuse pontine glioma phenotype (e.g., matching the classic imaging phenotype of pediatric diffuse intrinsic pontine glioma [DIPG] / diffuse midline glioma [DMG]).
+ * Diffuse, expansile brainstem mass centered in the pons.
+ * T1 hypointense, T2/FLAIR hyperintense, non-enhancing post-contrast.
+ * Exerts local mass effect compressing the fourth ventricle and causing mild upstream supratentorial ventriculomegaly.
+* **Provisional imaging pattern**: Diffuse intrinsic pontine expansion pattern / diffuse pontine glioma phenotype (e.g., matching the classic imaging phenotype of diffuse intrinsic pontine glioma [DIPG] / diffuse midline glioma [DMG]).
 * **Histological/Molecular notice**: Specific histological type, molecular status (e.g., H3 K27M alteration), and WHO grade cannot be definitively assigned from imaging alone and require tissue/molecular correlation.
 
 ---

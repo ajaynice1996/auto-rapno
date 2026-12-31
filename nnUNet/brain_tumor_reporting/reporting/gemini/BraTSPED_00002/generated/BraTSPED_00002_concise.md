@@ -1,13 +1,12 @@
-# Brain MRI Report — Concise Research Draft
+# Brain MRI Report
 **Subject/Case ID:** BraTSPED_00002
-**Status:** Automated research draft; requires qualified radiologist review.
 **Source:** Condensed from BraTSPED_00002.md. The full named report is unchanged.
 
 ## 1. Examination and available data
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-There is a left-sided, deep-seated, expansile mass centered within the left thalamus. The lesion is T2/FLAIR hyperintense and T1 hypointense and there is focal enhancement. There is no significant surrounding edema and there is mass effect on the third ventricle.
+There is a left-sided, deep-seated, expansile mass is centered within the left thalamus. The lesion is T2/FLAIR hyperintense and T1 hypointense and there is focal enhancement. There is no significant surrounding edema. Local mass effect compresses the third ventricle.
 
 ## 3. Impression
 1. Expansile, well-circumscribed, T2/FLAIR-hyperintense deep-seated mass centered within the left thalamus, extending into the left ventral diencephalon and upper brainstem interface.
@@ -29,10 +28,10 @@ The radiological impression is suggestive of lower-grade tumor characteristics (
 | NET | 14.164 |
 | CC | 0.000 |
 | ED | 0.017 |
-| TC | 17.480 |
-| WT | 17.497 |
+| TC (ET + NET + CC) | 17.480 |
+| WT (ET + NET + CC + ED) | 17.497 |
 
-Volumes are model-derived. TC and WT are composite totals.
+Whole tumor (WT) size: 36.0 x 34.0 x 34.0 mm (3.60 x 3.40 x 3.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
 - left thalamus: 11.567 mL overlap (66.1% of WT).
@@ -44,7 +43,7 @@ Overlap is spatial correspondence, not proof of invasion.
 Expansile, well-circumscribed T2/FLAIR-hyperintense mass centered within the left thalamus and left ventral diencephalon with subtle focal internal contrast enhancement, negligible peritumoral edema, and moderate mass effect upon the third ventricle.
 
 ## 10. Any other
-- Differential Diagnosis: Pediatric low-grade glioma (e.g., pilocytic astrocytoma, low-grade astrocytoma) vs. diffuse midline glioma spectrum (H3 K27-altered hypothesis requiring molecular verification).
+- Differential Diagnosis: low-grade glioma (e.g., pilocytic astrocytoma, low-grade astrocytoma) vs. diffuse midline glioma spectrum (H3 K27-altered hypothesis requiring molecular verification).
 - Clinical/Molecular Correlation: Histopathological correlation and molecular profiling (e.g., BRAF, IDH, and H3 status) are required for definitive classification.
 
 ## 11. Review checklist

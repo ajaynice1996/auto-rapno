@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00010  
+**Subject/Case ID:** BraTSPED_00010 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -16,8 +16,8 @@
 - **Lesion Location and Extent:** A large, expansile intra-axial mass is centered in the deep central brain structures, prominently involving the bilateral thalami with left-sided predominance. The lesion extends superiorly into the left thalamocortical and periventricular white matter and caudally toward the pontomesencephalic/midbrain region.
 - **Morphology and Margins:** The lesion is mass-forming, expansive, and infiltrative in appearance with ill-defined peripheral margins.
 - **Signal Characteristics:**
-  - **T1n:** Predominantly hypointense to isointense relative to adjacent cerebral cortex.
-  - **T2w & T2f:** Diffusely and markedly hyperintense with mild internal signal heterogeneity occupying a large deep central volume.
+ - **T1n:** Predominantly hypointense to isointense relative to adjacent cerebral cortex.
+ - **T2w & T2f:** Diffusely and markedly hyperintense with mild internal signal heterogeneity occupying a large deep central volume.
 - **Enhancement Pattern:** On post-contrast T1-weighted images (T1c), the overall lesion demonstrates minimal to absent enhancement across most of its volume. Faint, subtle, non-uniform internal enhancement foci are noted centrally/near the midline.
 - **Mass Effect and Ventricular System:** Substantial mass effect is demonstrated, resulting in effacement of the third ventricle and compression of the left lateral ventricle body. The right lateral ventricle is dilated. The ambient and perimesencephalic cisterns demonstrate bilateral crowding. No significant horizontal midline shift of the septum pellucidum is specified beyond regional structural displacement.
 - **Associated / Calvarial Findings:** A post-operative calvarial defect with localized signal distortion is present in the left parieto-occipital cranial vault.
@@ -34,7 +34,7 @@
 ---
 
 ## 4. Type
-**Provisional Radiologic Lesion Category/Type:** Deep central intra-axial expansile lesion (thalamic-brainstem / bi-thalamic phenotype).  
+**Provisional Radiologic Lesion Category/Type:** Deep central intra-axial expansile lesion (thalamic-brainstem / bi-thalamic phenotype). 
 *(Radiologic impression, not histopathologic diagnosis)*
 
 ---
@@ -56,7 +56,6 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 ---
 
 ## 7. Tumor segmentation and quantitative measurements
-The following volumetric measurements are derived from automated model predictions:
 
 | Component | Segmentation Label | Volume (mL) | Voxel Count |
 | :--- | :--- | :--- | :--- |
@@ -64,10 +63,12 @@ The following volumetric measurements are derived from automated model predictio
 | **NET** (Non-Enhancing Tumor) | Label 2 | 101.330 | 101,330 |
 | **CC** (Cavity Component) | Label 3 | 0.038 | 38 |
 | **ED** (Peritumoral Edema) | Label 4 | 0.000 | 0 |
-| **TC** (Tumor Core) | Union of 1, 2, 3 | 107.048 | 107,048 |
-| **WT** (Whole Tumor) | Union of 1, 2, 3, 4 | 107.048 | 107,048 |
+| **TC (ET + NET + CC)** | ET + NET + CC | 107.048 | 107,048 |
+| **WT (ET + NET + CC + ED)** | ET + NET + CC + ED | 107.048 | 107,048 |
 
-*Note: The peritumoral edema (ED) component volume is measured at 0.0 mL (0 voxels). TC and WT volumes are composite totals (107.048 mL) and must not be added to individual component values.*
+*Note: The peritumoral edema (ED) component volume is measured at 0.0 mL (0 voxels).*
+
+Whole tumor (WT) size: 56.0 x 61.0 x 75.0 mm (5.60 x 6.10 x 7.50 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -75,21 +76,21 @@ The following volumetric measurements are derived from automated model predictio
 Automated atlas overlap analysis on the reference T1 grid demonstrates spatial correspondence between the predicted tumor volumes and adjacent anatomical labels:
 
 - **Whole Tumor (WT / TC - 107.048 mL total):**
-  - **Left thalamus:** 28.158 mL overlap (26.30% of total tumor volume; occupies 99.26% of left thalamic atlas volume).
-  - **Left cerebral white matter:** 19.567 mL overlap (18.28% of total tumor volume; occupies 6.67% of left cerebral white matter).
-  - **Right thalamus:** 15.655 mL overlap (14.62% of total tumor volume; occupies 87.91% of right thalamic atlas volume).
-  - **Left lateral ventricle:** 8.272 mL overlap (7.73% of total tumor volume; occupies 24.56% of left lateral ventricle region).
-  - **Right lateral ventricle:** 7.094 mL overlap (6.63% of total tumor volume; occupies 16.25% of right lateral ventricle region).
+ - **Left thalamus:** 28.158 mL overlap (26.30% of total tumor volume; occupies 99.26% of left thalamic atlas volume).
+ - **Left cerebral white matter:** 19.567 mL overlap (18.28% of total tumor volume; occupies 6.67% of left cerebral white matter).
+ - **Right thalamus:** 15.655 mL overlap (14.62% of total tumor volume; occupies 87.91% of right thalamic atlas volume).
+ - **Left lateral ventricle:** 8.272 mL overlap (7.73% of total tumor volume; occupies 24.56% of left lateral ventricle region).
+ - **Right lateral ventricle:** 7.094 mL overlap (6.63% of total tumor volume; occupies 16.25% of right lateral ventricle region).
 
 - **Enhancing Tumor (ET - 5.680 mL total):**
-  - **Right thalamus:** 1.619 mL (28.50% of ET volume).
-  - **CSF space:** 1.494 mL (26.30% of ET volume).
-  - **Left thalamus:** 0.847 mL (14.91% of ET volume).
-  - **Third ventricle:** 0.428 mL (7.54% of ET volume).
-  - **Left cerebral white matter:** 0.326 mL (5.74% of ET volume).
+ - **Right thalamus:** 1.619 mL (28.50% of ET volume).
+ - **CSF space:** 1.494 mL (26.30% of ET volume).
+ - **Left thalamus:** 0.847 mL (14.91% of ET volume).
+ - **Third ventricle:** 0.428 mL (7.54% of ET volume).
+ - **Left cerebral white matter:** 0.326 mL (5.74% of ET volume).
 
 - **Cavity Component (CC - 0.038 mL total):**
-  - **Third ventricle:** 0.032 mL (84.21% of CC volume).
+ - **Third ventricle:** 0.032 mL (84.21% of CC volume).
 
 *Note: Spatial overlap metrics represent computational proximity and region alignment; they do not establish histological tissue invasion or infiltration.*
 

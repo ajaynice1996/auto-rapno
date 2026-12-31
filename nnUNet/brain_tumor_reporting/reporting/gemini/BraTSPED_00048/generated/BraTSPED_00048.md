@@ -1,48 +1,48 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00048  
+**Subject/Case ID:** BraTSPED_00048 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
 
 ## 1. Examination and available data
 - **Supplied MRI Sequences:**
-  - T1-weighted native baseline (T1n)
-  - T1-weighted post-contrast (T1c, including multiplanar axial, coronal, and sagittal displays)
-  - T2-weighted (T2w)
-  - T2-weighted Fluid-Attenuated Inversion Recovery (T2f / FLAIR)
+ - T1-weighted native baseline (T1n)
+ - T1-weighted post-contrast (T1c, including multiplanar axial, coronal, and sagittal displays)
+ - T2-weighted (T2w)
+ - T2-weighted Fluid-Attenuated Inversion Recovery (T2f / FLAIR)
 
 ---
 
 ## 2. Findings
-- **Lesion Location and Laterality:**  
-  The lesion is an intrinsic, deep-seated brainstem mass centered within the pons, demonstrating mild leftward asymmetric expansion. The centroid is located near the midline (offset: -4.22 mm to the left). Superiorly, signal abnormality extends toward the pontomesencephalic junction and left ventral diencephalon; inferiorly, it tracks toward the upper medulla; dorsolaterally, it extends into the left middle cerebellar peduncle.
+- **Lesion Location and Laterality:** 
+ The lesion is an intrinsic, deep-seated brainstem mass centered within the pons, demonstrating mild leftward asymmetric expansion. The centroid is located near the midline (offset: -4.22 mm to the left). Superiorly, signal abnormality extends toward the pontomesencephalic junction and left ventral diencephalon; inferiorly, it tracks toward the upper medulla; dorsolaterally, it extends into the left middle cerebellar peduncle.
 
-- **Morphology and Margins:**  
-  Large, bulbous, expansile mass with ill-defined, infiltrative margins. It expands the pontine parenchyma, encroaches upon the prepontine cistern anteriorly, and compresses the fourth ventricle floor dorsally.
+- **Morphology and Margins:** 
+ Large, bulbous, expansile mass with ill-defined, infiltrative margins. It expands the pontine parenchyma, encroaches upon the prepontine cistern anteriorly, and compresses the fourth ventricle floor dorsally.
 
-- **Signal Characteristics:**  
-  - **T1n:** Intrinsic signal is predominantly hypointense to isointense relative to adjacent brainstem and cerebellar tissue. No foci of pre-contrast hyperintensity are identified.  
-  - **T1c:** Comparison of T1n with T1c demonstrates central and dorsal heterogeneous, patchy nodular contrast enhancement within the expanded pontine mass. Non-enhancing tumor components predominate in the peripheral margins. No circumferential or well-defined ring-like enhancement is present.  
-  - **T2w / T2-FLAIR:** Diffuse, moderate-to-marked T2/FLAIR hyperintensity throughout the expanded pontine parenchyma, tracking into the pontomesencephalic junction, upper medulla, and left cerebellar white matter.
+- **Signal Characteristics:** 
+ - **T1n:** Intrinsic signal is predominantly hypointense to isointense relative to adjacent brainstem and cerebellar tissue. No foci of pre-contrast hyperintensity are identified. 
+ - **T1c:** Comparison of T1n with T1c demonstrates central and dorsal heterogeneous, patchy nodular contrast enhancement within the expanded pontine mass. Non-enhancing tumor components predominate in the peripheral margins. No circumferential or well-defined ring-like enhancement is present. 
+ - **T2w / T2-FLAIR:** Diffuse, moderate-to-marked T2/FLAIR hyperintensity throughout the expanded pontine parenchyma, tracking into the pontomesencephalic junction, upper medulla, and left cerebellar white matter.
 
-- **Hemorrhage Assessment:**  
-  Comparison between T1n and T1c shows no evidence of intrinsic subacute T1 hyperintensity. In the absence of dedicated susceptibility-weighted imaging (SWI/T2*), microhemorrhage or subtle calcifications cannot be definitively excluded.
+- **Hemorrhage Assessment:** 
+ Comparison between T1n and T1c shows no evidence of intrinsic subacute T1 hyperintensity. In the absence of dedicated susceptibility-weighted imaging (SWI/T2*), microhemorrhage or subtle calcifications cannot be definitively excluded.
 
-- **Cystic / Necrotic / Solid Components:**  
-  The lesion is predominantly a solid, infiltrative pontine mass. Central non-enhancing regions on T1c correspond to non-enhancing infiltrative tumor components rather than discrete liquefactive necrotic cavities or well-formed cysts.
+- **Cystic / Necrotic / Solid Components:** 
+ The lesion is predominantly a solid, infiltrative pontine mass. Central non-enhancing regions on T1c correspond to non-enhancing infiltrative tumor components rather than discrete liquefactive necrotic cavities or well-formed cysts.
 
-- **Peritumoral Edema:**  
-  Minimal to absent surrounding vasogenic edema beyond the expanding mass boundary. High FLAIR signal predominantly represents direct non-enhancing tumor involvement.
+- **Peritumoral Edema:** 
+ Minimal to absent surrounding vasogenic edema beyond the expanding mass boundary. High FLAIR signal predominantly represents direct non-enhancing tumor involvement.
 
-- **Mass Effect and Ventricular System:**  
-  Prominent local mass effect with expansion of the pons, obliteration of the prepontine cistern, and flattening/compression of the fourth ventricle. The cerebral aqueduct is partially narrowed. No overt supratentorial ventriculomegaly, acute obstructive hydrocephalus, or supratentorial midline shift is observed.
+- **Mass Effect and Ventricular System:** 
+ Prominent local mass effect with expansion of the pons, obliteration of the prepontine cistern, and flattening/compression of the fourth ventricle. The cerebral aqueduct is partially narrowed. No overt supratentorial ventriculomegaly, acute obstructive hydrocephalus, or supratentorial midline shift is observed.
 
 ---
 
 ## 3. Impression
 1. Large, expansile, infiltrative brainstem mass centered within the pons with minor leftward lateralization, extending into the pontomesencephalic junction, upper medulla, and left middle cerebellar peduncle.
 2. Imaging characteristics demonstrate diffuse T2/FLAIR hyperintensity, heterogeneous central nodular post-contrast enhancement, and prominent local mass effect effacing the prepontine cistern and fourth ventricle, without significant surrounding vasogenic edema or liquefactive necrosis.
-3. The radiological pattern strongly suggests an infiltrative brainstem neoplasm (such as a diffuse intrinsic pontine glioma / pediatric-type diffuse high-grade glioma spectrum). Definitive evaluation requires histopathologic, molecular, and clinical correlation.
+3. The radiological pattern strongly suggests an infiltrative brainstem neoplasm (such as a diffuse intrinsic pontine glioma / diffuse high-grade glioma spectrum). Definitive evaluation requires histopathologic, molecular, and clinical correlation.
 
 ---
 
@@ -76,30 +76,30 @@ Radiological grade cannot be reliably estimated from the available imaging data.
 | **NET** (Label 2) | 16.404 | 16,404 | 16,404.0 | Non-Enhancing Tumor |
 | **CC** (Label 3) | 0.001 | 1 | 1.0 | Cystic Component |
 | **ED** (Label 4) | 0.005 | 5 | 5.0 | Peritumoral Edema |
-| **TC** (Labels 1+2+3) | 19.781 | 19,781 | 19,781.0 | Tumor Core (Composite) |
-| **WT** (Labels 1+2+3+4) | 19.786 | 19,786 | 19,786.0 | Whole Tumor (Composite) |
+| **TC (ET + NET + CC)** | 19.781 | 19,781 | 19,781.0 | ET + NET + CC |
+| **WT (ET + NET + CC + ED)** | 19.786 | 19,786 | 19,786.0 | ET + NET + CC + ED |
 
-*Note:* Measurements are automated model outputs (nnU-Net segmentation pipeline) and do not represent independently confirmed histopathology. TC and WT are composite totals and are not additive to component labels.
+Whole tumor (WT) size: 55.0 x 40.0 x 34.0 mm (5.50 x 4.00 x 3.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
 ## 8. Anatomical distribution / spatial overlap
 - **Whole Tumor (WT, Total: 19.786 mL):**
-  - **CSF:** 7.378 mL (37.29% of WT; occupies 4.55% of total CSF volume)
-  - **Brain-stem:** 5.987 mL (30.26% of WT; occupies 50.18% of brainstem region)
-  - **Left Cerebellum White Matter:** 1.852 mL (9.36% of WT; occupies 20.09% of region)
-  - **Left Cerebellum Cortex:** 0.820 mL (4.14% of WT; occupies 1.77% of region)
-  - **Left Ventral DC:** 0.761 mL (3.85% of WT; occupies 21.68% of region)
+ - **CSF:** 7.378 mL (37.29% of WT; occupies 4.55% of total CSF volume)
+ - **Brain-stem:** 5.987 mL (30.26% of WT; occupies 50.18% of brainstem region)
+ - **Left Cerebellum White Matter:** 1.852 mL (9.36% of WT; occupies 20.09% of region)
+ - **Left Cerebellum Cortex:** 0.820 mL (4.14% of WT; occupies 1.77% of region)
+ - **Left Ventral DC:** 0.761 mL (3.85% of WT; occupies 21.68% of region)
 
 - **Enhancing Tumor (ET, Total: 3.376 mL):**
-  - **Brain-stem:** 1.721 mL (50.98% of ET)
-  - **CSF:** 0.916 mL (27.13% of ET)
-  - **Left Cerebellum White Matter:** 0.588 mL (17.42% of ET)
+ - **Brain-stem:** 1.721 mL (50.98% of ET)
+ - **CSF:** 0.916 mL (27.13% of ET)
+ - **Left Cerebellum White Matter:** 0.588 mL (17.42% of ET)
 
 - **Non-Enhancing Tumor (NET, Total: 16.404 mL):**
-  - **CSF:** 6.460 mL (39.38% of NET)
-  - **Brain-stem:** 4.265 mL (26.00% of NET)
-  - **Left Cerebellum White Matter:** 1.263 mL (7.70% of NET)
+ - **CSF:** 6.460 mL (39.38% of NET)
+ - **Brain-stem:** 4.265 mL (26.00% of NET)
+ - **Left Cerebellum White Matter:** 1.263 mL (7.70% of NET)
 
 *Interpretation Note:* Spatial overlap reflects computational correspondence on the reference grid; spatial overlap into CSF space is amplified by tumor mass effect and prepontine/4th ventricular displacement and does not imply direct parenchymal invasion.
 
@@ -111,7 +111,7 @@ Expansile intrinsic pontine mass with mild leftward asymmetry, showing diffuse T
 ---
 
 ## 10. Any other
-- **Differential Diagnosis:** Diffuse intrinsic pontine glioma (DIPG) / pediatric-type diffuse high-grade glioma; less likely a focal brainstem astrocytoma or ganglioglioma. Molecular alterations (e.g., H3 K27 status) represent hypotheses requiring formal tissue and molecular testing.
+- **Differential Diagnosis:** Diffuse intrinsic pontine glioma (DIPG) / diffuse high-grade glioma; less likely a focal brainstem astrocytoma or ganglioglioma. Molecular alterations (e.g., H3 K27 status) represent hypotheses requiring formal tissue and molecular testing.
 - **Reference Report Comparison:** Not assessable (no radiologist reference report supplied for this case).
 - **Clinical & Imaging Caveats:** Correlate with clinical signs of cranial neuropathy, ataxia, or long-tract deficits; assess aqueductal patency for subtle upstream CSF obstruction; note absence of DWI/ADC and SWI/T2* sequences.
 

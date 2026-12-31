@@ -1,86 +1,159 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00082  
+**Subject/Case ID:** BraTSPED_00082 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ## 1. Examination and available data
-- T1-weighted non-contrast (T1n)
-- T1-weighted post-contrast (T1c)
-- T2-weighted (T2w)
-- T2-weighted FLAIR (T2f)
+- **Supplied MRI sequences:**
+ - Native T1-weighted axial (T1n)
+ - Post-contrast T1-weighted axial and multiplanar (T1c)
+ - T2-weighted fluid-attenuated inversion recovery axial (T2-FLAIR)
+- **Sequences not supplied:**
+ - Diffusion-weighted imaging (DWI / ADC)
+ - Susceptibility-weighted imaging (SWI / T2*)
+ - Standard T2-weighted non-FLAIR sequence (T2w)
+
+---
 
 ## 2. Findings
-- **Lesion Location and Laterality:** The primary lesion epicenter is located in the right posterior fossa, predominantly centered within the right middle cerebellar peduncle and right cerebellar hemisphere, with extension across the pontocerebellar interface into the brainstem (pons and medulla) and fourth ventricle. Laterality is confirmed as right-sided based on burned-in image markers (R on the viewer's left) and spatial localization metrics (centroid offset 7.37 mm to the right of midline).
-- **Morphology and Margins:** The lesion forms an expansile, rounded-to-lobulated mass with well-demarcated to slightly irregular margins, demonstrating a complex solid-cystic architecture.
-- **Sequence-Specific Signal:** On T1-weighted non-contrast images (T1n), the lesion is predominantly hypointense to isointense relative to adjacent normal cerebellar parenchyma. On T2-weighted (T2w) and T2-FLAIR (T2f) images, the mass demonstrates confluent, intense hyperintensity throughout its expanded components.
-- **Enhancement Pattern:** Direct comparison between T1n and T1c post-contrast sequences reveals strong, highly heterogeneous, nodular and solid contrast enhancement within the lateral and posterior aspects of the mass situated in the right cerebellar hemisphere and middle cerebellar peduncle. Deep medial portions extending into the brainstem exhibit non-enhancing tumor (NET) signal.
-- **Solid, Cystic, or Necrotic Appearance:** The mass exhibits a prominent solid enhancing component alongside internal non-enhancing central cavities (CC) with fluid-equivalent signal, representing central cystic or necrotic degeneration.
-- **Hemorrhage Assessment:** Pre-contrast T1n imaging demonstrates no intrinsic high T1 signal within the lesion, excluding acute macrohemorrhage. In the absence of susceptibility-weighted sequences (SWI/T2*), microscopic petechial hemorrhage or calcification cannot be definitively evaluated.
-- **Surrounding Edema:** No surrounding peritumoral vasogenic edema is identified beyond the margin of the expansive mass (automated peritumoral edema volume ED = 0.000 mL).
-- **Mass Effect and Ventricular Effects:** The expansile mass causes notable local mass effect, displacing the pons, medulla, and fourth ventricle leftward across the posterior fossa midline. The fourth ventricle is compressed and effaced, resulting in mild secondary upstream dilatation of the third and lateral ventricles (mild hydrocephalus).
+
+### Primary Lesion Overview
+A large, solid-cystic, heterogeneously enhancing mass is centered in the right posterior fossa with an anterior position/offset relative to the volume center, occupying the right cerebellopontine angle (CPA) cistern, right cerebellar hemisphere, and right cerebellar peduncle, with significant mass effect upon the adjacent right hemipons and hemimedulla. The lesion exhibits intrinsic T1 hypointensity-to-isointensity, diffuse T2-FLAIR hyperintensity throughout its solid and cystic components, and robust nodular and solid post-contrast enhancement surrounding non-enhancing fluid-intensity internal cavities. The mass severely compresses and displaces the fourth ventricle to the left, but supratentorial hydrocephalus and midline shift are absent on the supplied images.
+
+### Location and Extent
+- **Primary Epicenter and Laterality:** Centered on the patient's right side (confirmed on burned-in MRI orientation markers 'R', with a supporting centroid offset of +7.37 mm right of midline), with an anterior offset (+18.21 mm anterior relative to the volume reference center).
+- **Anatomical Extent:** The mass expands the right CPA cistern, directly abuts and compresses the right hemipons and right hemimedulla, extends into the right cerebellar peduncle and right cerebellar hemisphere, and demonstrates minor extension across the anatomical midline into the medial left cerebellar hemisphere. The vermis is displaced posteriorly. Midbrain involvement is not identified on the supplied views.
+
+### Signal Characteristics and Morphology
+- **T1n Signal:** Heterogeneously hypointense to isointense relative to adjacent cerebellar parenchyma.
+- **T2-FLAIR Signal:** Hyperintense throughout both the solid tumor component and the internal non-enhancing cavities.
+- **Enhancement Pattern:** Post-contrast T1-weighted images demonstrate intense, heterogeneous solid and nodular enhancement within the extra-axial and parenchymal components of the mass.
+
+### Cystic, Necrotic, and Hemorrhagic Components
+- **Cyst or Necrosis:** Present. Non-enhancing internal fluid-like cavities showing T1 hypointensity and T2-FLAIR hyperintensity are visible, compatible with internal microcystic or necrotic degeneration.
+- **Hemorrhage:** Macroscopic blood products are absent on T1n–T1c comparison (no intrinsic pre-contrast T1 hyperintensity). Microhemorrhage is not assessable due to the absence of SWI/T2* sequences.
+
+### Edema and Mass Effect
+- **Edema:** Peritumoral vasogenic edema is absent or minimal beyond the mass margins; T2-FLAIR hyperintensity corresponds directly to non-enhancing tumor tissue rather than a separate zone of finger-like edema.
+- **Mass Effect:** Present. There is prominent effacement of the right CPA cistern, displacement of adjacent cerebellar parenchyma, and direct compression of the brainstem.
+
+### Ventricular and CSF Pathway Observations
+- **Local Ventricular Compression:** Present. Severe compression, effacement, and leftward displacement of the fourth ventricle.
+- **CSF Pathway Obstruction:** Partial fourth-ventricle obstruction is visible, but upstream supratentorial ventricular enlargement is not demonstrated on the supplied views.
+- **Lateral Ventricle / Temporal Horn Dilatation:** Absent. The temporal horns and lateral ventricles are non-dilated on the supplied imaging slices.
+- **Transependymal T2/FLAIR Signal:** Absent.
+
+### Required Feature Status Summary
+- **Enhancement:** Present (intense, heterogeneous solid/nodular).
+- **Cyst or Necrosis:** Present (internal non-enhancing cavities).
+- **Edema:** Absent (or minimal peritumoral vasogenic edema).
+- **Mass Effect:** Present (severe local mass effect on brainstem and fourth ventricle).
+- **Hydrocephalus:** Absent on supplied imaging planes.
+- **Hemorrhage:** Absent for macroscopic blood products on T1n–T1c comparison; microhemorrhage is not assessable.
+- **Midline Shift:** Absent (supratentorial midline structures remain centered).
+
+---
 
 ## 3. Impression
-1. Expansile, heterogeneously enhancing right posterior fossa mass centered in the right middle cerebellar peduncle and right cerebellar hemisphere, extending into the brainstem (pons and medulla) and effacing the fourth ventricle.
-2. Local mass effect with leftward displacement of the brainstem and fourth ventricle, accompanied by mild secondary supratentorial hydrocephalus.
-3. Automated quantitative segmentation reveals an enhancing tumor volume of 15.451 mL, non-enhancing tumor volume of 22.986 mL, central cystic/necrotic cavity volume of 2.833 mL, and an absence of peritumoral edema (0.000 mL). Differential diagnosis includes pediatric glioneuronal/glial tumors (such as pilocytic astrocytoma or peduncular/brainstem glioma) as well as ependymal or embryonal neoplasms. Definitive histopathological and molecular correlation is required.
+1. Heterogeneously enhancing solid-cystic mass centered in the right posterior fossa / right cerebellopontine angle (demonstrating an anterior offset of +18.21 mm relative to the reference volume center), extending into the right cerebellar hemisphere, right cerebellar peduncle, and abutting the right hemipons and hemimedulla.
+2. Prominent local mass effect resulting in severe fourth-ventricle compression and leftward displacement, without evidence of supratentorial hydrocephalus or supratentorial midline shift.
+3. Absence of peritumoral vasogenic edema beyond the tumor boundary and absence of macroscopic hemorrhage on T1n-T1c comparison.
+4. Provisional imaging pattern favors a solid-cystic posterior fossa / cerebellopontine angle neoplasm (radiologic impression, not a histopathologic diagnosis). The site-based differential includes pilocytic astrocytoma pattern, ependymoma pattern, and broad posterior fossa embryonal tumor pattern (medulloblastoma, AT/RT).
+
+---
 
 ## 4. Type
-Radiologic impression, not histopathologic diagnosis: Pediatric posterior fossa mass centered in the pontocerebellar region / right middle cerebellar peduncle (differential includes pilocytic astrocytoma, brainstem/peduncular glioma, ependymoma, or embryonal neoplasm).
+**Solid-cystic posterior fossa / cerebellopontine angle tumor pattern** *(radiologic impression, not histopathologic diagnosis)*.
+
+*Site-based differential considerations:*
+- **Pilocytic astrocytoma pattern:** Strongly considered given the off-midline posterior fossa / CPA location, solid-cystic architecture, avid enhancement, and lack of extensive vasogenic edema.
+- **Ependymoma pattern:** Broad differential consideration for a heterogeneous posterior fossa mass with internal cystic/necrotic areas.
+- **Embryonal tumor pattern (e.g., Medulloblastoma / AT/RT):** Broad posterior fossa differential consideration.
+
+---
 
 ## 5. Characterization
-- **Location:** Right posterior fossa (right middle cerebellar peduncle, right cerebellar hemisphere, brainstem extension).
-- **Circumscription:** Expansile, moderately well-demarcated to lobulated mass.
-- **Solid/Cystic/Necrotic:** Mixed solid-cystic appearance with central non-enhancing cavities.
-- **Signal Characteristics:** T1 hypointense/isointense, T2/FLAIR hyperintense.
-- **Enhancement:** Robust, heterogeneous nodular/solid enhancement in cerebellar and peduncular regions; non-enhancing tumor component in the brainstem.
-- **Edema and Mass Effect:** Minimal-to-absent peritumoral edema; moderate posterior fossa mass effect effacing the fourth ventricle with mild upstream ventriculomegaly.
+- **Location:** Deep posterior fossa, centered in the right CPA cistern with anterior offset, right cerebellar hemisphere, right cerebellar peduncle, and right hemipons/hemimedulla.
+- **Circumscription:** Well-to-moderately demarcated mass with expanding local margins.
+- **Architecture:** Solid-cystic composite structure.
+- **Signal:** T1 hypointense/isointense, T2-FLAIR hyperintense.
+- **Enhancement:** Intense, heterogeneous solid and nodular post-contrast enhancement.
+- **Edema/Mass Effect:** No significant peritumoral vasogenic edema; severe local mass effect with fourth-ventricle compression and brainstem effacement.
+
+---
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data.
+**Radiological grade cannot be estimated from the available imaging data.**
+
+*Reasoning:* Although internal cystic/necrotic foci and prominent enhancement are present, marked peritumoral vasogenic edema (ED volume: 0.000 mL) and overtly aggressive/infiltrative parenchymal margins are not simultaneously fulfilled. Furthermore, intense contrast enhancement in posterior fossa lesions (such as pilocytic astrocytoma) frequently occurs in lower-grade neoplasms and does not establish a high-grade tumor. Definitive WHO CNS grade requires histopathology and molecular testing.
+
+---
 
 ## 7. Summary
-An expansile right posterior fossa pediatric mass centered in the right middle cerebellar peduncle and right cerebellar hemisphere extends into the brainstem, demonstrating heterogeneous nodular enhancement, central cystic/necrotic cavities, fourth ventricle effacement, and mild secondary hydrocephalus. Definitive characterization requires integrated histopathological and molecular analysis.
+Large solid-cystic, heterogeneously enhancing mass centered in the right posterior fossa (right CPA / cerebellar hemisphere / right hemipons, anterior offset +18.21 mm) causing severe fourth-ventricle compression without surrounding peritumoral vasogenic edema or supratentorial hydrocephalus. The imaging features represent a solid-cystic posterior fossa tumor pattern (such as pilocytic astrocytoma pattern vs. ependymoma pattern vs. broad embryonal differential), requiring formal histopathological and molecular correlation.
+
+---
 
 ## 8. Any other
-- **Differential Diagnoses:** Pilocytic astrocytoma, diffuse/infiltrative peduncular or brainstem glioma, ependymoma, or medulloblastoma/embryonal tumor (listed as radiologic possibilities).
-- **Reference-Report Comparison:** Not assessable (no radiologist reference report was supplied).
-- **Clinical / Pathology / Molecular Correlation:** Histopathological analysis and molecular testing (such as *BRAF* status or histone mutation profiling) are necessary to determine definitive WHO classification.
-- **Radiologist Review Items:** Whole-spine MRI evaluation is recommended to exclude cerebrospinal fluid dissemination given the posterior fossa intraventricular involvement.
+- **Differential considerations:** Pilocytic astrocytoma, ependymoma, medulloblastoma, atypical teratoid/rhabdoid tumor (AT/RT).
+- **Reference-report comparison:** Not applicable (no original radiologist reference report was supplied for comparison).
+- **Technical/Clinical correlation requested:** Histopathological tissue diagnosis, molecular testing, and susceptibility-weighted imaging (SWI) to evaluate for microhemorrhage.
+
+---
 
 ## 9. Tumor segmentation and quantitative measurements
 
-| Segmentation Component | Volume (mL) | Voxel Count |
-| :--- | :--- | :--- |
-| **Enhancing Tumor (ET)** | 15.451 | 15,451 |
-| **Non-Enhancing Tumor (NET)** | 22.986 | 22,986 |
-| **Central Cavity (CC)** | 2.833 | 2,833 |
-| **Peritumoral Edema (ED)** | 0.000 | 0 |
-| **Tumor Core (TC)** | 41.27 | 41,270 |
-| **Whole Tumor (WT)** | 41.27 | 41,270 |
+| Component | Label ID | Voxel Count | Volume (mL) | Volume (mm³) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Enhancing Tumor (ET)** | 1 | 15,451 | 15.451 | 15,451.0 |
+| **Non-Enhancing Tumor (NET)** | 2 | 22,986 | 22.986 | 22,986.0 |
+| **Cystic / Necrotic Component (CC)** | 3 | 2,833 | 2.833 | 2,833.0 |
+| **Peritumoral Edema (ED)** | 4 | 0 | 0.000 | 0.0 |
+| **TC (ET + NET + CC)** | ET + NET + CC | 41,270 | 41.270 | 41,270.0 |
+| **WT (ET + NET + CC + ED)** | ET + NET + CC + ED | 41,270 | 41.270 | 41,270.0 |
 
-*Note: All measurements are derived from automated model segmentations. TC (union of ET, NET, CC) and WT (union of TC and ED) represent composite total volumes and must not be summed with component labels. Peritumoral edema (ED) is reported as zero as no ED voxels were identified.*
+*Note: ED is measured at 0.000 mL.*
+
+Whole tumor (WT) size: 58.0 x 54.0 x 46.0 mm (5.80 x 5.40 x 4.60 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+
+---
 
 ## 10. Anatomical distribution / spatial overlap
-Top automated atlas overlaps (SynthSeg spatial correspondence):
-- **Brain-stem:** 11.732 mL overlap (28.43% of total tumor volume; occupies 59.91% of total brainstem structure).
-- **CSF Space:** 11.095 mL overlap (26.88% of total tumor volume; occupies 6.11% of total CSF volume).
-- **Right Cerebellum Cortex:** 6.857 mL overlap (16.62% of total tumor volume; occupies 11.72% of structure).
-- **Right Cerebellum White Matter:** 1.473 mL overlap (3.57% of total tumor volume; occupies 15.78% of structure).
-- **Left Cerebellum Cortex:** 1.337 mL overlap (3.24% of total tumor volume; occupies 2.03% of structure).
 
-*Spatial overlap metrics reflect anatomical correspondence following grid alignment and do not establish histological invasion or parenchymal destruction.*
+### Top SynthSeg Anatomical Overlaps for Whole Tumor (WT)
+1. **Brain-stem:** 11.732 mL overlap (28.43% of tumor volume; 59.91% of anatomical region occupied)
+2. **CSF (Cisternal / Ventricular Spaces):** 11.095 mL overlap (26.88% of tumor volume; 6.11% of anatomical region occupied)
+3. **Right Cerebellum Cortex:** 6.857 mL overlap (16.61% of tumor volume; 11.72% of anatomical region occupied)
+4. **Right Cerebellum White Matter:** 1.473 mL overlap (3.57% of tumor volume; 15.78% of anatomical region occupied)
+5. **Left Cerebellum Cortex:** 1.337 mL overlap (3.24% of tumor volume; 2.03% of anatomical region occupied)
+
+*Cautionary Note: Voxel-wise spatial overlap reflects spatial co-registration between the tumor mask and automated anatomical atlas segmentation grids. Overlap does not establish histological tissue invasion or destruction.*
+
+---
 
 ## 11. Image, segmentation, and anatomical QC
-- **Image Quality:** Co-registered axial panels and multiplanar post-contrast reconstructions display high spatial resolution and contrast differentiation.
-- **Mask Concordance:** Automated subcomponent masks (ET, NET, CC, WT) align accurately with visual signal boundaries across T1c and T2-FLAIR sequences.
-- **SynthSeg Regional Quality Control:** Regional QC scores for general white matter (0.8446), general grey matter (0.7277), CSF (0.7012), cerebellum (0.8686), brainstem (0.7757), thalamus (0.8237), putamen/pallidum (0.9378), and hippocampus/amygdala (0.8456) confirm reliable atlas registration. QC scores measure segmentation fit quality and do not reflect clinical confidence.
+- **SynthSeg Regional Quality Control Scores:**
+ - Putamen + Pallidum: 0.9378
+ - Cerebellum: 0.8686
+ - Hippocampus + Amygdala: 0.8456
+ - General White Matter: 0.8446
+ - Thalamus: 0.8237
+ - Brainstem: 0.7757
+ - General Grey Matter: 0.7277
+ - General CSF: 0.7012
+- **QC Interpretation:** Automated regional segmentation quality scores reflect technical algorithmic registration and regional clarity. They do not represent diagnostic confidence or tumor probability.
+
+---
 
 ## 12. Limitations and data discrepancies
-- **Demographics & Clinical Data:** Patient age, sex, clinical history, and histopathological findings were not provided.
-- **Sequence Limitations:** Lack of susceptibility-weighted sequences (SWI/T2*) prevents evaluation for subtle microhemorrhage or calcifications. Advanced imaging (perfusion/diffusion MRI) was not supplied.
-- **Model-Derived Data:** Spatial overlap calculations are computational estimates and should not be interpreted as definitive tissue infiltration.
+- **Missing Data:** Clinical history, age, sex, DWI/ADC sequences, and SWI/T2* sequences were not supplied.
+- **Diagnostic Limits:** Microhemorrhage cannot be assessed without susceptibility-weighted sequences. Restricted diffusion and cellularity cannot be assessed without DWI/ADC maps.
+- **Registration / Segmentation Limits:** Cisternal tumor extension overlaps with automated CSF labels; brainstem overlap includes both exophytic displacement and potential parenchymal involvement.
+
+---
 
 ## 13. Review checklist
-- [ ] Confirm lesion epicenter (middle cerebellar peduncle vs. primary brainstem/pontine origin).
-- [ ] Verify non-enhancing tumor (NET) boundaries within the brainstem on T2-FLAIR.
-- [ ] Assess fourth ventricle obstruction severity and evaluate need for CSF diversion.
-- [ ] Review indication for full neuroaxis (spinal) MRI staging.
+- [ ] Confirm lateralization centered on patient's right side using native MRI orientation markers.
+- [ ] Distinguish exophytic CPA mass effect on the brainstem from true intraparenchymal infiltration of the hemipons and hemimedulla.
+- [ ] Verify absence of supratentorial obstructive hydrocephalus on complete non-cropped volume images.
+- [ ] Assess spatial relationships of the mass with right CPA neurovascular structures for surgical planning.
+- [ ] Obtain SWI/T2* and DWI sequences if available to evaluate microhemorrhage and restricted diffusion.

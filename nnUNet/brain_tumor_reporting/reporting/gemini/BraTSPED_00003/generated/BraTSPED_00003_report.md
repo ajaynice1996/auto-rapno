@@ -1,5 +1,5 @@
 # Brain MRI Report — Research Draft
-**Subject/Case ID:** BraTSPED_00003  
+**Subject/Case ID:** BraTSPED_00003 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
@@ -14,21 +14,21 @@ The following MRI sequences were supplied for evaluation:
 ---
 
 ## 2. Findings
-* **Lesion Location, Laterality, and Morphology:**  
-  A well-circumscribed, mass-like intra-axial lesion centered within the cortical-subcortical region and adjacent white matter of the frontoparietal lobe is identified (most prominent on axial slices 84–110, coronal slices 125–146, sagittal slices 149–172).  
-  *Note on laterality discrepancy:* The Stage 1 textual image interpretation describes the lesion in the right frontoparietal region, whereas the automated anatomical atlas segmentation registers the spatial overlap to left-sided structures (e.g., `ctx-lh-precentral` and `left cerebral white matter`). Human radiologist verification of image orientation and anatomical laterality is required.
+* **Lesion Location, Laterality, and Morphology:** 
+ A well-circumscribed, mass-like intra-axial lesion centered within the cortical-subcortical region and adjacent white matter of the frontoparietal lobe is identified (most prominent on axial slices 84–110, coronal slices 125–146, sagittal slices 149–172). 
+ *Note on laterality discrepancy:* The Stage 1 textual image interpretation describes the lesion in the right frontoparietal region, whereas the automated anatomical atlas segmentation registers the spatial overlap to left-sided structures (e.g., `ctx-lh-precentral` and `left cerebral white matter`). Human radiologist verification of image orientation and anatomical laterality is required.
 
-* **Signal Characteristics:**  
-  * **T1n (pre-contrast):** The lesion displays predominantly hypointense to slightly isointense signal relative to normal brain parenchyma.  
-  * **T1c (post-contrast):** Demonstrates intense, near-complete, hyperintense contrast enhancement occupying the vast majority of the solid tumor volume.  
-  * **T2f (FLAIR):** Displays prominent, relatively uniform T2/FLAIR hyperintensity within the main tumor mass, surrounded by a subtle, narrow perilesional rim of FLAIR hyperintensity.  
-  * **T2w:** Intensely hyperintense signal throughout the mass with clear outer contours.
+* **Signal Characteristics:** 
+ * **T1n (pre-contrast):** The lesion displays predominantly hypointense to slightly isointense signal relative to normal brain parenchyma. 
+ * **T1c (post-contrast):** Demonstrates intense, near-complete, hyperintense contrast enhancement occupying the vast majority of the solid tumor volume. 
+ * **T2f (FLAIR):** Displays prominent, relatively uniform T2/FLAIR hyperintensity within the main tumor mass, surrounded by a subtle, narrow perilesional rim of FLAIR hyperintensity. 
+ * **T2w:** Intensely hyperintense signal throughout the mass with clear outer contours.
 
-* **Internal Components:**  
-  The lesion is predominantly solid and intensely enhancing. Automated segmentation measures an enhancing tumor (ET) volume of 13.734 mL. Non-enhancing tumor (NET) is measured as a small 1.038 mL region along the inferior-medial rim. No cystic component (CC) is present (0.0 mL).
+* **Internal Components:** 
+ The lesion is predominantly solid and intensely enhancing. Automated segmentation measures an enhancing tumor (ET) volume of 13.734 mL. Non-enhancing tumor (NET) is measured as a small 1.038 mL region along the inferior-medial rim. No cystic component (CC) is present (0.0 mL).
 
-* **Peritumoral Edema and Mass Effect:**  
-  Peritumoral edema (ED) is minimal, measured by automated segmentation at 1.83 mL surrounding the anteromedial margin. Mild local sulcal effacement is observed, alongside minimal effacement/compression of the adjacent lateral ventricle body. No hydrocephalus, herniation, or significant midline shift is present.
+* **Peritumoral Edema and Mass Effect:** 
+ Peritumoral edema (ED) is minimal, measured by automated segmentation at 1.83 mL surrounding the anteromedial margin. Mild local sulcal effacement is observed, alongside minimal effacement/compression of the adjacent lateral ventricle body. No hydrocephalus, herniation, or significant midline shift is present.
 
 ---
 
@@ -69,8 +69,8 @@ Intensely enhancing, well-demarcated frontoparietal intra-axial tumor displaying
 
 ## 8. Any other
 * **Differential Diagnoses (for radiologist consideration):**
-  - High-grade glioma (e.g., pediatric-type diffuse high-grade glioma).
-  - Circumscribed low-grade glioma with intense enhancement (e.g., ganglioglioma, pilocytic astrocytoma, or pleomorphic xanthoastrocytoma).
+ - High-grade glioma (e.g., diffuse high-grade glioma).
+ - Circumscribed low-grade glioma with intense enhancement (e.g., ganglioglioma, pilocytic astrocytoma, or pleomorphic xanthoastrocytoma).
 * **Reference Report Comparison:** Not assessable; no radiologist reference report was supplied for this case.
 * **Clinical / Pathology / Molecular Correlation:** Histopathological examination with molecular profiling (such as IDH status, histone gene alterations, or BRAF alterations) is required for definitive diagnostic classification.
 
@@ -78,18 +78,16 @@ Intensely enhancing, well-demarcated frontoparietal intra-axial tumor displaying
 
 ## 9. Tumor segmentation and quantitative measurements
 
-All measurements are derived from automated computational models aligned to the 1.0 mm³ isotropic T1 reference grid (shape: 240 × 240 × 155).
-
 | Component | Label Values | Volume (mL) | Voxel Count | Volume (mm³) | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **ET** (Enhancing Tumor) | 1 | 13.734 | 13,734 | 13,734.0 | Present (red overlay) |
 | **NET** (Non-Enhancing Tumor) | 2 | 1.038 | 1,038 | 1,038.0 | Present (lime overlay) |
 | **CC** (Cystic Cavity) | 3 | 0.0 | 0 | 0.0 | Absent |
 | **ED** (Peritumoral Edema) | 4 | 1.83 | 1,830 | 1,830.0 | Present (yellow overlay) |
-| **TC** (Tumor Core) | 1, 2, 3 | 14.772 | 14,772 | 14,772.0 | Composite total (ET+NET+CC) |
-| **WT** (Whole Tumor) | 1, 2, 3, 4 | 16.602 | 16,602 | 16,602.0 | Composite total (TC+ED) |
+| **TC (ET + NET + CC)** | 1, 2, 3 | 14.772 | 14,772 | 14,772.0 | ET + NET + CC |
+| **WT (ET + NET + CC + ED)** | 1, 2, 3, 4 | 16.602 | 16,602 | 16,602.0 | ET + NET + CC + ED |
 
-*Note: TC and WT represent composite model totals and must not be summed with component sub-labels.*
+Whole tumor (WT) size: 33.0 x 31.0 x 31.0 mm (3.30 x 3.10 x 3.10 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
@@ -104,39 +102,39 @@ The automated atlas overlap results (nearest-neighbour alignment to T1 reference
 ### Top Regional Overlaps by Component
 
 * **Enhancing Tumor (ET, 13.734 mL):**
-  - `ctx-lh-precentral`: 6.218 mL | 45.2745% of ET | 39.8079% of anatomy occupied
-  - `left cerebral white matter`: 3.141 mL | 22.8702% of ET | 1.9153% of anatomy occupied
-  - `CSF`: 1.851 mL | 13.4775% of ET | 1.1132% of anatomy occupied
-  - `ctx-lh-postcentral`: 1.723 mL | 12.5455% of ET | 18.7568% of anatomy occupied
-  - `ctx-lh-supramarginal`: 0.403 mL | 2.9343% of ET | 5.5236% of anatomy occupied
+ - `ctx-lh-precentral`: 6.218 mL | 45.2745% of ET | 39.8079% of anatomy occupied
+ - `left cerebral white matter`: 3.141 mL | 22.8702% of ET | 1.9153% of anatomy occupied
+ - `CSF`: 1.851 mL | 13.4775% of ET | 1.1132% of anatomy occupied
+ - `ctx-lh-postcentral`: 1.723 mL | 12.5455% of ET | 18.7568% of anatomy occupied
+ - `ctx-lh-supramarginal`: 0.403 mL | 2.9343% of ET | 5.5236% of anatomy occupied
 
 * **Non-Enhancing Tumor (NET, 1.038 mL):**
-  - `left cerebral white matter`: 0.536 mL | 51.6378% of NET | 0.3268% of anatomy occupied
-  - `ctx-lh-postcentral`: 0.246 mL | 23.6994% of NET | 2.678% of anatomy occupied
-  - `ctx-lh-supramarginal`: 0.14 mL | 13.4875% of NET | 1.9189% of anatomy occupied
-  - `ctx-lh-precentral`: 0.107 mL | 10.3083% of NET | 0.685% of anatomy occupied
-  - `right cerebral white matter`: 0.005 mL | 0.4817% of NET | 0.0032% of anatomy occupied
+ - `left cerebral white matter`: 0.536 mL | 51.6378% of NET | 0.3268% of anatomy occupied
+ - `ctx-lh-postcentral`: 0.246 mL | 23.6994% of NET | 2.678% of anatomy occupied
+ - `ctx-lh-supramarginal`: 0.14 mL | 13.4875% of NET | 1.9189% of anatomy occupied
+ - `ctx-lh-precentral`: 0.107 mL | 10.3083% of NET | 0.685% of anatomy occupied
+ - `right cerebral white matter`: 0.005 mL | 0.4817% of NET | 0.0032% of anatomy occupied
 
 * **Peritumoral Edema (ED, 1.83 mL):**
-  - `left cerebral white matter`: 1.035 mL | 56.5574% of ED | 0.6311% of anatomy occupied
-  - `ctx-lh-postcentral`: 0.517 mL | 28.2514% of ED | 5.6281% of anatomy occupied
-  - `ctx-lh-precentral`: 0.186 mL | 10.1639% of ED | 1.1908% of anatomy occupied
-  - `CSF`: 0.091 mL | 4.9727% of ED | 0.0547% of anatomy occupied
-  - `ctx-lh-supramarginal`: 0.001 mL | 0.0546% of ED | 0.0137% of anatomy occupied
+ - `left cerebral white matter`: 1.035 mL | 56.5574% of ED | 0.6311% of anatomy occupied
+ - `ctx-lh-postcentral`: 0.517 mL | 28.2514% of ED | 5.6281% of anatomy occupied
+ - `ctx-lh-precentral`: 0.186 mL | 10.1639% of ED | 1.1908% of anatomy occupied
+ - `CSF`: 0.091 mL | 4.9727% of ED | 0.0547% of anatomy occupied
+ - `ctx-lh-supramarginal`: 0.001 mL | 0.0546% of ED | 0.0137% of anatomy occupied
 
 * **Tumor Core (TC, 14.772 mL):**
-  - `ctx-lh-precentral`: 6.325 mL | 42.8175% of TC | 40.493% of anatomy occupied
-  - `left cerebral white matter`: 3.677 mL | 24.8917% of TC | 2.2421% of anatomy occupied
-  - `ctx-lh-postcentral`: 1.969 mL | 13.3293% of TC | 21.4348% of anatomy occupied
-  - `CSF`: 1.852 mL | 12.5372% of TC | 1.1138% of anatomy occupied
-  - `ctx-lh-supramarginal`: 0.543 mL | 3.6759% of TC | 7.4424% of anatomy occupied
+ - `ctx-lh-precentral`: 6.325 mL | 42.8175% of TC | 40.493% of anatomy occupied
+ - `left cerebral white matter`: 3.677 mL | 24.8917% of TC | 2.2421% of anatomy occupied
+ - `ctx-lh-postcentral`: 1.969 mL | 13.3293% of TC | 21.4348% of anatomy occupied
+ - `CSF`: 1.852 mL | 12.5372% of TC | 1.1138% of anatomy occupied
+ - `ctx-lh-supramarginal`: 0.543 mL | 3.6759% of TC | 7.4424% of anatomy occupied
 
 * **Whole Tumor (WT, 16.602 mL):**
-  - `ctx-lh-precentral`: 6.511 mL | 39.2182% of WT | 41.6837% of anatomy occupied
-  - `left cerebral white matter`: 4.712 mL | 28.3821% of WT | 2.8732% of anatomy occupied
-  - `ctx-lh-postcentral`: 2.486 mL | 14.9741% of WT | 27.0629% of anatomy occupied
-  - `CSF`: 1.943 mL | 11.7034% of WT | 1.1686% of anatomy occupied
-  - `ctx-lh-supramarginal`: 0.544 mL | 3.2767% of WT | 7.4561% of anatomy occupied
+ - `ctx-lh-precentral`: 6.511 mL | 39.2182% of WT | 41.6837% of anatomy occupied
+ - `left cerebral white matter`: 4.712 mL | 28.3821% of WT | 2.8732% of anatomy occupied
+ - `ctx-lh-postcentral`: 2.486 mL | 14.9741% of WT | 27.0629% of anatomy occupied
+ - `CSF`: 1.943 mL | 11.7034% of WT | 1.1686% of anatomy occupied
+ - `ctx-lh-supramarginal`: 0.544 mL | 3.2767% of WT | 7.4561% of anatomy occupied
 
 *Spatial overlap reflects computational intersection and does not establish histological tissue invasion or destruction.*
 
