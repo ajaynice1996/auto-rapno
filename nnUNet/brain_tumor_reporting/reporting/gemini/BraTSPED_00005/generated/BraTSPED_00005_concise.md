@@ -6,48 +6,48 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A bulky, expansile mass is centered in the midline within the third ventricle and hypothalamic-chiasmatic / suprasellar region. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is heterogeneous enhancement, and cystic or necrotic components are present. There is no significant surrounding edema. Local mass effect compresses the lateral ventricle, and there is no midline shift. Hydrocephalus is present.
+A midline-centered solid-cystic mass with slight leftward extension is centered within the hypothalamic / third-ventricular diencephalic region. The lesion is T2/FLAIR hyperintense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is minimal. Local mass effect compresses the third ventricle, and there is no hemorrhage or midline shift. Hydrocephalus is present.
 
 ## 3. Impression
-1. Heterogeneous, intensely contrast-enhancing midline mass centered in the third ventricle and hypothalamic-chiasmatic region, causing severe mass effect on adjacent diencephalic structures.
-2. Severe obstructive supratentorial ventriculomegaly with marked expansion of the lateral ventricles bilaterally and periventricular T2-FLAIR hyperintensity consistent with transependymal CSF transudation.
+1. Midline hypothalamic / third-ventricular diencephalic solid-cystic mass with slight leftward extension into the thalami.
+2. Severe secondary obstructive supratentorial hydrocephalus secondary to third-ventricular outflow obstruction, with marked dilatation of the bilateral lateral ventricles and temporal horns, and prominent periventricular transependymal T2/FLAIR signal.
 
 ## 4. Type
-Intraventricular / suprasellar hyperenhancing midline mass (radiologic impression, not histopathologic diagnosis).
+Midline hypothalamic-suprasellar / third-ventricular solid-cystic neuroepithelial lesion pattern (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Deep midline, third ventricular / hypothalamic-chiasmatic region, abutting bilateral thalami. Expansile mass with relatively defined gross anatomical boundaries within the ventricular system.
+Deep midline diencephalic (hypothalamic / third-ventricular), extending into bilateral thalami (left > right) and left ventral diencephalon. Well-marginated, lobulated solid-cystic mass.
 
 ## 6. Grade
-The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). A numeric WHO CNS grade is not assigned from imaging.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
 | :--- | ---: |
-| ET | 13.586 |
-| NET | 5.274 |
-| CC | 0.002 |
+| ET | 12.095 |
+| NET | 1.327 |
+| CC | 3.817 |
 | ED | 0.000 |
-| TC (ET + NET + CC) | 18.862 |
-| WT (ET + NET + CC + ED) | 18.862 |
+| TC (ET + NET + CC) | 17.239 |
+| WT (ET + NET + CC + ED) | 17.239 |
 
-Whole tumor (WT) size: 34.0 x 26.0 x 50.0 mm (3.40 x 2.60 x 5.00 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+Whole tumor (WT) size: 33.0 x 28.0 x 48.0 mm (3.30 x 2.80 x 4.80 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
-- CSF: 4.629 mL overlap (24.5% of WT).
-- right cerebral white matter: 2.669 mL overlap (14.2% of WT).
-- left thalamus: 2.335 mL overlap (12.4% of WT).
+- CSF: 3.959 mL overlap (23.0% of WT).
+- right cerebral white matter: 2.509 mL overlap (14.6% of WT).
+- left thalamus: 2.366 mL overlap (13.7% of WT).
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-Bulky, heterogeneously enhancing midline third ventricular mass causing marked obstructive hydrocephalus and bilateral thalamic mass effect.
+A midline-centered solid-cystic hypothalamic/third-ventricular diencephalic mass causing severe obstructive supratentorial hydrocephalus, displaying vivid heterogeneous rim enhancement, central non-enhancing fluid cavities, and minimal peritumoral vasogenic edema.
 
 ## 10. Any other
-- Differential Diagnoses: Pilocytic astrocytoma, diffuse midline glioma, ependymoma, subependymal giant cell astrocytoma, or glioneuronal neoplasm (marked as possibilities).
-- Clinical/Molecular Correlation: Histopathological sampling and molecular testing (such as BRAF or histone mutation analysis) are required for definitive classification, as hypothesized by standard clinical guidelines.
+- Differential Considerations: Pilomyxoid astrocytoma, pilocytic astrocytoma, low-grade hypothalamic/diencephalic glioma, rosette-forming glioneuronal tumor, or other diencephalic neuroepithelial tumors.
+- Clinical/Pathology Correlation: Histopathological verification and molecular profiling (e.g., BRAF gene fusion/mutation testing) are required for definitive diagnosis.
 
 ## 11. Review checklist
-- [ ] Hydrocephalus Severity: Confirm degree of lateral ventricular expansion and necessity of immediate neurosurgical intervention for CSF diversion.
-- [ ] Enhancement Boundaries: Validate ET mask alignment against raw T1c images along the thalamic and hypothalamic interfaces.
-- [ ] CC Label Verification: Visually check raw T1c and T2w images to determine if the 10-voxel CC component represents a true microcystic cavity.
-- [ ] Inferior Lesion Margin: Evaluate tumor extension relative to the optic chiasm, pituitary stalk, and ventral brainstem.
+- [ ] Confirm tumor epicenter within the hypothalamic / third-ventricular region versus primary thalamic tumor with ventricular extension.
+- [ ] Urgent radiologist verification of severe obstructive supratentorial hydrocephalus for potential surgical CSF diversion/ventricular drainage.
+- [ ] Confirm differentiation of periventricular transependymal T2-FLAIR signal from true peritumoral vasogenic white matter edema.
+- [ ] Verify laterality (midline-centered with slight leftward extension).

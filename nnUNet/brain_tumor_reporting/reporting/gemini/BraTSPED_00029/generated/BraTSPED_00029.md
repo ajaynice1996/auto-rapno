@@ -5,95 +5,117 @@
 ---
 
 ## 1. Examination and available data
-- Native T1-weighted (T1n)
-- Post-contrast T1-weighted (T1c)
+Supplied MRI sequences:
+- T1-weighted pre-contrast (T1n)
+- T1-weighted post-contrast (T1c)
 - T2-weighted (T2w)
-- T2-FLAIR (T2f)
+- T2-weighted FLAIR (T2f)
 
 ---
 
 ## 2. Findings
-- **Lesion Location and Laterality:** Centered within the left thalamus (left deep nuclear region), with spatial extent into the left thalamo-capsular junction and adjacent left cerebral white matter. The lesion centroid is offset -9.26 mm to the left of the anatomical midline, confirmed by burned-in directional markers.
-- **Morphology and Margins:** Rounded, solid-cystic mass with well-demarcated outer margins and a central non-enhancing fluid cavity.
-- **Sequence-Specific Signal Characteristics:**
- - **T1n:** Intrinsic signal is predominantly hypointense to isointense relative to adjacent normal deep gray matter. No focal intrinsic T1 hyperintensity suggestive of acute blood products or dense calcification is identified prior to contrast administration.
- - **T1c:** Comparison of pre-contrast T1n with post-contrast T1c images confirms clear contrast uptake. The mass demonstrates a prominent, thick, irregular peripheral ring and nodular enhancement surrounding a central non-enhancing core.
- - **T2w:** The mass displays high signal intensity with a markedly hyperintense central region corresponding to the non-enhancing core seen on T1c.
- - **T2f:** Markedly hyperintense signal within the primary left thalamic mass, sharply delineated from adjacent neural structures.
-- **Hemorrhage:** No convincing T1-hyperintense blood products are identified on native T1n images. Microhemorrhage or subtle blood degradation products cannot be fully excluded due to the absence of susceptibility-weighted sequences (SWI/T2*).
-- **Surrounding Edema:** Perilesional vasogenic edema is minimal to absent; T2-FLAIR hyperintensity is largely restricted to the mass itself without significant extension into surrounding lobar white matter (model-derived edema volume: 0.000 mL).
-- **Mass Effect and Ventricular System:** Mild local mass effect with compression of the left lateral ventricle body/floor and the left lateral wall of the third ventricle. No trapped ventricular horns, frank obstructive hydrocephalus, or significant subfalcine midline shift are identified on the available images.
+The primary lesion is centered within the deep left thalamus (epicenter side confirmed on burned-in MRI orientation markers; centroid offset -9.32 mm from midline). Extent includes lateral projection into the adjacent left cerebral white matter and deep ventral diencephalon, with medial projection causing mild displacement of the left lateral ventricle and third ventricle. Morphologically, it forms a well-demarcated, rounded solid-cystic mass featuring a thick peripheral enhancing wall around a central fluid cavity, without peritumoral vasogenic edema in surrounding white matter, causing local deep mass effect without hydrocephalus or midline shift.
+
+Sequence-specific signal and imaging characteristics:
+- **Lesion location and laterality:** Left-sided deep nuclear lesion with epicenter in the left thalamus, extending laterally into adjacent left cerebral white matter and deep ventral diencephalon.
+- **Morphology and margins:** Well-circumscribed, rounded-to-oval mass with clear outer margins.
+- **Sequence-specific signal:** T1n shows a hypointense-to-isointense outer solid rim and a hypointense central core. T2w and T2-FLAIR demonstrate an intensely hyperintense central fluid cavity with intermediate T2/FLAIR signal in the solid peripheral wall.
+- **Enhancement pattern:** Contrast enhancement is **present**. On comparison of T1n with T1c, the mass exhibits a prominent, thick, peripheral ring-like enhancement pattern surrounding the central fluid cavity.
+- **Solid, cystic, or necrotic appearance:** Cyst or necrosis is **present**, identified on T1c, T2w, and T2-FLAIR as a central fluid-like cavity. A solid component is **present**, formed by the peripheral enhancing wall.
+- **Hemorrhage:** Macroscopic blood products are **absent** on T1n (no intrinsic pre-contrast T1 hyperintensity). Microhemorrhage is **not assessable** due to the absence of susceptibility-weighted imaging (SWI/T2*).
+- **Surrounding edema:** Surrounding peritumoral vasogenic edema is **absent** (no finger-like T2-FLAIR hyperintensity extending into adjacent white matter beyond the visual tumor margin).
+- **Mass effect:** Mass effect is **present**, causing local compression of the left thalamic region, left lateral ventricle, and third ventricle.
+- **Midline shift:** Midline shift is **absent**; septum pellucidum and third ventricle remain aligned at the midline.
+- **Hydrocephalus:** Hydrocephalus is **absent**; lateral ventricles and temporal horns are not dilated.
+
+**Required separate ventricular statements:**
+- *Local ventricular compression or effacement:* **Present** (mild local compression of the left lateral ventricle body/atrium and left margin of the third ventricle).
+- *Third-ventricle, aqueduct, or fourth-ventricle obstruction:* **Absent** (no complete CSF pathway occlusion).
+- *Temporal-horn or lateral-ventricle dilatation:* **Absent** (ventricles are within non-dilated limits).
+- *Transependymal T2/FLAIR signal:* **Absent**.
 
 ---
 
 ## 3. Impression
-1. Well-circumscribed, solid-cystic mass centered in the left thalamus displaying a thick, irregular peripheral ring and nodular pattern of enhancement surrounding a central non-enhancing/cystic cavity, with minimal to absent surrounding vasogenic edema.
-2. In a presentation, differential diagnoses for a deep midline/thalamic solid-cystic ring-enhancing lesion include diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma, or other glial/glioneuronal neoplasms. Definitive diagnosis requires histopathological and molecular characterization.
+1. Well-circumscribed, enhancing, solid-cystic left thalamic mass featuring thick peripheral ring-like enhancement surrounding a central fluid cavity.
+2. Complete absence of peritumoral vasogenic edema in surrounding cerebral white matter.
+3. Local deep mass effect with mild compression of the third ventricle and left lateral ventricle, without hydrocephalus or midline shift.
+4. Provisional imaging pattern favors a deep solid-cystic low-grade neuroepithelial neoplasm (such as a pilocytic astrocytoma pattern or deep ganglioglioma) over a high-grade process, though neuroimaging alone cannot provide a definitive histopathologic or molecular diagnosis.
 
 ---
 
 ## 4. Type
-Thalamic solid-cystic, peripheral ring-enhancing mass (radiologic impression, not histopathologic diagnosis).
+
+Left thalamic solid-cystic enhancing lesion pattern (*radiologic impression, not histopathologic diagnosis*). Site-based differential considerations include low-grade neuroepithelial neoplasms such as a pilocytic astrocytoma pattern or deep glioneuronal tumor (e.g., ganglioglioma). A high-grade neuroepithelial neoplasm is considered less likely given the well-defined circumscription and complete absence of peritumoral edema.
 
 ---
 
 ## 5. Characterization
-- **Location:** Deep-seated, centered in the left thalamus / left thalamo-capsular region.
-- **Circumscription:** Well-demarcated outer margins.
-- **Structure:** Mixed solid-cystic mass with a central fluid-intensity core.
-- **Signal:** T1 hypointense-to-isointense, T2/FLAIR hyperintense.
-- **Enhancement:** Heterogeneous, thick peripheral ring and nodular enhancement.
-- **Edema / Mass Effect:** Minimal perilesional edema; mild local mass effect on the left lateral and third ventricles.
+- **Location:** Deep nuclear site, centered in the left thalamus.
+- **Circumscription:** Well-demarcated, sharply marginated boundaries.
+- **Structure:** Solid-cystic, with a central fluid-like core and a thick peripheral wall.
+- **Signal:** T1 hypointense center, T1 hypointense-to-isointense wall; T2/FLAIR intensely hyperintense center with intermediate T2 wall signal.
+- **Enhancement:** Contrast enhancement is present, demonstrating a peripheral ring-like pattern on T1c.
+- **Edema and Mass Effect:** Vasogenic edema absent; localized deep mass effect present without hydrocephalus or midline shift.
 
 ---
 
 ## 6. Grade
-Radiological grade cannot be estimated. Features indicative of high radiological grade (such as marked vasogenic edema and aggressive/infiltrative margins) are absent; perilesional edema is absent (0.000 mL) and margins are well-demarcated. Contrast enhancement alone cannot be used to infer high radiological grade.
+Radiological grade cannot be estimated from the available imaging data.
+
+*Missing features for higher-grade assignment:* While a central fluid cavity/necrosis is present, marked vasogenic peritumoral edema and aggressive/infiltrative margins are absent. Contrast enhancement alone is insufficient to establish a higher grade.
 
 ---
 
 ## 7. Tumor segmentation and quantitative measurements
 
-| Segmentation Component | Voxel Count | Volume (mm³) | Volume (mL) |
-| :--- | :--- | :--- | :--- |
-| **Enhancing Tumor (ET, label 1)** | 4,288 | 4,288.0 | 4.288 |
-| **Non-Enhancing Tumor (NET, label 2)** | 6,381 | 6,381.0 | 6.381 |
-| **Cystic Component (CC, label 3)** | 1,235 | 1,235.0 | 1.235 |
-| **Perilesional Edema (ED, label 4)** | 0 | 0.0 | 0.000 |
-| **TC (ET + NET + CC)** | 11,904 | 11,904.0 | 11.904 |
-| **WT (ET + NET + CC + ED)** | 11,904 | 11,904.0 | 11.904 |
 
-Whole tumor (WT) size: 32.0 x 27.0 x 29.0 mm (3.20 x 2.70 x 2.90 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+
+
+
+| Component | Label ID | Volume (mL) | Voxel Count |
+| :--- | :--- | :--- | :--- |
+| Enhancing Tumor (ET) | 1 | 4.267 | 4267 |
+| Non-Enhancing Tumor (NET) | 2 | 6.628 | 6628 |
+| Central Cavity (CC) | 3 | 0.674 | 674 |
+| Peritumoral Edema (ED) | 4 | 0.000 | 0 |
+| **TC (ET + NET + CC)** | 1, 2, 3 | 11.569 | 11569 |
+| **WT (ET + NET + CC + ED)** | 1, 2, 3, 4 | 11.569 | 11569 |
+
+Whole tumor (WT) size: 32.0 x 27.0 x 28.0 mm (3.20 x 2.70 x 2.80 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+
+*Note: on absent component:* Peritumoral edema (ED) measured volume is 0.000 mL.*
 
 ---
 
 ## 8. Anatomical distribution / spatial overlap
-Top model-predicted anatomical region spatial overlaps for Whole Tumor (WT volume: 11.904 mL):
-- **Left thalamus:** 6.484 mL overlap (54.47% of total tumor volume; occupies 76.93% of left thalamic anatomical region volume).
-- **Left cerebral white matter:** 3.628 mL overlap (30.48% of total tumor volume; occupies 1.64% of left cerebral white matter volume).
-- **Left lateral ventricle:** 0.608 mL overlap (5.11% of total tumor volume; occupies 11.84% of left lateral ventricle volume).
-- **CSF:** 0.558 mL overlap (4.69% of total tumor volume; occupies 0.34% of CSF space).
-- **Left ventral DC:** 0.219 mL overlap (1.84% of total tumor volume; occupies 5.35% of left ventral DC volume).
+Automated segmentation component spatial overlap summary (top anatomical structures from atlas alignment):
+- **Left Thalamus:** 6.427 mL overlap (55.55% of tumor volume; 76.26% of anatomical region occupied).
+- **Left Cerebral White Matter:** 3.338 mL overlap (28.85% of tumor volume; 1.51% of anatomical region occupied).
+- **Left Lateral Ventricle:** 0.687 mL overlap (5.94% of tumor volume; 13.38% of anatomical region occupied).
+- **CSF:** 0.487 mL overlap (4.21% of tumor volume; 0.30% of anatomical region occupied).
+- **Left Ventral Diencephalon (DC):** 0.227 mL overlap (1.96% of tumor volume; 5.55% of anatomical region occupied).
 
-*Hemispheric Distribution:* Tumor overlap is localized predominantly to the left hemisphere (11.08 mL, 93.1% of WT). 
-*Interpretation Note:* Spatial overlap reflects voxel-wise spatial correspondence on atlas co-registration and does not establish histological tissue invasion or destruction.
+*Definitions:* `percent_tumor_in_anatomy` represents the proportion of total tumor volume residing within the anatomical boundary; `percent_anatomy_occupied` represents the proportion of that anatomical structure occupied by tumor. Spatial overlap indicates anatomical spatial correspondence and does not establish histological invasion.
 
 ---
 
 ## 9. Summary
-Solid-cystic mass centered in the left thalamus exhibiting thick peripheral ring and nodular enhancement around a central non-enhancing core, with minimal perilesional edema and mild local mass effect on adjacent ventricles. The imaging pattern is suspicious for a glial or glioneuronal tumor, requiring histopathological and molecular correlation.
+Well-circumscribed solid-cystic left thalamic lesion exhibiting peripheral contrast enhancement surrounding a central fluid cavity, no peritumoral vasogenic edema, and localized deep mass effect without hydrocephalus. The overall imaging characteristics favor a circumscribed low-grade deep neuroepithelial pattern, requiring histopathologic correlation.
 
 ---
 
 ## 10. Any other
-- **Differential Diagnoses:** Diffuse midline glioma (e.g., H3-altered), thalamic pilocytic astrocytoma, or glioneuronal neoplasm (provisional considerations; pending tissue testing).
-- **Reference-Report Comparison:** Not assessable (no radiologist reference report was supplied for comparison).
-- **Pathology / Molecular Correlation:** Histopathological examination and molecular testing (e.g., H3 K27 status) are recommended for definitive classification.
+- **Differential Diagnoses:** Circumscribed low-grade glial/glioneuronal neoplasm (pilocytic astrocytoma pattern, ganglioglioma) vs. less likely higher-grade neuroepithelial lesion.
+- **Reference-Report Comparison:** Not assessable (no radiologist reference report was supplied).
+- **Clinical / Pathological Correlation:** Histopathological confirmation, WHO grading, and molecular profiling (e.g., H3 K27M, IDH, BRAF) are recommended for definitive diagnosis.
 
 ---
 
 ## 11. Review checklist
-- [ ] Confirm lesion epicenter in left thalamus and assess exact relationship/margin relative to the internal capsule and upper midbrain.
-- [ ] Verify complete absence of surrounding T2-FLAIR vasogenic edema.
-- [ ] Confirm non-enhancing fluid cavity (CC) contours on T1c and T2w multiplanar images.
-- [ ] Review full DICOM series for SWI/DWI sequences if available in clinical archive.
+- [ ] Confirm left thalamic epicenter and laterality on native PACS viewer.
+- [ ] Re-evaluate multiplanar coronal/sagittal images to confirm exact relationship to the left internal capsule.
+- [ ] Verify absence of subtle peritumoral vasogenic edema on FLAIR sequences.
+- [ ] Confirm absence of microhemorrhage or calcification if SWI, T2*, or CT images become available.
+
+Molecular subtype cannot be established from imaging and requires molecular confirmation.

@@ -760,7 +760,7 @@ def load_gemini_api_keys():
 
     add_keys(os.getenv("GEMINI_API_KEYS"))
     add_keys(os.getenv("GEMINI_API_KEY"))
-    for index in range(2, MAX_GEMINI_API_KEYS + 1):
+    for index in range(1, MAX_GEMINI_API_KEYS + 1):
         add_keys(os.getenv(f"GEMINI_API_KEY_{index}"))
 
     _LOADED_API_KEYS[:] = keys
@@ -1105,7 +1105,7 @@ def get_model_and_client():
     if not api_keys:
         raise RuntimeError(
             "No Gemini API keys were found. Set GEMINI_API_KEY and optional "
-            "GEMINI_API_KEY_2, GEMINI_API_KEY_3, or GEMINI_API_KEYS."
+            "GEMINI_API_KEY_1, GEMINI_API_KEY_2, or GEMINI_API_KEYS."
         )
 
     client = RotatingGeminiClient(api_keys, model)

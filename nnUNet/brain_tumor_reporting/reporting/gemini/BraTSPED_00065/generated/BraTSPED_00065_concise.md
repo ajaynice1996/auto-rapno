@@ -6,17 +6,17 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A diffuse, intrinsic, bulbous expansile mass is centered within the pons. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. Surrounding edema is minimal. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift. Hydrocephalus is present.
+The mass is centered in the midline brainstem, demonstrating a negative midline offset of -2.24 mm. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no hydrocephalus or hemorrhage.
 
 ## 3. Impression
-1. Large, expansile, non-enhancing intrinsic pontine mass extending into the midbrain and bilateral middle cerebellar peduncles, causing severe compression of the fourth ventricle and obstructive supratentorial hydrocephalus.
-2. Imaging appearance in this subject is classic for a diffuse intrinsic pontine neoplasm (such as diffuse intrinsic pontine glioma / diffuse midline glioma).
+1. Infiltrative, expansile, non-enhancing mass centered in the pons with extent into the midbrain tegmentum, pontomedullary junction, and bilateral middle cerebellar peduncles.
+2. Prominent local mass effect with effacement of the prepontine cistern and compression of the fourth ventricle, without upstream lateral ventricular dilatation or hydrocephalus.
 
 ## 4. Type
-Intrinsic expansile pontine brainstem neoplasm (radiologic impression, not histopathologic diagnosis; imaging features strongly characteristic of diffuse intrinsic pontine glioma / diffuse midline glioma).
+Diffuse intrinsic pontine / diffuse midline glioma pattern (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Intrinsic deep brainstem (pontine-centered, extending to midbrain, upper medulla, and bilateral middle cerebellar peduncles). Expansile mass-like replacement of pontine parenchyma with expansile, non-infiltrative outward boundaries.
+Deep brainstem (pons epicenter with midbrain tegmentum, pontomedullary junction, and middle cerebellar peduncle involvement). Margins: Ill-defined, infiltrative.
 
 ## 6. Grade
 Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
@@ -40,14 +40,14 @@ Whole tumor (WT) size: 45.0 x 46.0 x 41.0 mm (4.50 x 4.60 x 4.10 cm) (L x W x D)
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-Expansile non-enhancing intrinsic pontine brainstem mass causing severe compression of the fourth ventricle, basilar artery engulfment, and obstructive supratentorial ventriculomegaly with transependymal CSF flow.
+Expansile, non-enhancing, infiltrative brainstem mass centered in the pons with midbrain and bilateral middle cerebellar peduncular extension, causing fourth ventricular compression without hydrocephalus.
 
 ## 10. Any other
-- Differential Considerations: Diffuse intrinsic pontine glioma (DIPG) / Diffuse midline glioma (DMG, H3 K27-altered) is the primary radiological differential diagnosis.
-- Molecular Correlation: Molecular testing (e.g., H3 K27M mutation status) is required for definitive WHO classification.
+- Possible Differential Diagnoses: Diffuse midline glioma (e.g., H3 K27M-altered) versus diffuse low-grade brainstem glioma (e.g., diffuse astrocytoma).
+- Clinical/Pathology/Molecular Correlation: Histopathological examination and molecular testing (such as H3 K27 status) are required for definitive WHO diagnostic categorization.
 
 ## 11. Review checklist
-- [ ] Confirm severe effacement of the fourth ventricle and degree of obstructive hydrocephalus for potential urgent neurosurgical intervention / CSF diversion.
-- [ ] Confirm absence of subtle punctate enhancement or leptomeningeal enhancement on high-resolution T1c images.
-- [ ] Verify extent of bilateral middle cerebellar peduncle involvement and superior extension into midbrain tectum/peduncles.
-- [ ] Confirm encasement/displacement of the basilar artery along the ventral pontine surface.
+- [ ] Confirm upper brainstem (midbrain tegmentum) and lower (pontomedullary junction) boundaries on sagittal T1c images.
+- [ ] Verify complete absence of subtle focal enhancement within the pontine expansion on thin-slice post-contrast T1c images.
+- [ ] Monitor fourth ventricular effacement for potential future development of obstructive hydrocephalus.
+- [ ] Confirm ET (0.001 mL) and ED (0.001 mL) components as algorithm noise requiring no clinical documentation in Findings.

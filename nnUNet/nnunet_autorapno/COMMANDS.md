@@ -161,7 +161,7 @@ Gemini receives the condensed pattern and correction files, not the full PDF.
 
 Gemini API keys stay in
 `../brain_tumor_reporting/reporting/gemini/.env`. Keep that file private.
-Add extra keys as `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3`, and so on, or as a
+Add extra keys as `GEMINI_API_KEY_1`, `GEMINI_API_KEY_2`, and so on, or as a
 comma-separated `GEMINI_API_KEYS` list. If the active key expires, is rejected,
 or hits quota, the generator switches to the next key automatically. That choice
 is saved, so later subjects and later runs keep using the new key until it also

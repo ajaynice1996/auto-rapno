@@ -6,48 +6,48 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A large intra-axial mass is centered in the right temporal lobe. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and the lesion is predominantly solid. Surrounding edema is present. Local mass effect compresses the lateral ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
+An expansile intra-axial mass is centered in the right temporal lobe, with its epicenter involving the right temporal cortical-subcortical white matter and temporal gyri. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is present. Local mass effect compresses the third ventricle, and there is no hydrocephalus or hemorrhage. Midline shift is present.
 
 ## 3. Impression
-1. Large, heterogeneously lobulated intra-axial mass centered within the right temporal lobe displaying thick, nodular rim enhancement, central fluid/non-enhancing components, and surrounding white matter T2-FLAIR signal abnormality.
-2. Local mass effect with effacement of adjacent temporal sulci and compression of the right temporal horn, without significant midline shift.
+1. Large expansile solid-cystic intra-axial mass centered in the right temporal lobe (epicenter in cortical-subcortical white matter and temporal gyri).
+2. Heterogeneous T1 hypointensity and T2/FLAIR hyperintensity with low-to-moderate patchy, septal, and partial peripheral enhancement.
 
 ## 4. Type
-Right temporal intra-axial neoplasm (radiologic impression, not histopathologic diagnosis).
+Solid-cystic cortical/subcortical low-grade or glioneuronal tumor pattern (e.g., pleomorphic xanthoastrocytoma [PXA] pattern, ganglioglioma pattern, or low-grade neuroepithelial differential) (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Cortical-subcortical and deep white matter of the right temporal lobe. Irregular peripheral enhancement with perilesional edema boundaries.
+Right temporal lobe, cortical-subcortical white matter, and temporal gyri with deep temporal and insular extension. Circumscription/Margins: Lobulated intra-axial mass with partially circumscribed margins.
 
 ## 6. Grade
-Radiological grade cannot be estimated based on imaging features alone. A numeric WHO CNS grade is not assigned from imaging.
+Radiological grade cannot be estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
 | :--- | ---: |
-| ET | 13.159 |
-| NET | 44.462 |
-| CC | 0.000 |
-| ED | 0.506 |
-| TC (ET + NET + CC) | 57.621 |
-| WT (ET + NET + CC + ED) | 58.127 |
+| ET | 6.631 |
+| NET | 36.166 |
+| CC | 1.692 |
+| ED | 28.678 |
+| TC (ET + NET + CC) | 44.489 |
+| WT (ET + NET + CC + ED) | 73.167 |
 
-Whole tumor (WT) size: 54.0 x 61.0 x 66.0 mm (5.40 x 6.10 x 6.60 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+Whole tumor (WT) size: 66.0 x 50.0 x 74.0 mm (6.60 x 5.00 x 7.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
-- right cerebral white matter: 17.466 mL overlap (30.0% of WT).
-- CSF: 9.431 mL overlap (16.2% of WT).
-- ctx-rh-superiortemporal: 9.142 mL overlap (15.7% of WT).
+- right cerebral white matter: 16.279 mL overlap (22.2% of WT).
+- CSF: 11.608 mL overlap (15.9% of WT).
+- ctx-rh-superiortemporal: 8.030 mL overlap (11.0% of WT).
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-Large, solid intra-axial mass centered in the right temporal lobe exhibiting thick nodular rim enhancement, central non-enhancing change, and surrounding white matter FLAIR hyperintensity causing local mass effect on the right lateral ventricle.
+Expansile solid-cystic intra-axial mass centered in the right temporal lobe with heterogeneous T1 hypointense/T2 hyperintense signal, patchy septal and peripheral enhancement, peritumoral edema, and mass effect causing mild leftward midline shift without hydrocephalus.
 
 ## 10. Any other
-- Differential Diagnoses: neuroepithelial or glial neoplasm.
-- Clinical / Molecular Correlation: Histopathological examination with molecular testing (such as histone mutation status, IDH mutation status, and BRAF alterations) is required for definitive characterization.
+- Differential Considerations: Pleomorphic xanthoastrocytoma (PXA), ganglioglioma, low-grade neuroepithelial tumor, or higher-grade neuroepithelial neoplasm.
+- Correlation Request: Histopathological examination and molecular testing are requested for definitive WHO classification and subtype identification.
 
 ## 11. Review checklist
-- [ ] Confirm lesion laterality (right temporal lobe) on original DICOM headers and burned-in image markers.
-- [ ] Verify boundary between the medial tumor wall and adjacent deep grey structures (basal ganglia, thalamus) and ambient/suprasellar cisterns.
-- [ ] Review automated ET, NET, and ED model mask overlays against native T1, T1c, and T2-FLAIR sequences for accurate delineation.
-- [ ] Evaluate potential minor effacement of adjacent optic tracts or temporal horn compression.
+- [ ] Confirm right temporal cortical-subcortical epicenter and extent into deep temporal white matter and insular region.
+- [ ] Verify distinction between non-enhancing tumor core and peritumoral vasogenic edema on T2-FLAIR.
+- [ ] Confirm absence of macroscopic blood products on pre-contrast T1-weighted images.
+- [ ] Review internal enhancement pattern (patchy/septal vs. true necrotic ring-enhancement).

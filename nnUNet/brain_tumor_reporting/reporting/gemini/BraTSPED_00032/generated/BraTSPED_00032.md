@@ -5,54 +5,60 @@
 ---
 
 ## 1. Examination and available data
-- **T1-weighted native (T1n):** Supplied (axial collage).
-- **T1-weighted post-contrast (T1c):** Supplied (axial collage, multiplanar 3x3).
-- **T2-weighted (T2w):** Supplied (matched axial comparison).
-- **T2-weighted FLAIR (T2f):** Supplied (axial collage, matched axial comparison).
+- Native T1-weighted MRI (T1n)
+- Post-contrast T1-weighted MRI (T1c)
+- T2-weighted FLAIR MRI (T2f)
 
 ---
 
 ## 2. Findings
+A large, well-defined, thick rim-enhancing intra-axial mass is centered in the right parieto-occipital subcortical white matter, demonstrating a non-enhancing central necrotic cavity, surrounding perilesional vasogenic edema, and local mass effect on the adjacent occipital horn of the right lateral ventricle without midline shift or hydrocephalus. The primary epicenter is right-sided, confirmed by burned-in radiological orientation markers on the original MRI (R marker on viewer's left) and supported by quantitative centroid calculations (centroid offset 27.92 mm right of midline). The lesion extends deep into the right parieto-occipital white matter, abutting the overlying parietal and occipital cortex and compressing the adjacent right lateral ventricle.
 
-### Location and Morphology
-- **Site and Laterality:** Solitary, thick-walled mass centered in the deep white matter of the right parieto-occipital region. Location is confirmed on burned-in orientation markers (R on viewer left) and the authoritative location reference (centroid offset +26.31 mm to the right of midline).
-- **Morphology:** Large, rounded-to-oval mass-like lesion demonstrating a thick, irregular, and nodular peripheral enhancement wall surrounding a central fluid-intensity necrotic/cystic core.
-
-### Signal Characteristics and Enhancement Pattern
-- **T1n (Native):** The central core is uniformly hypointense relative to adjacent gray and white matter. No intrinsic pre-contrast T1 hyperintensity is identified within the lesion core or rim, indicating no gross acute or subacute intralesional hemorrhage.
-- **T1c (Post-Contrast):** Prominent, thick, circumferential rim-like enhancement with lobulated, nodular inner and outer borders. The central cavity demonstrates complete non-enhancement.
-- **T2w:** The central necrotic/cystic cavity shows marked T2 hyperintensity. The thick outer enhancing rim appears mildly hypointense to isointense relative to cerebral cortex. T2 hyperintensity extends diffusely into the surrounding right parietal and occipital white matter.
-- **T2-FLAIR:** Central cavity displays incomplete FLAIR suppression (mild persistent hyperintensity), consistent with proteinaceous or necrotic fluid contents. Extensive perilesional FLAIR hyperintensity extends anteriorly into parietal white matter and posterior-medially into the occipital pole, representing vasogenic edema and infiltrative non-enhancing tumor tissue.
-- **Hemorrhage:** No macrohemorrhage is visible on pre-contrast T1-weighted images. Microhemorrhage or hemosiderin deposition cannot be excluded as susceptibility-weighted imaging (SWI/T2*) was not supplied.
-
-### Mass Effect and Ventricular Assessment
-- **Ventricular Effects:** Local compression and mild effacement of the occipital horn and posterior body of the right lateral ventricle. No trapped ventricular horn or overt obstructive hydrocephalus is identified.
-- **Sulcal Effacement:** Localized effacement of the overlying right parietal and occipital cortical sulci.
-- **Midline Shift:** Anterior midline structures, including the septum pellucidum, remain centered without significant (>5 mm) lateral shift. Minor right-to-left pressure on the posterior interhemispheric fissure is visible.
+Detailed sequence observations:
+- **Location and laterality:** Right parieto-occipital subcortical white matter, centered 27.92 mm right of the anatomical midline.
+- **Morphology and margins:** Large, rounded to oval, thick-walled solid-cystic/necrotic mass with irregular outer margins.
+- **Sequence-specific signal:** The central cavity is fluid-like, demonstrating low signal on T1n and high signal on T2-FLAIR. The outer rim is relatively isointense to hypointense on T1n and surrounded by prominent finger-like hyperintensity on T2-FLAIR.
+- **Enhancement:** Enhancement is present. Post-contrast T1c images demonstrate thick, irregular, heterogeneous peripheral rim enhancement with internal nodular components. The central cavity displays no contrast enhancement.
+- **Cyst or necrosis:** Present. A large central non-enhancing fluid-filled cavity is clearly visible on T1n, T1c, and T2-FLAIR images.
+- **Edema:** Present. Finger-like perilesional T2-FLAIR hyperintensity extends into the surrounding right parieto-occipital subcortical white matter, representing moderate vasogenic edema.
+- **Hemorrhage:** Macroscopic blood products are absent on pre-contrast T1n compared with post-contrast T1c images. Microhemorrhage is not assessable on the supplied sequences due to the absence of SWI/T2* gradient imaging.
+- **Mass effect, ventricular effects, midline shift, and hydrocephalus:**
+  - Local ventricular compression: Present, with clear effacement and compression of the occipital horn of the right lateral ventricle and local parieto-occipital sulcal narrowing.
+  - Third-ventricle, aqueduct, or fourth-ventricle obstruction: Absent.
+  - Temporal-horn or lateral-ventricle dilatation: Absent.
+  - Transependymal T2/FLAIR signal: Absent.
+  - Hydrocephalus: Absent. No upstream dilatation of the lateral ventricles, temporal horns, third ventricle, or aqueduct is observed.
+  - Midline shift: Absent. The septum pellucidum and third ventricle remain centered along the anatomical midline.
 
 ---
 
 ## 3. Impression
-1. Large, solitary, thick-walled rim-enhancing right parieto-occipital mass with central necrosis/cystic degeneration, surrounding vasogenic edema, and localized compression of the right lateral ventricle occipital horn without significant midline shift.
-2. Differential diagnosis primarily includes a high-grade neuroepithelial/glial neoplasm (such as a diffuse high-grade glioma) or high-grade embryonal tumor with central necrotic degeneration. Non-neoplastic etiology (e.g., brain abscess) remains a secondary theoretical consideration requiring clinical and diffusion-weighted imaging correlation.
+1. Large right parieto-occipital subcortical intra-axial mass featuring a central necrotic cavity, thick irregular peripheral rim enhancement, moderate surrounding perilesional T2-FLAIR edema, and local compression of the occipital horn of the right lateral ventricle.
+2. Local mass effect is present without midline shift or hydrocephalus.
+3. The imaging appearance favors a high-grade neuroepithelial lesion / high-grade glioma radiologic pattern. Differential considerations include high-grade glioma, high-grade glioneuronal tumor, or solitary brain abscess (clinical and diffusion correlation required).
 
 ---
 
 ## 4. Type
-Provisional radiologic impression, not histopathologic diagnosis: High-grade neuroepithelial/glial neoplasm spectrum (e.g., high-grade glioma) favored based on imaging features.
+
+Provisional radiologic pattern: Rim-enhancing cystic-necrotic intra-axial mass pattern (radiologic impression, not histopathologic diagnosis). 
+Primary site and growth pattern: Right parieto-occipital subcortical intra-axial mass with central necrosis and peripheral enhancement. 
+Short site-based differential: High-grade glioma / high-grade neuroepithelial tumor, with cerebral abscess remaining an atypical imaging consideration.
 
 ---
 
 ## 5. Characterization
-- **Location:** Deep and subcortical white matter of the right parieto-occipital lobe.
-- **Architecture:** Solid-cystic/necrotic with a thick, nodular peripheral rim and fluid-intensity non-enhancing central cavity.
-- **Signal & Enhancement:** T1-hypointense core, T2/FLAIR hyperintense central fluid, thick circumferential peripheral enhancement post-contrast.
-- **Surrounding Tissue Effects:** Moderate perilesional T2-FLAIR vasogenic edema and local mass effect effacing the right lateral ventricle occipital horn and adjacent parietal-occipital sulci.
+- **Location:** Right parieto-occipital subcortical white matter.
+- **Circumscription:** Irregular rim margins surrounded by infiltrative perilesional edema.
+- **Solid/Cystic/Necrotic:** Combined thick-walled solid outer rim surrounding a central necrotic/fluid cavity.
+- **Signal:** T1 hypointense central cavity; T2-FLAIR hyperintense central fluid and perilesional white matter envelope.
+- **Enhancement:** Prominent, thick, irregular, nodular peripheral rim enhancement.
+- **Edema and mass effect:** Moderate right parieto-occipital perilesional vasogenic edema with local compression of the right lateral ventricle occipital horn; no midline shift or hydrocephalus.
 
 ---
 
 ## 6. Grade
-Central necrosis, marked surrounding T2-FLAIR edema, and thick, nodular infiltrative margins are all visible on the supplied MRI sequences. 
+Necrosis, marked perilesional edema, and aggressive/infiltrative outer margins are all visible on the supplied MRI sequences.
 
 The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). This does not establish the definitive WHO CNS grade, which requires histopathological and molecular confirmation.
 
@@ -60,47 +66,60 @@ The radiological impression is suggestive of higher-grade tumor characteristics 
 
 ## 7. Tumor segmentation and quantitative measurements
 
-| Component Label | Volume (mL) | Voxel Count | Units |
-| :--- | :--- | :--- | :--- |
-| **ET** (Enhancing Tumor, Label 1) | 7.391 | 7,391 | ML / mm³ |
-| **NET** (Non-Enhancing Tumor, Label 2) | 50.126 | 50,126 | ML / mm³ |
-| **CC** (Cystic Component, Label 3) | 0.059 | 59 | ML / mm³ |
-| **ED** (Perilesional Edema, Label 4) | 7.261 | 7,261 | ML / mm³ |
-| **TC (ET + NET + CC)** | 57.576 | 57,576 | ML / mm³ |
-| **WT (ET + NET + CC + ED)** | 64.837 | 64,837 | ML / mm³ |
 
-Whole tumor (WT) size: 73.0 x 57.0 x 68.0 mm (7.30 x 5.70 x 6.80 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+
+
+
+| Component | Volume (mL) | Voxel Count |
+| :--- | :--- | :--- |
+| ET | 60.288 | 60288 |
+| NET | 10.909 | 10909 |
+| CC | 24.836 | 24836 |
+| ED | 15.777 | 15777 |
+| **TC (ET + NET + CC)** | 96.033 | 96033 |
+| **WT (ET + NET + CC + ED)** | 111.81 | 111810 |
+
+Whole tumor (WT) size: 74.0 x 57.0 x 73.0 mm (7.40 x 5.70 x 7.30 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ---
 
 ## 8. Anatomical distribution / spatial overlap
+Automated spatial overlap analysis based on nearest-neighbor alignment to the reference T1 atlas grid indicates that the whole tumor (WT) spatially corresponds to:
+- Right cerebral white matter: 9.952 mL overlap (8.90% of tumor volume; occupies 7.68% of region)
+- Left entorhinal cortex (`ctx-lh-entorhinal`): 9.181 mL overlap (8.21% of tumor volume; atlas registration artifact across midline secondary to mass displacement)
+- CSF spaces: 8.426 mL overlap (7.54% of tumor volume)
+- Left lingual cortex (`ctx-lh-lingual`): 7.586 mL overlap (6.78% of tumor volume; registration artifact)
+- Right inferior parietal cortex (`ctx-rh-inferiorparietal`): 4.573 mL overlap (4.09% of tumor volume; occupies 61.14% of region)
 
-*Spatial overlap percentages are model-derived atlas mappings after nearest-neighbor registration to the native T1 reference grid. Overlap does not establish histological tissue invasion, infiltration, or tumor origin.*
+The tumor core (TC) spatially corresponds to:
+- Left entorhinal cortex: 8.850 mL (9.22% of TC volume)
+- CSF: 7.809 mL (8.13% of TC volume)
+- Left lingual cortex: 6.542 mL (6.81% of TC volume)
+- Right cerebral white matter: 4.708 mL (4.90% of TC volume)
+- Right cuneus (`ctx-rh-cuneus`): 3.576 mL (3.72% of TC volume)
 
-### Top Whole Tumor (WT) Spatial Overlaps
-- **Right cerebral white matter:** 8.946 mL (13.80% of tumor component; 6.91% of anatomical structure occupied)
-- **ctx-lh-entorhinal:** 6.974 mL (10.76% of tumor component; 32.14% of anatomical structure occupied) *(Note: template anatomical atlas label mapping near posterior midline coordinates)*
-- **ctx-lh-lingual:** 6.002 mL (9.26% of tumor component; 50.62% of anatomical structure occupied) *(Note: template anatomical atlas label mapping near posterior midline coordinates)*
-- **CSF:** 5.091 mL (7.85% of tumor component; 2.56% of anatomical structure occupied)
-- **ctx-rh-cuneus:** 3.041 mL (4.69% of tumor component; 34.66% of anatomical structure occupied)
+*Note: Spatial overlap reflects coordinate alignment on an automated atlas reference grid and does not prove tissue destruction or histological tumor invasion. Contralateral left-sided atlas overlaps represent registration alignment distortions from substantial mass effect.*
 
 ---
 
 ## 9. Summary
-Solitary, thick-walled rim-enhancing necrotic mass centered in the right parieto-occipital white matter with surrounding vasogenic edema and local compression of the right lateral ventricle occipital horn. Imaging findings favor a high-grade neuroepithelial neoplasm.
+Large right parieto-occipital subcortical intra-axial mass exhibiting a central non-enhancing necrotic cavity, thick irregular rim enhancement, moderate vasogenic edema, and local compression of the right occipital horn without midline shift or hydrocephalus. Findings favor a high-grade neuroepithelial / high-grade glioma radiologic pattern, requiring definitive histopathologic and molecular diagnosis.
 
 ---
 
 ## 10. Any other
-- **Differential Diagnoses:** High-grade neuroepithelial/glial neoplasm (e.g., high-grade glioma), embryonal neoplasm with central necrotic degeneration, or atypical infectious cerebral abscess (less likely given thick nodular rim morphology).
-- **Reference Report Comparison:** Not assessable (no reference radiologist report supplied with this dataset).
-- **Clinical/Pathology Correlation:** Histopathological biopsy/resection and molecular profiling (including IDH, H3, and BRAF status where clinically indicated) are necessary for definitive diagnosis.
+- **Differential considerations:** High-grade neuroepithelial tumor / high-grade glioma, high-grade glioneuronal tumor, or solitary brain abscess.
+- **Reference-report comparison:** Not assessable; no radiologist reference report was supplied with this case.
+- **Recommended correlation:** Histopathological biopsy, molecular profiling (including IDH status and histone mutation analysis), and clinical correlation are recommended.
+- **Sequence limitations:** Missing DWI/ADC and SWI/T2* sequences preclude formal assessment of microhemorrhage and central diffusion restriction.
 
 ---
 
 ## 11. Review checklist
-- [ ] Confirm lateralization and deep anatomical extents on native DICOM images using burned-in orientation markers.
-- [ ] Evaluate DWI and ADC maps (if available in DICOM archive) to evaluate central core diffusion characteristics.
-- [ ] Assess SWI/T2* sequence for microhemorrhage or calcification within the thick enhancing rim.
-- [ ] Inspect total spine and ventricular system to exclude leptomeningeal drop metastases.
-- [ ] Verify automated segmentation subcomponent boundaries (ET, NET, ED) against clinical diagnostic criteria.
+- [ ] Confirm thick, irregular rim enhancement pattern on post-contrast T1c images.
+- [ ] Verify non-enhancing central fluid cavity boundaries (necrotic/cystic component).
+- [ ] Confirm extent of perilesional T2-FLAIR vasogenic edema in the right parieto-occipital white matter.
+- [ ] Verify local compression and effacement of the right lateral ventricle occipital horn.
+- [ ] Confirm absence of hydrocephalus (no upstream lateral/third ventricular dilatation).
+- [ ] Confirm absence of midline shift at the septum pellucidum and third ventricle.
+- [ ] Confirm strictly right parieto-occipital intra-axial lesion laterality and ignore automated contralateral atlas overlap artifacts.

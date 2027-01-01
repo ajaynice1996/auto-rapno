@@ -6,20 +6,20 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-There is a large, expansile mass is centered in the pons / brainstem, centered slightly to the right of midline. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift.
+The primary lesion is an expansile, non-enhancing intra-axial posterior fossa mass is centered in the pons with a centroid offset slightly to the right of midline. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
-1. Large, expansile, non-enhancing T2/FLAIR-hyperintense intrinsic pontine mass with midbrain and upper medullary extension.
-2. The overall imaging features represent a pontine-centered diffuse intrinsic pontine mass (provisional radiologic impression; not a histopathologic or molecular diagnosis).
+1. Large expansile intra-axial posterior fossa mass centered in the pons with rightward offset, extending into the midbrain, cerebellar peduncles bilaterally, and pontomedullary region.
+2. Diffusely T2/FLAIR hyperintense, T1 hypointense/isointense, completely non-enhancing, and entirely solid without visible cyst, necrosis, or surrounding vasogenic edema.
 
 ## 4. Type
-Pontine-centered diffusely infiltrative brainstem lesion (radiologic impression, not histopathologic diagnosis).
+Non-enhancing, diffusely T2/FLAIR hyperintense, solid brainstem enlargement (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Expansile, solid, non-enhancing, T2/FLAIR-hyperintense intrinsic brainstem mass occupying >50% of the pontine diameter, extending into the midbrain and upper medulla, effacing the fourth ventricle, encasing the basilar artery anteriorly.
+Intra-axial posterior fossa / brainstem, centered in the pons (8.76 mm right of midline), extending into the midbrain tegmentum, cerebral peduncles, middle cerebellar peduncles, and fourth ventricle. Ill-defined, expansile, infiltrative margins.
 
 ## 6. Grade
-Radiological grade cannot be estimated as necrosis, marked edema, and aggressive margins are not visible on the provided imaging. A numeric WHO CNS grade is not assigned from imaging.
+Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
@@ -40,14 +40,14 @@ Whole tumor (WT) size: 52.0 x 52.0 x 42.0 mm (5.20 x 5.20 x 4.20 cm) (L x W x D)
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-Expansile, non-enhancing, T2/FLAIR-hyperintense mass centered in the pons with extension into the midbrain and upper medulla, effacing the fourth ventricle and prepontine cistern.
+Expansile, completely non-enhancing, diffusely T2/FLAIR-hyperintense intra-axial mass centered in the pons with rightward offset, extending into the midbrain tegmentum and middle cerebellar peduncles with fourth-ventricle effacement.
 
 ## 10. Any other
-- Differential Diagnosis: Diffuse intrinsic pontine glioma; less likely low-grade brainstem glioma; pontine encephalitis/rhombencephalitis (requires clinical correlation).
-- Clinical / Molecular Correlation: Histopathological and molecular characterization is recommended if tissue is obtained or clinically indicated.
+- Differential Diagnosis: Diffuse intrinsic pontine glioma / diffuse midline glioma pattern; diffuse low-grade pontine glioma / brainstem astrocytoma.
+- Correlation Recommendations: Histopathological evaluation and integrated molecular profiling (e.g., H3 K27 alteration status) are requested for definitive characterization.
 
 ## 11. Review checklist
-- [ ] Confirm total absence of contrast enhancement on T1c across all brainstem and exophytic components.
-- [ ] Assess degree of cerebral aqueduct compression and monitor for progressive obstructive hydrocephalus.
-- [ ] Evaluate basilar artery patency within the effaced prepontine cistern.
-- [ ] Verify non-enhancing tumor core boundaries against high-resolution T2-FLAIR sequences.
+- [ ] Confirm complete absence of subtle/faint enhancement within the brainstem core on thin-slice T1c sequences.
+- [ ] Verify cranial extent into midbrain tegmentum/cerebral peduncles and caudal extent toward pontomedullary junction.
+- [ ] Verify dorsolateral extension into bilateral middle cerebellar peduncles.
+- [ ] Confirm degree of fourth-ventricle effacement and baseline ventricular size to monitor for prospective obstructive hydrocephalus.

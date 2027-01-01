@@ -6,17 +6,17 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A large intra-axial mass is centered in the deep left cerebral white matter is identified, showing extension into the left middle temporal gyrus, superior temporal gyrus, insula, and deep subcortical region toward the left thalamus. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is present. Local mass effect compresses the lateral ventricle, and there is no hemorrhage. Midline shift is present.
+A large, heterogeneous, solid-cystic/necrotic mass is centered in the left deep cerebral hemisphere, with its primary epicenter within the left anterior deep cerebral white matter, middle and superior temporal gyri, insula, and thalamus. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is present. Local mass effect compresses the third ventricle, and there is no hemorrhage. Hydrocephalus is present, and midline shift is present.
 
 ## 3. Impression
-1. Large, heterogeneously enhancing solid-necrotic deep left cerebral intra-axial mass centered in the left cerebral white matter with left temporal, insular, and thalamic extension.
-2. Prominent thick rim-like enhancement, central non-enhancing necrotic cavity, extensive surrounding vasogenic edema/T2-FLAIR hyperintensity, compression of the left lateral ventricle, and mild rightward midline shift.
+1. Large, solid-cystic/necrotic, thick rim-enhancing mass centered in the left anterior deep white matter, middle/superior temporal gyri, insula, and thalamus, accompanied by extensive peritumoral vasogenic edema.
+2. Marked local mass effect causing effacement of the left lateral ventricle, compression of the third ventricle, rightward midline shift of approximately 5–7 mm.
 
 ## 4. Type
-Deep cerebral intra-axial high-grade glioma spectrum / solid-necrotic neoplasm (radiologic impression, not histopathologic diagnosis).
+Provisional Radiologic Pattern (radiologic impression, not histopathologic diagnosis):
 
 ## 5. Characterization
-Deep subcortical / cerebral white matter (left-sided dominant, extending to temporal lobe, insula, and thalamus). Irregularly marginated enhancing wall with ill-defined peritumoral edema boundaries.
+Deep nuclear / left thalamo-capsular and mesial temporal white matter. Poorly marginated outer enhancing borders with surrounding white matter infiltration.
 
 ## 6. Grade
 The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). A numeric WHO CNS grade is not assigned from imaging.
@@ -24,30 +24,27 @@ The radiological impression is suggestive of higher-grade tumor characteristics 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
 | :--- | ---: |
-| ET | 10.319 |
-| NET | 39.639 |
-| CC | 15.081 |
-| ED | 45.589 |
-| TC (ET + NET + CC) | 65.039 |
-| WT (ET + NET + CC + ED) | 110.628 |
+| ET | 9.987 |
+| NET | 7.194 |
+| CC | 16.598 |
+| ED | 68.734 |
+| TC (ET + NET + CC) | 33.779 |
+| WT (ET + NET + CC + ED) | 102.513 |
 
-Whole tumor (WT) size: 76.0 x 69.0 x 86.0 mm (7.60 x 6.90 x 8.60 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+Whole tumor (WT) size: 76.0 x 67.0 x 94.0 mm (7.60 x 6.70 x 9.40 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
 
 ## 8. Anatomical distribution / spatial overlap
-- left cerebral white matter: 62.884 mL overlap (56.8% of WT).
-- ctx-lh-middletemporal: 8.194 mL overlap (7.4% of WT).
-- ctx-lh-superiortemporal: 7.496 mL overlap (6.8% of WT).
+- left cerebral white matter: 58.936 mL overlap (57.5% of WT).
+- ctx-lh-middletemporal: 7.909 mL overlap (7.7% of WT).
+- ctx-lh-superiortemporal: 7.121 mL overlap (6.9% of WT).
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-A large, rim-enhancing solid-necrotic intra-axial mass centered in the deep left cerebral white matter with left temporal, insular, and thalamic involvement.
+Left-sided deep thalamo-capsular and mesial temporal mass demonstrating thick irregular peripheral enhancement, central necrosis, severe vasogenic edema, 5–7 mm rightward midline shift, and mild contralateral hydrocephalus, radiologically suggestive of a higher-grade neuroepithelial tumor.
 
 ## 10. Any other
-- Differential Diagnoses: diffuse high-grade glioma; less likely atypical embryonal tumor or non-neoplastic infectious/inflammatory cavity (e.g., abscess), subject to clinical correlation.
-- Pathology / Molecular Correlation: Definitive characterization requires formal histopathological examination and integrated molecular diagnostic testing (e.g., histone and IDH mutation status).
+- Differential Diagnoses: High-grade hemispheric or diffuse midline glioma, anaplastic PXA / high-grade glioneuronal tumor, and infectious cerebral abscess.
+- Correlation Requested: Histopathologic, immunohistochemical, and molecular profiling (including IDH mutation, H3 K27M status, and BRAF alterations) following clinical evaluation.
 
 ## 11. Review checklist
-- [ ] Confirm measurement of rightward midline shift in millimeters at the septum pellucidum.
-- [ ] Evaluate deep left gray matter structures (thalamus, putamen, internal capsule) for direct tumor involvement versus compression.
-- [ ] Verify automated ET and ED segmentation boundaries on multiplanar T1c and T2-FLAIR displays.
-- [ ] Correlate with clinical presentation and DWI/ADC imaging (if performed) to rule out non-neoplastic infectious etiology (abscess).
+- [ ] Confirm the concise Findings against the full named report.

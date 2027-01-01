@@ -1,126 +1,130 @@
-### 1. Image Inventory and Evidence Reviewed
+# 02 — Brain MRI Image Interpretation (Stage 1)
 
-The following image files were provided and evaluated for patient **BraTSPED_00028**:
+## 1. Image inventory and evidence reviewed
 
-* **Original unsegmented MRI sequence series:**
- * `BraTSPED_00028_matched_axial_comparison_v3.png`: Co-registered multi-sequence axial comparison display showing T1n, T1c, T2f, and T2w sequences side by side across corresponding axial levels.
- * `BraTSPED_00028_T1n_axial_collage.png`: Axial non-contrast T1-weighted (T1n) image collage.
- * `BraTSPED_00028_T1c_axial_collage.png`: Axial post-contrast T1-weighted (T1c) image collage.
- * `BraTSPED_00028_T2f_axial_collage.png`: Axial T2-FLAIR (T2f) image collage.
- * `BraTSPED_00028_T1c_multiplanar_3x3.png`: Multiplanar 3×3 grid displaying original T1c images in axial, coronal, and sagittal orientations.
-* **Model-derived tumor segmentation overlays:**
- * `BraTSPED_00028_WT_T1c_axial_overlay.png`: Whole Tumor (WT) mask overlaid on axial T1c images.
- * `BraTSPED_00028_ET_T1c_axial_overlay.png`: Enhancing Tumor (ET) mask overlaid on axial T1c images.
- * `BraTSPED_00028_NET_T2f_axial_overlay.png`: Non-Enhancing Tumor (NET) mask overlaid on axial T2-FLAIR images.
- * `BraTSPED_00028_ED_T1c_axial_overlay.png`: Peritumoral Edema (ED) mask overlaid on axial T1c images.
-* **Anatomical context visualizations:**
- * `BraTSPED_00028_combined_tumor_anatomy.png`: Multiplanar view illustrating automated anatomical segmentation atlas contours (SynthSeg) in relation to the tumor subcomponent masks.
+The following image files were supplied and evaluated for subject **BraTSPED_00028**:
 
----
-
-### 2. Original MRI Observations by Sequence
-
-* **T1n (Native T1-weighted):**
- * *Observed on original MRI (`BraTSPED_00028_T1n_axial_collage.png`, `BraTSPED_00028_matched_axial_comparison_v3.png`):* A large intra-axial mass is visible in the deep left cerebral hemisphere. The primary central mass demonstrates predominantly hypointense signal relative to surrounding brain parenchyma, containing mild internal signal heterogeneity without discrete macro-hemorrhagic T1 hyperintensity.
-* **T1c (Post-Contrast T1-weighted):**
- * *Observed on original MRI (`BraTSPED_00028_T1c_axial_collage.png`, `BraTSPED_00028_T1c_multiplanar_3x3.png`, `BraTSPED_00028_matched_axial_comparison_v3.png`):* Robust, heterogeneous thick rim-like and nodular enhancement is identified surrounding a central non-enhancing core. Multiplanar views (`BraTSPED_00028_T1c_multiplanar_3x3.png`) confirm the three-dimensional, irregularly marginated enhancing wall centered in the left subcortical/deep cerebral white matter and adjacent temporal region.
-* **T2w (T2-weighted):**
- * *Observed on original MRI (`BraTSPED_00028_matched_axial_comparison_v3.png`):* The central core is moderately T2 hyperintense with heterogeneous internal signal. Broad, high T2 signal intensity surrounds the lesion core, extending along left cerebral white matter tracts.
-* **T2f (T2-FLAIR):**
- * *Observed on original MRI (`BraTSPED_00028_T2f_axial_collage.png`, `BraTSPED_00028_matched_axial_comparison_v3.png`):* Extensive, confluent T2-FLAIR hyperintensity surrounds the central enhancing lesion, spreading widely throughout the left temporal lobe, insula, left parieto-occipital white matter, and deep gray structures. The central core shows mixed internal signal, with a hyperintense non-enhancing component surrounded by a thick, lower-signal rim corresponding to the enhancing solid wall.
+1. `BraTSPED_00028_matched_axial_comparison_v3.png`: Original multi-sequence axial panel comparing co-registered T1n, T1c, T2-FLAIR (T2f), and T2w across slice levels. Primary evidence for multi-sequence signal comparison.
+2. `BraTSPED_00028_T1n_axial_collage.png`: Original non-contrast T1-weighted (T1n) axial series. Primary evidence for native T1 baseline signal and macroscopic blood products.
+3. `BraTSPED_00028_T1c_axial_collage.png`: Original post-contrast T1-weighted (T1c) axial series. Primary evidence for contrast enhancement patterns and necrosis/cavitation.
+4. `BraTSPED_00028_T2f_axial_collage.png`: Original T2-FLAIR (T2f) axial series. Primary evidence for peritumoral edema, parenchymal signal alteration, and ventricular effacement.
+5. `BraTSPED_00028_T1c_multiplanar_3x3.png`: Original T1c orthogonal grid displaying multiplanar axial, coronal, and sagittal views. Primary evidence for 3D lesion extent, anatomical relationships, and midline shift.
+6. `BraTSPED_00028_combined_tumor_anatomy.png`: Model-derived multiplanar overlay visualization with summary quantitative volume tables and anatomical overlap percentages.
+7. `BraTSPED_00028_WT_T1c_axial_overlay.png`: Automated whole tumor (WT) segmentation boundary overlaid on T1c axial images.
+8. `BraTSPED_00028_ET_T1c_axial_overlay.png`: Automated enhancing tumor (ET) segmentation boundary overlaid on T1c axial images.
+9. `BraTSPED_00028_NET_T2f_axial_overlay.png`: Automated non-enhancing tumor (NET) segmentation boundary overlaid on T2-FLAIR axial images.
+10. `BraTSPED_00028_ED_T1c_axial_overlay.png`: Automated peritumoral edema (ED) segmentation boundary overlaid on T1c axial images.
 
 ---
 
-### 3. Lesion Location, Morphology, and Apparent Extent
+## 2. Original MRI observations by sequence
 
-* *Observed on original MRI (`BraTSPED_00028_T1c_multiplanar_3x3.png`, `BraTSPED_00028_matched_axial_comparison_v3.png`):*
- * **Laterality and Coordinates:** Authoritative location metadata indicates primary epicentral location in the **left** hemisphere (midline offset -33.4 mm). Burned-in anatomical markers (R/L, A/P, S/I) confirm left-sided cerebral pathology.
- * **Anatomical Distribution:** Epicenter is centered within the left cerebral white matter, extending into the left middle temporal gyrus, left superior temporal gyrus, left insula, and deep toward the left thalamus and capsular region.
- * **Morphology:** Solid-cystic / necrotic appearance with thick, irregular outer enhancing margins and a central fluid-equivalent/necrotic cavity.
+* **T1n (`BraTSPED_00028_T1n_axial_collage.png`, `BraTSPED_00028_matched_axial_comparison_v3.png`)**: 
+  A bulky, hypointense mass is centered within the left deep cerebral hemisphere / posterior thalamo-capsular and mesial temporal region. The central core demonstrates homogeneous low T1 signal without high T1 intrinsic signal to suggest hyperacute or subacute macroscopic blood products.
 
----
+* **T1c (`BraTSPED_00028_T1c_axial_collage.png`, `BraTSPED_00028_T1c_multiplanar_3x3.png`)**: 
+  Comparison of T1n with T1c demonstrates intense, heterogeneous, peripheral thick ring-like and nodular enhancement surrounding a central non-enhancing fluid-equivalent necrotic/cystic cavity. The thick enhancing wall displays irregular inner and outer margins, particularly along its anterior and medial borders.
 
-### 4. Signal and Enhancement Characteristics
+* **T2w (`BraTSPED_00028_matched_axial_comparison_v3.png`)**: 
+  The central cavity is hyperintense relative to normal gray matter, while the surrounding enhancing wall is heterogeneous (iso- to mildly hypointense). Extensive hyperintensity surrounds the solid core, expanding the adjacent deep cerebral white matter.
 
-* *Observed on original MRI (`BraTSPED_00028_T1n_axial_collage.png`, `BraTSPED_00028_T1c_axial_collage.png`, `BraTSPED_00028_T2f_axial_collage.png`):*
- * **Baseline Signal:** Central T1 hypointensity, T2 hyperintensity, and variable T2-FLAIR hyperintensity.
- * **Enhancement Pattern:** Direct comparison of T1n and T1c confirms strong rim-like and nodular enhancement wall surrounding a non-enhancing core. The outer enhancing component is thick and nodular rather than uniform or smooth.
- * **Hemorrhage:** No clear macroscopic intrinsically T1-bright blood products are identifiable within the mass on non-contrast T1n.
+* **T2f (`BraTSPED_00028_T2f_axial_collage.png`)**: 
+  The central cavity demonstrates partial suppression/fluid-like hyperintensity, bounded by a thick wall of heterogeneous FLAIR signal. Broad, finger-like T2-FLAIR hyperintensity extends extensively into the left temporal white matter, insula, corona radiata, and parieto-occipital white matter, consistent with severe peritumoral vasogenic edema.
 
 ---
 
-### 5. Cystic/Necrotic/Solid Components
+## 3. Lesion location, morphology, and apparent extent
 
-* *Observed on original MRI (`BraTSPED_00028_T1c_multiplanar_3x3.png`, `BraTSPED_00028_T2f_axial_collage.png`):*
- * **Necrotic / Cavitary Core:** Central non-enhancing portion displaying hypointensity on T1c and hyperintensity on T2/FLAIR, consistent with central fluid/necrosis.
- * **Solid Component:** Peripheral thick nodular rim demonstrating prominent contrast enhancement on T1c.
-
----
-
-### 6. Edema and Mass Effect
-
-* *Observed on original MRI (`BraTSPED_00028_T1c_multiplanar_3x3.png`, `BraTSPED_00028_T2f_axial_collage.png`):*
- * **Peritumoral Abnormality:** Vast area of T2-FLAIR hyperintensity extending widely into the left temporal lobe, insula, parietal white matter, and left occipital white matter, consistent with peritumoral vasogenic edema with possible non-enhancing infiltrative tumor.
- * **Mass Effect & Ventricular Compression:** Significant local mass effect resulting in compression and effacement of the left lateral ventricle atrium and temporal horn, along with mild compression of the posterior body of the left lateral ventricle and displacement of the left thalamus.
+* **Primary site & Epicenter**: Left-sided deep cerebral lesion, with its epicenter located in the left posterior thalamus, deep temporo-parietal white matter, and adjacent mesial temporal structure.
+* **Laterality**: Left hemisphere dominant, aligned with burned-in image markers (R/L) and location summary offset (-33.4 mm).
+* **Anatomical extent**: The core mass involves the left posterior thalamus, retrolenticular internal capsule, and mesial temporal cortex/subcortex. Peritumoral signal alteration and mass effect extend superiorly into the left corona radiata, laterally into the middle and superior temporal gyri and insula, and posteriorly into the left parieto-occipital white matter.
 
 ---
 
-### 7. Midline Shift Effect
+## 4. Signal and enhancement characteristics
 
-* *Observed on original MRI (`BraTSPED_00028_T1c_multiplanar_3x3.png`, `BraTSPED_00028_T2f_axial_collage.png`):*
- * Mild rightward midline shift is present, visible at the level of the third ventricle and septum pellucidum due to mass effect from the left temporal/deep white matter lesion and peritumoral edema.
-
----
-
-### 8. Segmentation Overlay Observations
-
-* *Suggested by segmentation overlays (`BraTSPED_00028_WT_T1c_axial_overlay.png`, `BraTSPED_00028_ET_T1c_axial_overlay.png`, `BraTSPED_00028_NET_T2f_axial_overlay.png`, `BraTSPED_00028_ED_T1c_axial_overlay.png`):*
- * **WT (Whole Tumor):** Covers the entire abnormal region including peritumoral hyperintensity, central cavity, and enhancing rim. Measured volume: **102.513 mL**.
- * **ET (Enhancing Tumor):** Accurately tracks the thick, irregular peripheral contrast-enhancing wall on T1c images. Measured volume: **9.987 mL**.
- * **NET (Non-Enhancing Tumor):** Captures the central non-enhancing core on T2f. Measured volume: **7.194 mL**.
- * **ED (Peritumoral Edema):** Encompasses the extensive surrounding T2-FLAIR hyperintensity in the left temporal, parietal, and occipital white matter. Measured volume: **68.734 mL**.
- * **TC (Tumor Core) / CC (Cavitary Core):** TC volume is **33.779 mL**; CC volume is **16.598 mL**.
+* **Signal Profile**: Central non-enhancing T1 hypointensity and T2/FLAIR hyperintensity; outer rim iso- to hypointense on T1n, markedly enhancing on T1c, and heterogeneous on T2/FLAIR.
+* **Enhancement Pattern**: **Present**. Heterogeneous, thick peripheral/ring-like and nodular enhancement. Prominent interior non-enhancing region.
+* **Hemorrhage**: **Absent on T1n–T1c for macroscopic blood products**. No intrinsic T1 hyperintensity is seen on pre-contrast T1n. Microhemorrhage is not assessable on the supplied images due to the absence of SWI/T2* sequences.
 
 ---
 
-### 9. Anatomical Visualization Observations
+## 5. Cystic/necrotic/solid components
 
-* *Suggested by anatomical visualization (`BraTSPED_00028_combined_tumor_anatomy.png`):*
- * **Spatial Overlap (SynthSeg Atlas Context):**
- * Left cerebral white matter: 58.936 mL (57.49% of WT)
- * Left middle temporal gyrus (`ctx-lh-middletemporal`): 7.909 mL (7.72% of WT)
- * Left superior temporal gyrus (`ctx-lh-superiortemporal`): 7.121 mL (6.95% of WT)
- * Left thalamus: 4.454 mL (4.34% of WT)
- * Left insula (`ctx-lh-insula`): 4.085 mL (3.98% of WT)
- * *Note:* Overlap measures spatial alignment of masks with atlas-defined structures and does not prove tissue destruction or histological invasion.
+* **Cystic / Necrotic Component**: **Present**. A prominent central non-enhancing T1-hypointense, T2-hyperintense cavity is identified within the core of the mass, compatible with central necrosis or cystic degeneration.
+* **Solid Component**: **Present**. Comprising the thick, nodular enhancing peripheral wall.
 
 ---
 
-### 10. Cross-Sequence Synthesis and Provisional Imaging Pattern
+## 6. Edema and mass effect
 
-* **Imaging Phenotype:** Heterogeneously enhancing intra-axial solid-cystic deep cerebral mass in the left hemisphere (centered in left cerebral white matter with extension to the temporal lobe, insula, and thalamus), demonstrating thick nodular rim enhancement, central necrosis, extensive peritumoral T2-FLAIR hyperintensity, and mild rightward midline shift.
-* **Provisional Pattern:** Highly concerning for a high-grade intra-axial neoplasm (such as a diffuse high-grade glioma). Non-neoplastic differentials for a thick rim-enhancing cavitary lesion (e.g., abscess/inflammatory process) or atypical embryonal tumor are secondary considerations depending on clinical context.
-
----
-
-### 11. Image Quality, Uncertainty, and Limitations
-
-* **Quality:** Diagnostic quality across T1n, T1c, T2w, and T2f sequences.
-* **Limitations:**
- * Diffusion-weighted imaging (DWI / ADC maps) is not provided; central microstructural restriction (e.g., purulent vs necrotic material) cannot be evaluated.
- * Advanced sequences such as MR perfusion or spectroscopy are unavailable.
- * Distinction between purely vasogenic edema and non-enhancing infiltrative tumor within the extensive surrounding FLAIR hyperintensity cannot be definitively made on conventional structural MRI alone.
+* **Edema**: **Present**. Severe finger-like peritumoral T2-FLAIR hyperintensity involves the left temporal lobe, insula, deep parieto-occipital white matter, and corona radiata.
+* **Mass Effect**: **Present**. Significant compression and effacement of the left lateral ventricle (atrium and occipital/temporal horns) and left thalamus. The third ventricle is compressed and displaced rightward.
+* **Ventricular Assessment**: 
+  1. *Local ventricular compression*: Present (left lateral ventricle body, atrium, and temporal horn).
+  2. *CSF-pathway obstruction*: Present at the level of the third ventricle.
+  3. *Temporal-horn / lateral-ventricle dilatation*: Mild contralateral (right) lateral ventricle enlargement is observed secondary to third ventricle compression.
+  4. *Transependymal T2/FLAIR signal*: Not definitively identified.
+* **Hydrocephalus**: **Present** (mild non-communicating hydrocephalus of the contralateral right lateral ventricle due to third ventricle compression/obstruction).
 
 ---
 
-### 12. Items Requiring Radiologist Verification
+## 7. Midline shift effect
 
-1. Quantitative measurement of midline shift in millimeters at the septum pellucidum.
-2. Formal evaluation of internal capsule and basal ganglia invasion versus extrinsic compression.
-3. Clinical correlation regarding patient age, symptoms (e.g., focal neurological deficit, signs of elevated intracranial pressure), and systemic history.
+* **Midline Shift**: **Present**. Rightward displacement of the septum pellucidum and third ventricle across the midline by approximately 5–7 mm (observed on T1c axial slice 83 and coronal slice 92 of `BraTSPED_00028_T1c_multiplanar_3x3.png`).
 
 ---
 
-### 13. Reference-Report Comparison
+## 8. Segmentation overlay observations
 
-* *Not applicable:* No radiologist-authored reference report was supplied for this case.
+* **ET (`BraTSPED_00028_ET_T1c_axial_overlay.png`)**: Model label accurately captures the thick, irregular rim of contrast enhancement surrounding the necrotic core (structured volume: 9.987 mL).
+* **NET (`BraTSPED_00028_NET_T2f_axial_overlay.png`)**: Model label corresponds to the non-enhancing core component (structured volume: 7.194 mL).
+* **CC (`BraTSPED_00028_combined_tumor_anatomy.png`)**: Central cavity segmentation volume is 16.598 mL. Total Tumor Core (TC = ET + NET + CC) measures 33.779 mL.
+* **ED (`BraTSPED_00028_ED_T1c_axial_overlay.png`)**: Model label outlines the extensive T2-FLAIR hyperintensity extending throughout the left cerebral white matter (structured volume: 68.734 mL; Whole Tumor WT = 102.513 mL).
+
+---
+
+## 9. Anatomical visualization observations
+
+* Top automated anatomical overlap regions for Whole Tumor (WT) from `BraTSPED_00028_combined_tumor_anatomy.png`:
+  1. Left cerebral white matter: 58.936 mL (57.49% of WT)
+  2. `ctx-lh-middletemporal`: 7.909 mL (7.72% of WT)
+  3. `ctx-lh-superiortemporal`: 7.121 mL (6.95% of WT)
+  4. Left thalamus: 4.454 mL (4.34% of WT)
+  5. `ctx-lh-insula`: 4.085 mL (3.98% of WT)
+* *Note*: Spatial overlap reflects atlas alignment and includes peritumoral edema; it does not constitute histological proof of direct tumor invasion.
+
+---
+
+## 10. Cross-sequence synthesis and provisional imaging pattern
+
+* **Synthesis**: Large, solid-cystic/necrotic, thick rim-enhancing left thalamo-capsular and deep temporal mass with severe peritumoral edema, mass effect, rightward midline shift, and mild contralateral ventricular entrapment/hydrocephalus.
+* **Provisional Radiologic Pattern**: High-grade neuroepithelial / high-grade glioma pattern (thick nodular rim-enhancement, central necrosis, marked surrounding white matter edema, and significant mass effect).
+* **Differential Considerations** (Radiologic impression, not a histopathologic diagnosis):
+  1. High-grade glioma (e.g., glioblastoma / high-grade diffuse midline or hemispheric glioma).
+  2. Anaplastic pleomorphic xanthoastrocytoma (PXA) or high-grade ganglioglioma (if cortical/subcortical component is prominent).
+  3. Infectious cerebral abscess (clinical correlate required; DWI was not supplied to evaluate central diffusion restriction).
+
+---
+
+## 11. Image quality, uncertainty, and limitations
+
+* **Image Quality**: Multi-sequence structural MRI (T1n, T1c, T2w, T2f) is of good technical quality with clear anatomical resolution.
+* **Limitations**: 
+  - Advanced sequences (DWI/ADC, SWI/T2*, PWI, MRS) are absent. Central diffusion restriction cannot be evaluated to definitively differentiate tumor necrosis from pyogenic abscess.
+  - Microhemorrhage cannot be assessed due to missing susceptibility-weighted imaging.
+  - Patient age, sex, and clinical history are withheld.
+
+---
+
+## 12. Items requiring radiologist verification
+
+1. Confirm exact anatomical epicenter (posterior thalamus vs. mesial temporal white matter).
+2. Verify degree of rightward midline shift and involvement of the internal capsule.
+3. Correlate with DWI/ADC images if available to confirm necrotic core versus abscess.
+
+---
+
+## 13. Reference-report comparison
+
+* No radiologist reference report was supplied with this case batch.

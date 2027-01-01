@@ -6,17 +6,17 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-The lesion is centered within the brainstem, predominantly involving the pons. The lesion is T2/FLAIR hyperintense, there is rim enhancement, and cystic or necrotic components are present. Surrounding edema is minimal. Local mass effect compresses the fourth ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
+An intra-axial midline-centered posterior fossa mass is centered in the pons, with superior extension into the pontomesencephalic tegmentum/midbrain, lateral extension into both middle cerebellar peduncles and cerebellar white matter, and inferior extension to the upper pontomedullary junction. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no supratentorial hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
-1. Expansile brainstem mass centered in the pons with midbrain, upper medullary, and bilateral cerebellar peduncular extension.
-2. The radiologic features are highly characteristic of a intrinsic brainstem neoplasm, such as diffuse midline glioma (DMG) / high-grade brainstem astrocytoma.
+1. Midline-centered intra-axial brainstem mass centered in the pons, exhibiting expansile solid-cystic architecture, peripheral nodular ring enhancement, and central cavitation/necrosis.
+2. Prominent local mass effect with fourth-ventricle effacement, without peritumoral vasogenic edema, supratentorial hydrocephalus, or midline shift.
 
 ## 4. Type
-Intrinsic brainstem / pontine-centered neoplasm (radiologic impression suggestive of diffuse midline glioma spectrum; not a histopathologic diagnosis).
+Solid-cystic intra-axial pontine brainstem mass pattern with peripheral nodular ring enhancement and central cavitation (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Deep posterior fossa / intrinsic brainstem (pons-centered, with midbrain, medullary, and cerebellar peduncular involvement), near midline. Infiltrative and non-circumscribed peripheral margins with a focal loculated central necrotic cavity.
+Deep intra-axial posterior fossa mass centered in the pons with midbrain tegmental and middle cerebellar peduncular extension. Well-delineated expansile mass with internal signal heterogeneity.
 
 ## 6. Grade
 Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
@@ -40,14 +40,14 @@ Whole tumor (WT) size: 48.0 x 51.0 x 39.0 mm (4.80 x 5.10 x 3.90 cm) (L x W x D)
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-Expansile brainstem mass centered in the pons with midbrain and medullary extension, exhibiting diffuse T2/FLAIR hyperintensity and a central focal thick ring-enhancing necrotic/cystic component.
+Midline intra-axial pontine mass with solid-cystic architecture, peripheral nodular rim enhancement, central cavitation, and fourth-ventricle compression without hydrocephalus.
 
 ## 10. Any other
-- Differential Diagnoses: Diffuse midline glioma (DMG, H3 K27-altered), high-grade focal brainstem astrocytoma, or less likely an inflammatory/infectious brainstem process (listed as differential possibilities only).
-- Recommended Clinical & Pathology Correlations: Clinical neurological evaluation (cranial nerve examination, long tract signs, ataxia) and formal histopathological and molecular testing (e.g., H3 K27 status).
+- Possible differential diagnoses: Broad neuroepithelial differential including focal brainstem low-grade glioma (pilocytic astrocytoma pattern) and diffuse midline glioma / high-grade neuroepithelial tumor.
+- Clinical/Pathology correlation: Tissue sampling with neuropathological review and integrated molecular analysis (including H3 K27 and IDH status) is recommended for definitive classification.
 
 ## 11. Review checklist
-- [ ] Confirm exact cranio-caudal extent along the brainstem axis (midbrain to upper medulla).
-- [ ] Verify patency of the fourth ventricle and assess risk for obstructive hydrocephalus.
-- [ ] Confirm focal ring enhancement and central non-enhancing core within the dorsal pons on T1c.
-- [ ] Correlate radiological findings with clinical neurological examination (cranial nerve signs, long tract findings, cerebellar signs).
+- [ ] Human radiologist verification of peripheral ring contrast enhancement pattern versus non-enhancing internal components.
+- [ ] Human radiologist confirmation of non-dilated supratentorial ventricles and absence of hydrocephalus despite fourth-ventricle effacement.
+- [ ] Verification of superior extension into midbrain tegmentum and lateral extension into middle cerebellar peduncles.
+- [ ] Correlate central fluid cavity boundaries on T2/FLAIR with non-enhancing tumor component segmentation.

@@ -6,20 +6,20 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-An expansile mass is centered within the brainstem, with extension superiorly toward the pontomesencephalic junction. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no supratentorial hydrocephalus, hemorrhage, or midline shift.
+An intra-axial midline mass is centered within the brainstem demonstrates slight rightward extension with expansion of the pontine parenchyma, compression of the fourth ventricle floor, and posterior displacement of adjacent brainstem structures. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is rim enhancement, and cystic or necrotic components are present. There is no significant surrounding edema. Local mass effect compresses the fourth ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
-1. Expansile intrinsic pontine brainstem mass demonstrating central non-enhancing cavitation, focal peripheral rim enhancement, and widespread T2/FLAIR signal abnormality.
-2. Prominent local mass effect with prepontine cistern effacement and dorsal displacement of the fourth ventricle, without evidence of supratentorial hydrocephalus or midline shift.
+1. Midline expansile intra-axial brainstem mass centered in the pons and pontomesencephalic junction with minor extension into the right cerebellar peduncle/white matter.
+2. Mass effect is present with fourth ventricle floor compression and effacement. Edema is absent, and hydrocephalus is absent (no upstream ventricular dilatation).
 
 ## 4. Type
-Expansile brainstem (pontine) glioma spectrum (radiologic impression, not histopathologic diagnosis).
+Focal solid-cystic / necrotic brainstem (pontine/pontomesencephalic) mass pattern (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Intrinsic deep-seated pontine mass featuring expansile morphology, diffuse T2/FLAIR hyperintensity, central fluid-intensity necrotic/cystic core, discrete peripheral rim enhancement, absence of separate perilesional vasogenic edema, and local posterior fossa mass effect effacing the fourth ventricle and prepontine cistern.
+Midline intra-axial posterior fossa / brainstem (pons and pontomesencephalic junction, with minor right cerebellar white matter extension). Expansile, well-delineated focal brainstem lesion.
 
 ## 6. Grade
-Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
+Radiological grade cannot be estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
 
 ## 7. Tumor segmentation and quantitative measurements
 | Component | Volume (mL) |
@@ -40,14 +40,13 @@ Whole tumor (WT) size: 27.0 x 30.0 x 25.0 mm (2.70 x 3.00 x 2.50 cm) (L x W x D)
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-An expansile intrinsic brainstem mass centered in the pons features central necrotic-appearing cavitation, peripheral ring enhancement, and diffuse T2/FLAIR hyperintensity causing dorsal displacement of the fourth ventricle.
+Expansile midline pontine/pontomesencephalic mass displaying a central fluid core, peripheral rim enhancement, fourth ventricle effacement, and absence of peritumoral vasogenic edema or hydrocephalus.
 
 ## 10. Any other
-- Differential Considerations: Diffuse midline glioma (e.g., H3 K27-altered) or focal brainstem astrocytoma. These represent molecular/pathologic hypotheses requiring histopathological and genetic correlation.
-- Clinical/Pathology Correlation: Formal histopathological tissue analysis and molecular profiling (including H3 alterations) are recommended if clinically appropriate.
+- Clinical and pathology correlation: Histopathological confirmation and molecular characterization (including H3 K27 status and BRAF alterations) are required for definitive diagnosis.
 
 ## 11. Review checklist
-- [ ] Confirm exact superior (midbrain) and inferior (medullary) boundaries of tumor extent on full 3D volumetric images.
-- [ ] Verify patency of the cerebral aqueduct and assess for subtle early hydrocephalus on continuous volumetric sagittal/coronal series.
-- [ ] Confirm the peripheral ring-like enhancement pattern by direct comparison of pre-contrast T1n and post-contrast T1c views.
-- [ ] Verify the absence of separate perilesional vasogenic edema beyond the expanded pontine margins.
+- [ ] Human radiologist verification of focal dorsal pontine/pontomesencephalic epicenter versus cerebellar peduncle extension.
+- [ ] Confirmation of peripheral enhancement rim integrity on T1c.
+- [ ] Distinction between benign cyst wall vs. necrotic central cavity.
+- [ ] Verification of normal temporal horn/lateral ventricle caliber and absence of early hydrocephalus.

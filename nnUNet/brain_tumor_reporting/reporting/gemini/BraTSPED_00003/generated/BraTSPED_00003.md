@@ -1,148 +1,136 @@
 # Brain MRI Report — Research Draft
+
 **Subject/Case ID:** BraTSPED_00003 
 **Status:** Automated research draft; requires qualified radiologist review.
 
 ---
 
 ## 1. Examination and available data
+
 The following MRI sequences were supplied for evaluation:
-- Pre-contrast T1-weighted (`T1n`)
-- Post-contrast T1-weighted (`T1c`)
-- T2-FLAIR (`T2f`)
-- T2-weighted (`T2w`)
+* Native T1-weighted (T1n) axial series
+* Post-contrast T1-weighted (T1c) axial and multiplanar series
+* T2-weighted (T2w) axial series
+* T2-FLAIR (T2f) axial series
 
 ---
 
 ## 2. Findings
-* **Lesion Location, Laterality, and Morphology:** 
- A well-circumscribed, mass-like intra-axial lesion centered within the cortical-subcortical region and adjacent white matter of the frontoparietal lobe is identified (most prominent on axial slices 84–110, coronal slices 125–146, sagittal slices 149–172). 
- *Note on laterality discrepancy:* The Stage 1 textual image interpretation describes the lesion in the right frontoparietal region, whereas the automated anatomical atlas segmentation registers the spatial overlap to left-sided structures (e.g., `ctx-lh-precentral` and `left cerebral white matter`). Human radiologist verification of image orientation and anatomical laterality is required.
 
-* **Signal Characteristics:** 
- * **T1n (pre-contrast):** The lesion displays predominantly hypointense to slightly isointense signal relative to normal brain parenchyma. 
- * **T1c (post-contrast):** Demonstrates intense, near-complete, hyperintense contrast enhancement occupying the vast majority of the solid tumor volume. 
- * **T2f (FLAIR):** Displays prominent, relatively uniform T2/FLAIR hyperintensity within the main tumor mass, surrounded by a subtle, narrow perilesional rim of FLAIR hyperintensity. 
- * **T2w:** Intensely hyperintense signal throughout the mass with clear outer contours.
+The primary site of the abnormality is an intra-axial mass centered in the left precentral cortex and adjacent subcortical white matter (epicenter side confirmed on burned-in MRI markers; centroid offset -41.07 mm left of midline). The lesion extends posteriorly into the anterior margin of the left postcentral gyrus and medially into the subcortical white matter of the left frontal lobe. The mass demonstrates T1 hypointense, T2 hyperintense, and T2-FLAIR hyperintense intrinsic signal relative to surrounding gray matter, with vivid, intense, solid contrast enhancement on T1c. There is surrounding mild perilesional vasogenic edema and local sulcal effacement without midline shift or hydrocephalus.
 
-* **Internal Components:** 
- The lesion is predominantly solid and intensely enhancing. Automated segmentation measures an enhancing tumor (ET) volume of 13.734 mL. Non-enhancing tumor (NET) is measured as a small 1.038 mL region along the inferior-medial rim. No cystic component (CC) is present (0.0 mL).
+### Sequence-Specific Details and Feature Analysis
 
-* **Peritumoral Edema and Mass Effect:** 
- Peritumoral edema (ED) is minimal, measured by automated segmentation at 1.83 mL surrounding the anteromedial margin. Mild local sulcal effacement is observed, alongside minimal effacement/compression of the adjacent lateral ventricle body. No hydrocephalus, herniation, or significant midline shift is present.
+* **Morphology and Margins:** The lesion expands the left precentral gyrus with moderately well-demarcated cortical and subcortical borders.
+* **Signal Characteristics:** T1 hypointense, T2 hyperintense, and T2-FLAIR hyperintense compared with normal cerebral cortex.
+* **Enhancement Pattern:** Enhancement is **present**. Direct comparison of T1n with T1c demonstrates strong, vivid, predominantly solid enhancement throughout the mass without rim-only or non-enhancing core configuration.
+* **Cyst or Necrosis:** **Absent**. On T2-weighted and T2-FLAIR images, no central fluid-attenuating cavity, loculated fluid collection, or non-enhancing necrotic breakdown is visible within the solid mass core.
+* **Surrounding Edema:** **Present**. T2-FLAIR images show a thin rim/halo of perilesional T2-FLAIR hyperintensity extending into the adjacent left subcortical white matter, representing mild vasogenic edema.
+* **Mass Effect and Ventricular Assessment:** Mass effect is **present**, manifest as local expansion of the precentral gyrus and effacement of adjacent cortical sulci. 
+  * *Local ventricular compression:* Absent; the lateral ventricles are not displaced or compressed.
+  * *CSF-pathway obstruction:* Absent; third ventricle, cerebral aqueduct, and fourth ventricle are patent.
+  * *Temporal-horn or lateral-ventricle dilatation:* Absent.
+  * *Transependymal T2/FLAIR signal:* Absent.
+* **Hydrocephalus:** **Absent**. Ventricles are normal in size and configuration; no upstream ventricular enlargement or obstructive hydrocephalus is identified.
+* **Hemorrhage:** Macroscopic blood products are **absent** on pre-contrast T1n and T1c, with no intrinsic T1 hyperintensity identified. Microhemorrhage is not assessable on the supplied sequences due to the absence of susceptibility-weighted imaging (SWI/T2*).
+* **Midline Shift:** **Absent**. Midline structures, including the septum pellucidum and third ventricle, remain centrally positioned without lateral displacement.
 
 ---
 
 ## 3. Impression
-1. Solitary, well-demarcated, intensely enhancing frontoparietal cortical-subcortical mass with minimal surrounding peritumoral edema and mild local mass effect.
-2. Direct MRI signal characteristics show intense post-contrast enhancement and T2/FLAIR hyperintensity without macroscopic cystic breakdown.
-3. Laterality discrepancy identified between text-based observations (right frontoparietal) and computational atlas output (left hemisphere precentral/postcentral region); manual verification is mandatory.
-4. Provisional radiologic impression is suggestive of a primary neuroepithelial tumor / glioma spectrum, though definitive histopathological and molecular characterization is required.
+
+1. Solitary, well-demarcated, solid, vividly enhancing cortical-subcortical mass in the left precentral gyrus and adjacent subcortical white matter, measuring 35.0 x 32.0 x 32.0 mm.
+2. Associated mild perilesional vasogenic edema and local sulcal mass effect, without midline shift or hydrocephalus.
+3. No evidence of central fluid cyst/necrosis or macroscopic hemorrhage.
+4. Imaging pattern differential considerations include a cortical solid-enhancing neuroepithelial lesion (such as a pleomorphic xanthoastrocytoma pattern or ganglioglioma pattern) versus an aggressive/high-grade neuroepithelial mass pattern. Definitive diagnosis requires histopathological and molecular evaluation.
 
 ---
 
 ## 4. Type
-Frontoparietal enhancing intra-axial tumor (radiologic impression, not histopathologic diagnosis).
+
+**Provisional Radiologic Pattern:** Cortical solid vividly enhancing neuroepithelial mass pattern (*radiologic impression, not histopathologic diagnosis*).
+
+**Differential Considerations:**
+* Pleomorphic xanthoastrocytoma (PXA) pattern / cortical neuroepithelial tumor pattern
+* Ganglioglioma pattern
+* Solitary circumscribed high-grade neuroepithelial lesion pattern
 
 ---
 
 ## 5. Characterization
-* **Location:** Cortical-subcortical, frontoparietal region (involving precentral and postcentral gyral regions and subcortical white matter).
-* **Circumscription:** Well-circumscribed, mass-like margins.
-* **Solid/Cystic/Necrotic:** Predominantly solid with near-complete intense enhancement; non-enhancing solid components are minimal (1.038 mL); non-enhancing cystic cavity is absent (0.0 mL).
-* **Signal Profile:** T1-hypointense/isointense, T2/FLAIR-hyperintense.
-* **Enhancement Pattern:** Intense, solid, near-complete contrast enhancement.
-* **Edema / Mass Effect:** Mild perilesional T2/FLAIR edema (1.83 mL); mild sulcal effacement and minimal adjacent ventricular compression without midline shift.
+
+* **Location:** Cortical and subcortical (left precentral gyrus).
+* **Circumscription:** Relatively crisp, well-demarcated margins along cortical/subcortical interface.
+* **Solid/Cystic/Necrotic Appearance:** Predominantly solid mass; no fluid-filled cystic component or necrotic breakdown.
+* **Signal:** T1 hypointense, T2 hyperintense, T2-FLAIR hyperintense relative to cerebral gray matter.
+* **Enhancement:** Strong, vivid, uniform solid enhancement on T1c.
+* **Edema & Mass Effect:** Mild focal perilesional white matter edema; local sulcal effacement; no midline shift, ventricular compression, or hydrocephalus.
 
 ---
 
 ## 6. Grade
-The radiological impression is suggestive of higher-grade tumor characteristics (provisional imaging-based estimate). This does not establish the definitive WHO CNS grade, which requires histopathological and molecular confirmation.
 
-*Imaging rationale:* The presence of intense, near-complete post-contrast enhancement and solid mass-like architecture strongly suggests elevated microvascular permeability often seen in higher-grade neoplasms. However, the minimal extent of peritumoral edema and absence of macroscopic central necrosis are less typical, highlighting the necessity of formal tissue diagnosis.
+**Radiological grade cannot be reliably estimated from the available imaging data.**
+
+*Rationale:* While intense contrast enhancement is present, enhancement alone does not establish a higher grade. Complete imaging criteria for higher-grade assignment require the simultaneous presence of central necrosis, marked perilesional edema, and aggressive/infiltrative margins. In this case, necrosis is absent, perilesional edema is only mild, and margins are relatively circumscribed.
 
 ---
 
 ## 7. Tumor segmentation and quantitative measurements
 
-| Component | Label Values | Volume (mL) | Voxel Count | Volume (mm³) | Status / Notes |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **ET** (Enhancing Tumor) | 1 | 13.734 | 13,734 | 13,734.0 | Present (red overlay) |
-| **NET** (Non-Enhancing Tumor) | 2 | 1.038 | 1,038 | 1,038.0 | Present (lime overlay) |
-| **CC** (Cystic Cavity) | 3 | 0.0 | 0 | 0.0 | Absent |
-| **ED** (Peritumoral Edema) | 4 | 1.83 | 1,830 | 1,830.0 | Present (yellow overlay) |
-| **TC (ET + NET + CC)** | 1, 2, 3 | 14.772 | 14,772 | 14,772.0 | ET + NET + CC |
-| **WT (ET + NET + CC + ED)** | 1, 2, 3, 4 | 16.602 | 16,602 | 16,602.0 | ET + NET + CC + ED |
 
-Whole tumor (WT) size: 33.0 x 31.0 x 31.0 mm (3.30 x 3.10 x 3.10 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+
+
+
+| Component | Volume (mL) | Voxel Count |
+| :--- | :--- | :--- |
+| **ET** (Label 1) | 13.734 | 13,734 |
+| **NET** (Label 2) | 1.038 | 1,038 |
+| **CC** (Label 3) | 0.000 | 0 |
+| **ED** (Label 4) | 1.830 | 1,830 |
+| **TC (ET + NET + CC)** | 14.772 | 14,772 |
+| **WT (ET + NET + CC + ED)** | 16.602 | 16,602 |
+
+Whole tumor (WT) size: 35.0 x 32.0 x 32.0 mm (3.50 x 3.20 x 3.20 cm) (L x W x D). L is superior-inferior, W is left-right, and D is anterior-posterior.
+
+*Note: CC volume is measured at 0.0 mL, reflecting the absence of automated central cystic component labels.*
 
 ---
 
 ## 8. Anatomical distribution / spatial overlap
 
-The automated atlas overlap results (nearest-neighbour alignment to T1 reference space) indicate spatial correspondence to the following anatomical regions. 
+Automated atlas-based spatial overlap summary for the Whole Tumor (WT) mask on the native reference grid:
 
-*Definitions:*
-- `percent_tumor_in_anatomy`: Percentage of the specific tumor component volume located within the anatomical boundary.
-- `percent_anatomy_occupied`: Percentage of the anatomical region volume occupied by the tumor component.
+* **ctx-lh-precentral:** 6.511 mL overlap (39.22% of tumor volume; occupies 41.68% of anatomical region).
+* **Left cerebral white matter:** 4.712 mL overlap (28.38% of tumor volume; occupies 2.87% of anatomical region).
+* **ctx-lh-postcentral:** 2.486 mL overlap (14.97% of tumor volume; occupies 27.06% of anatomical region).
+* **CSF spaces:** 1.943 mL overlap (11.70% of tumor volume; occupies 1.17% of anatomical region).
+* **ctx-lh-supramarginal:** 0.544 mL overlap (3.28% of tumor volume; occupies 7.46% of anatomical region).
 
-### Top Regional Overlaps by Component
-
-* **Enhancing Tumor (ET, 13.734 mL):**
- - `ctx-lh-precentral`: 6.218 mL | 45.2745% of ET | 39.8079% of anatomy occupied
- - `left cerebral white matter`: 3.141 mL | 22.8702% of ET | 1.9153% of anatomy occupied
- - `CSF`: 1.851 mL | 13.4775% of ET | 1.1132% of anatomy occupied
- - `ctx-lh-postcentral`: 1.723 mL | 12.5455% of ET | 18.7568% of anatomy occupied
- - `ctx-lh-supramarginal`: 0.403 mL | 2.9343% of ET | 5.5236% of anatomy occupied
-
-* **Non-Enhancing Tumor (NET, 1.038 mL):**
- - `left cerebral white matter`: 0.536 mL | 51.6378% of NET | 0.3268% of anatomy occupied
- - `ctx-lh-postcentral`: 0.246 mL | 23.6994% of NET | 2.678% of anatomy occupied
- - `ctx-lh-supramarginal`: 0.14 mL | 13.4875% of NET | 1.9189% of anatomy occupied
- - `ctx-lh-precentral`: 0.107 mL | 10.3083% of NET | 0.685% of anatomy occupied
- - `right cerebral white matter`: 0.005 mL | 0.4817% of NET | 0.0032% of anatomy occupied
-
-* **Peritumoral Edema (ED, 1.83 mL):**
- - `left cerebral white matter`: 1.035 mL | 56.5574% of ED | 0.6311% of anatomy occupied
- - `ctx-lh-postcentral`: 0.517 mL | 28.2514% of ED | 5.6281% of anatomy occupied
- - `ctx-lh-precentral`: 0.186 mL | 10.1639% of ED | 1.1908% of anatomy occupied
- - `CSF`: 0.091 mL | 4.9727% of ED | 0.0547% of anatomy occupied
- - `ctx-lh-supramarginal`: 0.001 mL | 0.0546% of ED | 0.0137% of anatomy occupied
-
-* **Tumor Core (TC, 14.772 mL):**
- - `ctx-lh-precentral`: 6.325 mL | 42.8175% of TC | 40.493% of anatomy occupied
- - `left cerebral white matter`: 3.677 mL | 24.8917% of TC | 2.2421% of anatomy occupied
- - `ctx-lh-postcentral`: 1.969 mL | 13.3293% of TC | 21.4348% of anatomy occupied
- - `CSF`: 1.852 mL | 12.5372% of TC | 1.1138% of anatomy occupied
- - `ctx-lh-supramarginal`: 0.543 mL | 3.6759% of TC | 7.4424% of anatomy occupied
-
-* **Whole Tumor (WT, 16.602 mL):**
- - `ctx-lh-precentral`: 6.511 mL | 39.2182% of WT | 41.6837% of anatomy occupied
- - `left cerebral white matter`: 4.712 mL | 28.3821% of WT | 2.8732% of anatomy occupied
- - `ctx-lh-postcentral`: 2.486 mL | 14.9741% of WT | 27.0629% of anatomy occupied
- - `CSF`: 1.943 mL | 11.7034% of WT | 1.1686% of anatomy occupied
- - `ctx-lh-supramarginal`: 0.544 mL | 3.2767% of WT | 7.4561% of anatomy occupied
-
-*Spatial overlap reflects computational intersection and does not establish histological tissue invasion or destruction.*
+*Note:* Voxel-wise spatial overlap indicates anatomical correspondence on template mapping and does not constitute histopathology-proven tissue infiltration.
 
 ---
 
 ## 9. Summary
-Intensely enhancing, well-demarcated frontoparietal intra-axial tumor displaying T2/FLAIR hyperintensity with minimal peritumoral edema and localized sulcal effacement. Quantitative tumor core volume is 14.772 mL, with near-complete contrast enhancement.
+
+A solid, vividly enhancing mass centered in the left precentral cortex and subcortical white matter measures 35.0 x 32.0 x 32.0 mm, with mild perilesional edema and local sulcal mass effect. There is no central cyst/necrosis, macroscopic hemorrhage, midline shift, or hydrocephalus, representing a solid cortical-subcortical neuroepithelial mass pattern requiring histopathological and molecular correlation.
 
 ---
 
 ## 10. Any other
-* **Differential Diagnoses (for radiologist consideration):**
- - High-grade glioma (e.g., diffuse high-grade glioma).
- - Circumscribed low-grade glioma with intense enhancement (e.g., ganglioglioma, pilocytic astrocytoma, or pleomorphic xanthoastrocytoma).
-* **Reference Report Comparison:** Not assessable; no radiologist reference report was supplied for this case.
-* **Clinical / Pathology / Molecular Correlation:** Histopathological examination with molecular profiling (such as IDH status, histone gene alterations, or BRAF alterations) is required for definitive diagnostic classification.
+
+* **Reference Report Comparison:** Not applicable; no external radiologist reference report was supplied.
+* **Clinical / Pathological Correlation:** Histopathological verification and molecular characterization (including IDH, BRAF, or methylome profiling) are recommended.
+* **Advanced Imaging Caveats:** Advanced sequence data (DWI for restricted diffusion, SWI for microhemorrhage/calcification, and MRS/perfusion) were not supplied.
 
 ---
 
 ## 11. Review checklist
-- [ ] **Laterality Verification:** Reconcile image orientation DICOM headers to determine whether the lesion is right-sided or left-sided (`ctx-lh-precentral`).
-- [ ] **Small Component Validation:** Visually verify the NET (1.038 mL) and ED (1.83 mL) segmentation masks against T2f/T1c boundaries.
-- [ ] **Anatomical / Functional Boundaries:** Precisely delineate involvement of the precentral gyrus (motor cortex) versus underlying subcortical white matter.
-- [ ] **Mass Effect Evaluation:** Assess regional sulcal effacement and proximity to the lateral ventricle body.
-- [ ] **Clinical and Histological Correlation:** Correlate imaging phenotype with neuropathological and molecular diagnostic findings.
+
+The following items are recommended for human radiologist verification:
+- [ ] Confirm solid internal architecture versus occult microcystic degeneration on primary high-resolution views.
+- [ ] Verify posterior margin extent across the central sulcus into the postcentral gyrus for surgical planning.
+- [ ] Confirm relationship of the tumor mass to adjacent motor pathways in the left precentral gyrus.
+- [ ] Evaluate dedicated SWI or DWI sequences if available in the primary dataset.
+
+Molecular subtype cannot be established from imaging and requires molecular confirmation.

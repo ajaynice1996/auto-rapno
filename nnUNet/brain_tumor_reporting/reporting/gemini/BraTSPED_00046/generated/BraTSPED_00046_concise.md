@@ -6,17 +6,17 @@
 T1-weighted native (T1n), post-contrast T1-weighted (T1c), T2-weighted (T2w), and T2-FLAIR (T2f).
 
 ## 2. Findings
-A mass is centered in the brainstem, predominantly centered in the pons. The lesion is T2/FLAIR hyperintense, there is no contrast enhancement, and no cyst or necrosis is identified. Local mass effect compresses the fourth ventricle, and there is no hemorrhage or midline shift. Hydrocephalus is present.
+The primary abnormality is a large, diffusely expansile, intra-axial mass is centered in the brainstem with a midline epicenter. The lesion is T2/FLAIR hyperintense and T1 hypointense, there is no contrast enhancement, and no cyst or necrosis is identified. Surrounding edema is present. Local mass effect compresses the fourth ventricle, and there is no hydrocephalus, hemorrhage, or midline shift.
 
 ## 3. Impression
-1. Large expansile, non-enhancing, T1-hypointense, and T2/FLAIR-hyperintense intrinsic mass centered in the pons with bilateral extension into the middle cerebellar peduncles (left predominance).
-2. Significant local mass effect with compression/effacement of the fourth ventricle floor and secondary mild upstream supratentorial ventriculomegaly.
+1. Large, diffusely expansile, T1-hypointense and T2/FLAIR-hyperintense intra-axial mass centered in the midline brainstem (pons), extending into the midbrain, medulla.
+2. Macroscopic contrast enhancement, intrinsic T1 hyperintensity (macroscopic blood products), and fluid-filled cystic/necrotic components are absent.
 
 ## 4. Type
-Pontine-centered diffusely infiltrative brainstem tumor pattern (radiologic impression, not histopathologic diagnosis).
+Diffuse pontine expansion with T1 hypointensity, T2/FLAIR hyperintensity, and complete lack of macroscopic contrast enhancement (radiologic impression, not histopathologic diagnosis).
 
 ## 5. Characterization
-Deep-seated, brainstem (pons-centered). Infiltrative, poorly marginated borders transitioning into middle cerebellar peduncles.
+Intra-axial deep brainstem (pons epicenter, extending to midbrain, medulla, and middle cerebellar peduncles). Expansile with poorly demarcated, infiltrative margins.
 
 ## 6. Grade
 Radiological grade cannot be reliably estimated from the available imaging data. A numeric WHO CNS grade is not assigned from imaging.
@@ -40,14 +40,14 @@ Whole tumor (WT) size: 53.0 x 49.0 x 44.0 mm (5.30 x 4.90 x 4.40 cm) (L x W x D)
 Overlap is spatial correspondence, not proof of invasion.
 
 ## 9. Summary
-Diffusely expansile, non-enhancing intrinsic pontine mass causing severe fourth ventricle compression and mild secondary supratentorial ventriculomegaly.
+Infiltrative, non-enhancing, T1-hypointense and T2/FLAIR-hyperintense mass centered in the pons with extension into the midbrain, medulla, and middle cerebellar peduncles, causing significant fourth ventricular and cisternal compression without hydrocephalus.
 
 ## 10. Any other
-- Differential Diagnosis (Possibilities): Diffuse midline glioma / diffuse intrinsic pontine glioma (DIPG) spectrum.
-- Infectious or inflammatory brainstem encephalitis (less likely given significant mass effect, but clinical correlation is warranted).
+- Differential considerations: Diffuse midline glioma (including H3 K27-altered spectrum), diffuse low-grade brainstem glioma, or pontine brainstem glioma.
+- Clinical/Pathology correlation: Histopathological evaluation and molecular testing (including H3 K27 status) are required for definitive diagnosis if tissue is obtained.
 
 ## 11. Review checklist
-- [ ] Confirm absence of focal contrast enhancement on T1c images (verifying that the 0.001 mL / 1-voxel ET label is segmentation artifact).
-- [ ] Evaluate the severity of fourth ventricle floor compression and assess aqueductal patent status for potential hydrocephalus management.
-- [ ] Assess relation of the ventral pontine surface to the basilar artery and clivus.
-- [ ] Verify rostral extension into the midbrain/tectum and caudal extension into the medulla.
+- [ ] Confirm complete lack of macroscopic contrast enhancement throughout all multiplanar T1c reconstructions.
+- [ ] Verify rostral extent into midbrain tectum/tegmentum and caudal extent into the medulla.
+- [ ] Confirm absence of upstream lateral ventricular dilation / hydrocephalus despite fourth ventricle compression.
+- [ ] Verify that single ET voxel (0.001 mL) represents model background noise rather than genuine enhancement.
